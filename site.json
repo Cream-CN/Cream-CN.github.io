@@ -17,8 +17,9 @@
       "wide": false
     },
     {
-      "id": "css",
-      "wide": true
+      "id": "columns",
+      "wide": false
     }
-  ]
+  ],
+  "mathjax": true
 }

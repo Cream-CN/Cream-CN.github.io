@@ -9,13 +9,13 @@
       "page": "index"
     },
     {
-      "title": "CSS效果",
-      "page": "css"
+      "title": "专栏",
+      "page": "columns"
     }
   ],
   "titles": {
     "index": "{site} - 静态站点模板",
-    "css": "CSS效果 - {site}",
+    "columns": "专栏 - {site}",
     "notfound": "404 页面不存在 - {site}"
   },
   "lang_label": "语言：",
@@ -23,10 +23,18 @@
     "home_href": "/",
     "en_href": "/en/"
   },
+  "columns": {
+    "id": "帖子编号",
+    "title": "标题",
+    "date": "日期",
+    "empty": "暂无帖子。",
+    "back": "← 返回专栏",
+    "source": "原文"
+  },
   "sidebar": [
     {
       "title": "站点信息",
-      "html": "<p>当前是模板自带的示例内容，可以直接改成你的项目介绍。</p><ul><li>页面：首页 + CSS效果</li><li>语言：中文 / English</li><li>构建：Python 3 标准库</li><li>部署：GitHub Pages</li></ul>"
+      "html": "<p>当前是模板自带的示例内容，可以直接改成你的项目介绍。</p><ul><li>页面：首页 + 专栏</li><li>语言：中文 / English</li><li>构建：Python 3 标准库</li><li>部署：GitHub Pages</li></ul>"
     },
     {
       "title": "代码仓库",
@@ -34,7 +42,7 @@
     },
     {
       "title": "快速链接",
-      "html": "<ul><li><a href=\"index.html\">首页</a></li><li><a href=\"css.html\">CSS效果</a></li><li><a href=\"https://example.com/\">示例外链（请替换）</a></li></ul>"
+      "html": "<ul><li><a href=\"index.html\">首页</a></li><li><a href=\"columns.html\">专栏</a></li><li><a href=\"https://example.com/\">示例外链（请替换）</a></li></ul>"
     }
   ],
   "footer": {

@@ -1,5 +1,19 @@
+<div class="intro">
+  <h2>MathJax and CSS effects</h2>
+  <p>This is test post <code>0x00000001</code>. It demonstrates MathJax rendering and every built-in style from <code>site.css</code>.</p>
+</div>
+
+<h2>MathJax example</h2>
+<p>Inline math: \(E_{k+1}&lt;E_k\), and \(\sum_{i=2}^{k}\omega^{\operatorname{pred}(V(x_i))}\).</p>
+<p>Display math:</p>
+\[
+a\prec_{\mathrm{str}} b \iff V(a)&lt;V(b)\ \lor\ \Bigl(V(a)=V(b)\ \land\ \bigl(\#a&lt;\#b\ \lor\ (\#a=\#b\land s(a)&gt;_{\mathrm{lex}}s(b))\bigr)\Bigr).
+\]
+<p>Formulas are rendered by the MathJax script at the end of the page; the rest of the page showcases every CSS effect in the template.</p>
+
+<hr>
 <h2>CSS Demo</h2>
-<p>This page shows every built-in style from <code>site.css</code> in one place: headings, paragraphs, lists, links, inline code, code blocks, callouts, tables, sidebar cards, footer, language switch, progress bars, badges, task tables and dependency graphs. The home page demonstrates the regular two-column layout with sidebar cards; this page uses the wide layout (<code>#content.wide</code>).</p>
+<p>This post shows every built-in style from <code>site.css</code> in one place: headings, paragraphs, lists, links, inline code, code blocks, callouts, tables, sidebar cards, footer, language switch, progress bars, badges, task tables and dependency graphs. The home and Columns pages demonstrate the regular two-column layout with sidebar cards; this post uses the wide layout (<code>#content.wide</code>).</p>
 <p class="note">Tip: everything below is static sample markup you can copy into any page fragment.</p>
 
 <div class="intro">
@@ -114,3 +128,4 @@ python3 -m http.server 8000</code></pre>
 </svg>
 </div>
 <p class="note">The dependency graph uses inline SVG with the <code>.dag</code> styles and scrolls horizontally on narrow screens.</p>
+

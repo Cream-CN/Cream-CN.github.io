@@ -1,30 +1,19 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CSS效果 - 我的项目</title>
-  <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="site.css" type="text/css">
-</head>
-<body>
-<div id="container">
-  <div id="masthead">
-    <h1><a href="index.html">我的项目</a></h1>
-    <span class="tagline">静态站点模板</span>
-    <div id="langbar">语言：<strong>中文</strong> | <a href="en/css.html">English</a></div>
-    <p class="desc">一个纯静态、双语、零依赖的站点模板，可直接托管到 GitHub Pages</p>
-  </div>
-  <div id="mainnav">
-    <ul>
-    <li><a href="index.html">首页</a></li>
-    <li class="active"><a href="css.html">CSS效果</a></li>
-    </ul>
-  </div>
-  <div id="main">
-  <div id="content" class="wide">
+<div class="intro">
+  <h2>MathJax 与 CSS 效果</h2>
+  <p>这是编号 <code>0x00000001</code> 的测试帖子，用来展示 MathJax 公式渲染和 <code>site.css</code> 的全部内置样式。</p>
+</div>
+
+<h2>MathJax 示例</h2>
+<p>行内公式：\(E_{k+1}&lt;E_k\)，以及 \(\sum_{i=2}^{k}\omega^{\operatorname{pred}(V(x_i))}\)。</p>
+<p>块级公式：</p>
+\[
+a\prec_{\mathrm{str}} b \iff V(a)&lt;V(b)\ \lor\ \Bigl(V(a)=V(b)\ \land\ \bigl(\#a&lt;\#b\ \lor\ (\#a=\#b\land s(a)&gt;_{\mathrm{lex}}s(b))\bigr)\Bigr).
+\]
+<p>公式由页面底部的 MathJax 脚本渲染；下面继续展示模板的全部 CSS 效果。</p>
+
+<hr>
 <h2>CSS 效果展示</h2>
-<p>这一页把 <code>site.css</code> 里内置的所有样式各展示一遍：标题、正文、列表、链接、行内代码、代码块、提示框、表格、侧栏卡片、页脚、语言切换，以及进度条、徽章、任务表和依赖图。首页展示普通两栏布局和侧栏卡片，本页使用宽栏布局（<code>#content.wide</code>）。</p>
+<p>本帖把 <code>site.css</code> 里内置的所有样式各展示一遍：标题、正文、列表、链接、行内代码、代码块、提示框、表格、侧栏卡片、页脚、语言切换，以及进度条、徽章、任务表和依赖图。首页与专栏页展示普通两栏布局和侧栏卡片，本帖使用宽栏布局（<code>#content.wide</code>）。</p>
 <p class="note">提示：下面的内容都是静态示例，可以整段复制到任意页面片段里使用。</p>
 
 <div class="intro">
@@ -139,13 +128,4 @@ python3 -m http.server 8000</code></pre>
 </svg>
 </div>
 <p class="note">依赖图使用内联 SVG 和 <code>.dag</code> 样式，窄屏下可以横向滚动查看。</p>
-  </div>
-  </div>
-  <div id="footer">
-    <p>Copyright &copy; 我的项目 contributors.</p>
-    <p>本页为模板自带的示例内容，请替换成你自己的内容。</p>
-    <p class="credit">由静态站点模板生成 · 只用 Python 3 标准库构建</p>
-  </div>
-</div>
-</body>
-</html>
+

@@ -1,0 +1,54 @@
+{
+  "columns": [
+    {
+      "id": "test",
+      "title": {
+        "zh-CN": "测试专栏",
+        "en": "Test Column"
+      },
+      "description": {
+        "zh-CN": "用于测试的专栏：MathJax、CSS 效果与示例文章。",
+        "en": "A column for tests: MathJax, CSS effects and sample posts."
+      },
+      "posts": [
+        {
+          "id": "0x00000001",
+          "title": {
+            "zh-CN": "测试帖子",
+            "en": "Test Post"
+          },
+          "summary": {
+            "zh-CN": "展示 MathJax 与全部内置 CSS 效果。",
+            "en": "Shows MathJax and every built-in CSS effect."
+          },
+          "date": "2027-01-01"
+        },
+        {
+          "id": "0x00000002",
+          "title": {
+            "zh-CN": "FOS的良定义性证明",
+            "en": "FOS的良定义性证明"
+          },
+          "summary": {
+            "zh-CN": "转载自知乎专栏：FOS 良定义的正式稿与证明。",
+            "en": "Reposted from Zhihu: the formal FOS well-definedness paper and proof."
+          },
+          "date": "2027-01-01",
+          "source": "https://zhuanlan.zhihu.com/p/2122097994296193929"
+        }
+      ]
+    },
+    {
+      "id": "googology",
+      "title": {
+        "zh-CN": "googology专栏",
+        "en": "Googology Column"
+      },
+      "description": {
+        "zh-CN": "大数（googology）相关文章。",
+        "en": "Posts about googology."
+      },
+      "posts": []
+    }
+  ]
+}

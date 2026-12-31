@@ -9,13 +9,13 @@
       "page": "index"
     },
     {
-      "title": "CSS Demo",
-      "page": "css"
+      "title": "Columns",
+      "page": "columns"
     }
   ],
   "titles": {
     "index": "{site} - a static site template",
-    "css": "CSS Demo - {site}",
+    "columns": "Columns - {site}",
     "notfound": "404 Not Found - {site}"
   },
   "lang_label": "Language: ",
@@ -23,10 +23,18 @@
     "home_href": "/",
     "en_href": "/en/"
   },
+  "columns": {
+    "id": "Post ID",
+    "title": "Title",
+    "date": "Date",
+    "empty": "No posts yet.",
+    "back": "← Back to columns",
+    "source": "Original"
+  },
   "sidebar": [
     {
       "title": "Site info",
-      "html": "<p>This is sample template content; replace it with your own project.</p><ul><li>Pages: Home + CSS Demo</li><li>Languages: 中文 / English</li><li>Build: Python 3 standard library</li><li>Deploy: GitHub Pages</li></ul>"
+      "html": "<p>This is sample template content; replace it with your own project.</p><ul><li>Pages: Home + Columns</li><li>Languages: 中文 / English</li><li>Build: Python 3 standard library</li><li>Deploy: GitHub Pages</li></ul>"
     },
     {
       "title": "Repository",
@@ -34,7 +42,7 @@
     },
     {
       "title": "Quick links",
-      "html": "<ul><li><a href=\"index.html\">Home</a></li><li><a href=\"css.html\">CSS Demo</a></li><li><a href=\"https://example.com/\">Example link (replace me)</a></li></ul>"
+      "html": "<ul><li><a href=\"index.html\">Home</a></li><li><a href=\"columns.html\">Columns</a></li><li><a href=\"https://example.com/\">Example link (replace me)</a></li></ul>"
     }
   ],
   "footer": {

@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Progress - My Project</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../site.css" type="text/css">
+</head>
+<body>
+<div id="container">
+  <div id="masthead">
+    <h1><a href="../index.html">My Project</a></h1>
+    <span class="tagline">Static site template</span>
+    <div id="langbar">Language: <strong>English</strong> | <a href="../progress.html">中文</a></div>
+    <p class="desc">A plain, bilingual, dependency-free static site template for GitHub Pages</p>
+  </div>
+  <div id="mainnav">
+    <ul>
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="../features.html">Features</a></li>
+    <li><a href="../download.html">Download</a></li>
+    <li><a href="../docs.html">Docs</a></li>
+    <li><a href="../roadmap.html">Roadmap</a></li>
+    <li class="active"><a href="../progress.html">Progress</a></li>
+    <li><a href="../development.html">Development</a></li>
+    </ul>
+  </div>
+  <div id="main">
+  <div id="content" class="wide">
+<p>This page records the sample project's task progress. Tasks are ordered top to bottom by the dependency DAG: roots with no dependencies come first, and a task always comes after everything it depends on; ties keep the order in the data file.</p><p>The dependency graph is shown at submodule granularity: an outer box is a task, the small boxes inside it are that task's submodules and the arrows connect submodules. Submodule status is inherited from its task and is not maintained separately in the progress data.</p><p>Replace the sample entries in <code>progress/interfaces.json</code> with your own tasks; status has three values and is the only measure of completion.</p>
+<p class="rule">Maintenance rule: to update progress, change <code>status</code> (<code>todo</code> / <code>active</code> / <code>done</code>) in <code>progress/interfaces.json</code> and run <code>python3 tools/build.py</code>. Do not edit the generated HTML or reorder the list by hand: the order is a topological sort of the dependencies. Submodules live in each task's <code>submodules</code> field; inside a task they chain by default, and the first submodule connects to the exit submodule of every task dependency; an explicit <code>depends</code> list may name submodules directly.</p>
+<h2>Progress summary</h2>
+<p class="note">Three states: done = finished; in progress = being worked on; not started = not begun. No dates are shown on this page; progress is tracked by task status only, and submodule nodes inherit their task status.</p>
+<table class="progress-stats"><tr>
+<th>Done</th><td class="p-done">3</td>
+<th>In progress</th><td class="p-active">1</td>
+<th>Not started</th><td class="p-todo">2</td>
+<th>Total</th><td>6</td>
+</tr></table>
+<p class="progress-count">6 tasks in total (15 submodules): 3 done, 1 in progress, 2 not started.</p>
+<h3>Submodule-level dependency graph (top to bottom)</h3>
+<p class="note">An outer box is one task and the small boxes inside it are its submodules; each arrow points from a dependency submodule to the submodule that depends on it. Box colour shows status (dark green done, light green in progress, pale not started), inherited by submodules from their task. Click any box to jump to its task row below. On narrow phone screens, swipe horizontally to see the full graph and table.</p>
+<div class="dag">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="621" viewBox="0 0 960 621" role="img" aria-label="Sample project tasks and submodule dependency graph">
+<title>Sample project tasks and submodule dependency graph</title>
+<defs><marker id="dag-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#7a8a6a"/></marker></defs>
+<g class="cluster cluster-done">
+<rect x="393.0" y="18.0" width="174" height="87" rx="4" ry="4" fill="#f7f8f4" stroke="#c3cdb8" stroke-width="1"/>
+</g>
+<g class="cluster cluster-done">
+<rect x="282.0" y="157.0" width="174" height="60" rx="4" ry="4" fill="#f7f8f4" stroke="#c3cdb8" stroke-width="1"/>
+</g>
+<g class="cluster cluster-done">
+<rect x="393.0" y="269.0" width="174" height="60" rx="4" ry="4" fill="#f7f8f4" stroke="#c3cdb8" stroke-width="1"/>
+</g>
+<g class="cluster cluster-active">
+<rect x="393.0" y="381.0" width="174" height="87" rx="4" ry="4" fill="#f7f8f4" stroke="#c3cdb8" stroke-width="1"/>
+</g>
+<g class="cluster cluster-todo">
+<rect x="504.0" y="157.0" width="174" height="60" rx="4" ry="4" fill="#f7f8f4" stroke="#c3cdb8" stroke-width="1"/>
+</g>
+<g class="cluster cluster-todo">
+<rect x="393.0" y="520.0" width="174" height="87" rx="4" ry="4" fill="#f7f8f4" stroke="#c3cdb8" stroke-width="1"/>
+</g>
+<path class="edge" d="M 475.0 59.0 C 483.0 59.0, 475.0 59.0, 483.0 59.0" marker-end="url(#dag-arrow)"/>
+<path class="edge" d="M 522.0 70.0 C 522.0 84.0, 438.0 59.0, 438.0 73.0" marker-end="url(#dag-arrow)"/>
+<path class="edge" d="M 438.0 97.0 C 438.0 141.0, 327.0 141.0, 327.0 185.0" marker-end="url(#dag-arrow)"/>
+<path class="edge" d="M 364.0 198.0 C 372.0 198.0, 364.0 198.0, 372.0 198.0" marker-end="url(#dag-arrow)"/>
+<path class="edge" d="M 411.0 209.0 C 411.0 253.0, 438.0 253.0, 438.0 297.0" marker-end="url(#dag-arrow)"/>
+<path class="edge" d="M 475.0 310.0 C 483.0 310.0, 475.0 310.0, 483.0 310.0" marker-end="url(#dag-arrow)"/>
+<path class="edge" d="M 522.0 321.0 C 522.0 365.0, 438.0 365.0, 438.0 409.0" marker-end="url(#dag-arrow)"/>
+<path class="edge" d="M 475.0 422.0 C 483.0 422.0, 475.0 422.0, 483.0 422.0" marker-end="url(#dag-arrow)"/>
+<path class="edge" d="M 522.0 433.0 C 522.0 447.0, 438.0 422.0, 438.0 436.0" marker-end="url(#dag-arrow)"/>
+<path class="edge" d="M 438.0 97.0 C 438.0 141.0, 549.0 141.0, 549.0 185.0" marker-end="url(#dag-arrow)"/>
+<path class="edge" d="M 586.0 198.0 C 594.0 198.0, 586.0 198.0, 594.0 198.0" marker-end="url(#dag-arrow)"/>
+<path class="edge" d="M 438.0 460.0 C 438.0 504.0, 438.0 504.0, 438.0 548.0" marker-end="url(#dag-arrow)"/>
+<path class="edge" d="M 633.0 209.0 C 633.0 378.5, 438.0 378.5, 438.0 548.0" marker-end="url(#dag-arrow)"/>
+<path class="edge" d="M 475.0 561.0 C 483.0 561.0, 475.0 561.0, 483.0 561.0" marker-end="url(#dag-arrow)"/>
+<path class="edge" d="M 522.0 572.0 C 522.0 586.0, 438.0 561.0, 438.0 575.0" marker-end="url(#dag-arrow)"/>
+<g class="cluster-head">
+<text x="401.0" y="33.5" fill="#2c411d" font-weight="bold">site.layout</text>
+<circle cx="557.0" cy="29.5" r="3.4" fill="#3B5526" stroke="#2c411d" stroke-width="0.8"/>
+</g>
+<g class="node node-done">
+<title>site.layout/masthead — Done
+Masthead and nav</title>
+<rect x="401.0" y="48.0" width="74" height="22" rx="3" ry="3" fill="#3B5526" stroke="#2c411d" stroke-width="1"/>
+<a href="#if-site-layout">
+<text x="438.0" y="63.0" text-anchor="middle" fill="#ffffff">masthead</text>
+</a>
+</g>
+<g class="node node-done">
+<title>site.layout/content — Done
+Content and sidebar</title>
+<rect x="485.0" y="48.0" width="74" height="22" rx="3" ry="3" fill="#3B5526" stroke="#2c411d" stroke-width="1"/>
+<a href="#if-site-layout">
+<text x="522.0" y="63.0" text-anchor="middle" fill="#ffffff">content</text>
+</a>
+</g>
+<g class="node node-done">
+<title>site.layout/footer — Done
+Footer</title>
+<rect x="401.0" y="75.0" width="74" height="22" rx="3" ry="3" fill="#3B5526" stroke="#2c411d" stroke-width="1"/>
+<a href="#if-site-layout">
+<text x="438.0" y="90.0" text-anchor="middle" fill="#ffffff">footer</text>
+</a>
+</g>
+<g class="cluster-head">
+<text x="290.0" y="172.5" fill="#2c411d" font-weight="bold">site.i18n</text>
+<circle cx="446.0" cy="168.5" r="3.4" fill="#3B5526" stroke="#2c411d" stroke-width="0.8"/>
+</g>
+<g class="node node-done">
+<title>site.i18n/strings — Done
+Nav and footer strings</title>
+<rect x="290.0" y="187.0" width="74" height="22" rx="3" ry="3" fill="#3B5526" stroke="#2c411d" stroke-width="1"/>
+<a href="#if-site-i18n">
+<text x="327.0" y="202.0" text-anchor="middle" fill="#ffffff">strings</text>
+</a>
+</g>
+<g class="node node-done">
+<title>site.i18n/language-bar — Done
+Language switch</title>
+<rect x="374.0" y="187.0" width="74" height="22" rx="3" ry="3" fill="#3B5526" stroke="#2c411d" stroke-width="1"/>
+<a href="#if-site-i18n">
+<text x="411.0" y="202.0" text-anchor="middle" fill="#ffffff">language-bar</text>
+</a>
+</g>
+<g class="cluster-head">
+<text x="401.0" y="284.5" fill="#2c411d" font-weight="bold">site.content</text>
+<circle cx="557.0" cy="280.5" r="3.4" fill="#3B5526" stroke="#2c411d" stroke-width="0.8"/>
+</g>
+<g class="node node-done">
+<title>site.content/pages — Done
+Page bodies</title>
+<rect x="401.0" y="299.0" width="74" height="22" rx="3" ry="3" fill="#3B5526" stroke="#2c411d" stroke-width="1"/>
+<a href="#if-site-content">
+<text x="438.0" y="314.0" text-anchor="middle" fill="#ffffff">pages</text>
+</a>
+</g>
+<g class="node node-done">
+<title>site.content/not-found — Done
+404 page</title>
+<rect x="485.0" y="299.0" width="74" height="22" rx="3" ry="3" fill="#3B5526" stroke="#2c411d" stroke-width="1"/>
+<a href="#if-site-content">
+<text x="522.0" y="314.0" text-anchor="middle" fill="#ffffff">not-found</text>
+</a>
+</g>
+<g class="cluster-head">
+<text x="401.0" y="396.5" fill="#2c411d" font-weight="bold">site.progress</text>
+<circle cx="557.0" cy="392.5" r="3.4" fill="#81B953" stroke="#2c411d" stroke-width="0.8"/>
+</g>
+<g class="node node-active">
+<title>site.progress/graph — In progress
+Dependency graph</title>
+<rect x="401.0" y="411.0" width="74" height="22" rx="3" ry="3" fill="#81B953" stroke="#3B5526" stroke-width="1"/>
+<a href="#if-site-progress">
+<text x="438.0" y="426.0" text-anchor="middle" fill="#ffffff">graph</text>
+</a>
+<circle cx="408.0" cy="422.0" r="2.8" fill="#ffffff" stroke="#3B5526" stroke-width="1"/>
+</g>
+<g class="node node-active">
+<title>site.progress/table — In progress
+Task table</title>
+<rect x="485.0" y="411.0" width="74" height="22" rx="3" ry="3" fill="#81B953" stroke="#3B5526" stroke-width="1"/>
+<a href="#if-site-progress">
+<text x="522.0" y="426.0" text-anchor="middle" fill="#ffffff">table</text>
+</a>
+</g>
+<g class="node node-active">
+<title>site.progress/summary — In progress
+Home overview</title>
+<rect x="401.0" y="438.0" width="74" height="22" rx="3" ry="3" fill="#81B953" stroke="#3B5526" stroke-width="1"/>
+<a href="#if-site-progress">
+<text x="438.0" y="453.0" text-anchor="middle" fill="#ffffff">summary</text>
+</a>
+</g>
+<g class="cluster-head">
+<text x="512.0" y="172.5" fill="#2c411d" font-weight="bold">site.deploy</text>
+<circle cx="668.0" cy="168.5" r="3.4" fill="#fbfbf8" stroke="#2c411d" stroke-width="0.8"/>
+</g>
+<g class="node node-todo">
+<title>site.deploy/workflow — Not started
+Workflow</title>
+<rect x="512.0" y="187.0" width="74" height="22" rx="3" ry="3" fill="#fbfbf8" stroke="#9aa78f" stroke-width="1"/>
+<a href="#if-site-deploy">
+<text x="549.0" y="202.0" text-anchor="middle" fill="#444444">workflow</text>
+</a>
+</g>
+<g class="node node-todo">
+<title>site.deploy/pages — Not started
+Pages settings</title>
+<rect x="596.0" y="187.0" width="74" height="22" rx="3" ry="3" fill="#fbfbf8" stroke="#9aa78f" stroke-width="1"/>
+<a href="#if-site-deploy">
+<text x="633.0" y="202.0" text-anchor="middle" fill="#444444">pages</text>
+</a>
+</g>
+<g class="cluster-head">
+<text x="401.0" y="535.5" fill="#2c411d" font-weight="bold">site.customize</text>
+<circle cx="557.0" cy="531.5" r="3.4" fill="#fbfbf8" stroke="#2c411d" stroke-width="0.8"/>
+</g>
+<g class="node node-todo">
+<title>site.customize/brand — Not started
+Site name and tagline</title>
+<rect x="401.0" y="550.0" width="74" height="22" rx="3" ry="3" fill="#fbfbf8" stroke="#9aa78f" stroke-width="1"/>
+<a href="#if-site-customize">
+<text x="438.0" y="565.0" text-anchor="middle" fill="#444444">brand</text>
+</a>
+</g>
+<g class="node node-todo">
+<title>site.customize/pages — Not started
+Page bodies</title>
+<rect x="485.0" y="550.0" width="74" height="22" rx="3" ry="3" fill="#fbfbf8" stroke="#9aa78f" stroke-width="1"/>
+<a href="#if-site-customize">
+<text x="522.0" y="565.0" text-anchor="middle" fill="#444444">pages</text>
+</a>
+</g>
+<g class="node node-todo">
+<title>site.customize/publish — Not started
+Go live</title>
+<rect x="401.0" y="577.0" width="74" height="22" rx="3" ry="3" fill="#fbfbf8" stroke="#9aa78f" stroke-width="1"/>
+<a href="#if-site-customize">
+<text x="438.0" y="592.0" text-anchor="middle" fill="#444444">publish</text>
+</a>
+</g>
+</svg>
+</div>
+<h3>Task list</h3>
+<p class="note">The list is ordered top to bottom by a topological sort of the dependency DAG: every task comes after all of its dependencies.</p>
+<div class="scroll"><table class="progress-table">
+<colgroup><col style="width:40px"><col style="width:62px"><col style="width:158px"><col style="width:172px"><col style="width:182px"><col style="width:130px"><col></colgroup>
+<thead><tr><th>No.</th><th>Status</th><th>Task</th><th>Reference</th><th>Output</th><th>Depends on</th><th>Summary</th></tr></thead>
+<tbody>
+<tr id="if-site-layout" class="prow-done"><td class="seq" data-label="No.">1</td><td data-label="Status"><span class="badge badge-done">Done</span></td><td class="ident" data-label="Task"><code>site.layout</code><br><span class="iname">Page shell</span></td><td class="path" data-label="Reference"><code>templates/layout</code></td><td class="path" data-label="Output"><code>site.css</code></td><td class="deps" data-label="Depends on">—</td><td class="summary" data-label="Summary">Shared shell for the masthead, navigation, content, sidebar and footer, plus the site stylesheet.</td></tr>
+<tr id="if-site-i18n" class="prow-done"><td class="seq" data-label="No.">2</td><td data-label="Status"><span class="badge badge-done">Done</span></td><td class="ident" data-label="Task"><code>site.i18n</code><br><span class="iname">Languages and shared strings</span></td><td class="path" data-label="Reference"><code>i18n/zh-CN.json</code></td><td class="path" data-label="Output"><code>i18n/en.json</code></td><td class="deps" data-label="Depends on">site.layout</td><td class="summary" data-label="Summary">Shared strings for navigation, footer, sidebar cards and the language switch.</td></tr>
+<tr id="if-site-content" class="prow-done"><td class="seq" data-label="No.">3</td><td data-label="Status"><span class="badge badge-done">Done</span></td><td class="ident" data-label="Task"><code>site.content</code><br><span class="iname">Page content</span></td><td class="path" data-label="Reference"><code>content/zh-CN/</code></td><td class="path" data-label="Output"><code>content/en/</code></td><td class="deps" data-label="Depends on">site.i18n</td><td class="summary" data-label="Summary">Body fragments for the seven pages and the bilingual 404 page.</td></tr>
+<tr id="if-site-progress" class="prow-active"><td class="seq" data-label="No.">4</td><td data-label="Status"><span class="badge badge-active">In progress</span></td><td class="ident" data-label="Task"><code>site.progress</code><br><span class="iname">Progress board</span></td><td class="path" data-label="Reference"><code>progress/interfaces.json</code></td><td class="path" data-label="Output"><code>progress.html</code></td><td class="deps" data-label="Depends on">site.content</td><td class="summary" data-label="Summary">Generates the dependency graph, task table and home-page progress overview from the progress JSON.</td></tr>
+<tr id="if-site-deploy" class="prow-todo"><td class="seq" data-label="No.">5</td><td data-label="Status"><span class="badge badge-todo">Not started</span></td><td class="ident" data-label="Task"><code>site.deploy</code><br><span class="iname">Deployment</span></td><td class="path" data-label="Reference"><code>.github/workflows/build.yml</code></td><td class="path" data-label="Output"><code>GitHub Pages</code></td><td class="deps" data-label="Depends on">site.layout</td><td class="summary" data-label="Summary">Build and publish with GitHub Actions to GitHub Pages, or export to any static host.</td></tr>
+<tr id="if-site-customize" class="prow-todo"><td class="seq" data-label="No.">6</td><td data-label="Status"><span class="badge badge-todo">Not started</span></td><td class="ident" data-label="Task"><code>site.customize</code><br><span class="iname">Make it yours</span></td><td class="path" data-label="Reference"><code>content/</code></td><td class="path" data-label="Output"><code>your site</code></td><td class="deps" data-label="Depends on">site.progress<br>site.deploy</td><td class="summary" data-label="Summary">Replace the sample copy with your own project, set the site name, footer and links, then rebuild and publish.</td></tr>
+</tbody></table></div>
+<p class="note">Note: this page records no dates; whether a task is finished is determined only by its status here.</p>
+  </div>
+  </div>
+  <div id="footer">
+    <p>Copyright &copy; My Project contributors.</p>
+    <p>This page is sample content from the template; replace it with your own project.</p>
+    <p class="credit">Built with the static site template · Python 3 standard library only</p>
+  </div>
+</div>
+</body>
+</html>

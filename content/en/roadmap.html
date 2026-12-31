@@ -1,0 +1,13 @@
+<h2>Roadmap</h2>
+<p>This page gives the rough order from getting the template to putting a site online. It lists order only, with no completion dates.</p>
+
+<table>
+  <tr><th style="width:26%">Stage</th><th>What to do</th><th style="width:30%">Done when</th></tr>
+  <tr><td>0. Start</td><td>Click Use this template on the repository page, clone your new repository and open the home page.</td><td>The template home page shows in a browser</td></tr>
+  <tr><td>1. Replace the copy</td><td>Edit the site name, tagline, navigation, sidebar and footer in <code>i18n/</code>.</td><td>No sample name or sample link is left on the site</td></tr>
+  <tr><td>2. Fill in content</td><td>Rewrite the pages under <code>content/zh-CN/</code> and <code>content/en/</code>.</td><td>All seven pages carry your own content</td></tr>
+  <tr><td>3. Tune progress</td><td>Replace the tasks, dependencies and statuses in <code>progress/interfaces.json</code>.</td><td>The home overview and Progress page show your data</td></tr>
+  <tr><td>4. Publish</td><td>Set Source to GitHub Actions under Settings → Pages and push to the default branch.</td><td>The site is reachable at its Pages URL</td></tr>
+  <tr><td>5. Maintain</td><td>Run <code>python3 tools/build.py</code> after each edit and commit sources together with the generated HTML.</td><td>Sources and generated pages stay in sync</td></tr>
+</table>
+<p class="note">This page only lists the order and gives no completion dates; for the status and dependencies of every task in dependency-DAG order, see the <a href="progress.html">Progress</a> page.</p>

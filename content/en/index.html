@@ -1,0 +1,24 @@
+<div class="intro">
+  <h2>About this site</h2>
+  <p>This is a plain, bilingual static site template: every page is generated from body fragments and shared strings in the repository, styling lives in a single CSS file, and there are no external fonts, images or trackers. Clone it and open it in a browser right away.</p>
+  <p>The template ships seven pages (Home, Features, Download, Docs, Roadmap, Progress and Development) plus a bilingual 404 page. Chinese pages sit at the repository root and English pages under <code>en/</code>. Replace the sample copy with your own project, run the build script once more, and your static site is ready.</p>
+</div>
+
+<h2>What this template gives you</h2>
+<ul>
+  <li><strong>Ready to use.</strong> Click “Use this template” on GitHub to create your own repository, edit the copy, then run <code>python3 tools/build.py</code>.</li>
+  <li><strong>Stable layout.</strong> Every page shares the same masthead, navigation, content area, sidebar and footer; change colours in <code>site.css</code> if you want a different look.</li>
+  <li><strong>Bilingual out of the box.</strong> Pages are emitted per language with a switch in the masthead; register one more language to extend it.</li>
+  <li><strong>No third-party dependencies.</strong> The build script uses only the Python 3 standard library, and the output is plain HTML you can host anywhere.</li>
+  <li><strong>Progress board.</strong> Describe tasks, dependencies and statuses in one JSON file and get a dependency graph, progress bar and task table for free.</li>
+</ul>
+
+<h2>What a page looks like</h2>
+<p>Body fragments can use headings, paragraphs, lists, tables, callout boxes and code blocks. A short example:</p>
+<pre><code>python3 tools/build.py     # regenerate every page
+git status                 # see which generated HTML files changed</code></pre>
+<p>On wide screens the content sits on the left and the sidebar cards on the right; on narrow screens the sidebar drops below the content. All styling comes from one <code>site.css</code> with no external resources.</p>
+
+<h2>Sample progress</h2>
+<!--HOME_PROGRESS-->
+<p>The overview above comes from <code>progress/interfaces.json</code>, sample data included so the template has something to show out of the box. Replace it with your own tasks, run <code>python3 tools/build.py</code>, and both the home page and the <a href="progress.html">Progress</a> page update together. See the <a href="docs.html">Docs</a> page for step-by-step customisation.</p>

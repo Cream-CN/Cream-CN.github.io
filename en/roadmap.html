@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Roadmap - My Project</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../site.css" type="text/css">
+</head>
+<body>
+<div id="container">
+  <div id="masthead">
+    <h1><a href="../index.html">My Project</a></h1>
+    <span class="tagline">Static site template</span>
+    <div id="langbar">Language: <strong>English</strong> | <a href="../roadmap.html">中文</a></div>
+    <p class="desc">A plain, bilingual, dependency-free static site template for GitHub Pages</p>
+  </div>
+  <div id="mainnav">
+    <ul>
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="../features.html">Features</a></li>
+    <li><a href="../download.html">Download</a></li>
+    <li><a href="../docs.html">Docs</a></li>
+    <li class="active"><a href="../roadmap.html">Roadmap</a></li>
+    <li><a href="../progress.html">Progress</a></li>
+    <li><a href="../development.html">Development</a></li>
+    </ul>
+  </div>
+  <div id="main">
+  <div id="content">
+<h2>Roadmap</h2>
+<p>This page gives the rough order from getting the template to putting a site online. It lists order only, with no completion dates.</p>
+
+<table>
+  <tr><th style="width:26%">Stage</th><th>What to do</th><th style="width:30%">Done when</th></tr>
+  <tr><td>0. Start</td><td>Click Use this template on the repository page, clone your new repository and open the home page.</td><td>The template home page shows in a browser</td></tr>
+  <tr><td>1. Replace the copy</td><td>Edit the site name, tagline, navigation, sidebar and footer in <code>i18n/</code>.</td><td>No sample name or sample link is left on the site</td></tr>
+  <tr><td>2. Fill in content</td><td>Rewrite the pages under <code>content/zh-CN/</code> and <code>content/en/</code>.</td><td>All seven pages carry your own content</td></tr>
+  <tr><td>3. Tune progress</td><td>Replace the tasks, dependencies and statuses in <code>progress/interfaces.json</code>.</td><td>The home overview and Progress page show your data</td></tr>
+  <tr><td>4. Publish</td><td>Set Source to GitHub Actions under Settings → Pages and push to the default branch.</td><td>The site is reachable at its Pages URL</td></tr>
+  <tr><td>5. Maintain</td><td>Run <code>python3 tools/build.py</code> after each edit and commit sources together with the generated HTML.</td><td>Sources and generated pages stay in sync</td></tr>
+</table>
+<p class="note">This page only lists the order and gives no completion dates; for the status and dependencies of every task in dependency-DAG order, see the <a href="progress.html">Progress</a> page.</p>
+  </div>
+  <div id="sidebar">
+<div class="sidebar-card">
+  <h3>Site info</h3>
+  <p>This is sample template content; replace it with your own project.</p><ul><li>Pages: 7 + 404</li><li>Languages: 中文 / English</li><li>Build: Python 3 standard library</li><li>Deploy: GitHub Pages</li></ul>
+</div>
+<div class="sidebar-card">
+  <h3>Repository</h3>
+  <p>Replace this with your repository:</p><p><a href="https://github.com/your-name/your-repo">github.com/your-name/your-repo</a></p><p>Clone over SSH:</p><code>git clone git@github.com:your-name/your-repo.git</code>
+</div>
+<div class="sidebar-card">
+  <h3>Quick links</h3>
+  <ul><li><a href="docs.html">Documentation</a></li><li><a href="progress.html">Progress</a></li><li><a href="development.html">Development</a></li><li><a href="https://example.com/">Example link (replace me)</a></li></ul>
+</div>
+  </div>
+  </div>
+  <div id="footer">
+    <p>Copyright &copy; My Project contributors.</p>
+    <p>This page is sample content from the template; replace it with your own project.</p>
+    <p class="credit">Built with the static site template · Python 3 standard library only</p>
+  </div>
+</div>
+</body>
+</html>

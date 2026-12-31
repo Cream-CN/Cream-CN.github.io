@@ -1,0 +1,84 @@
+{
+  "site_name": "My Project",
+  "tagline": "Static site template",
+  "html_lang": "en",
+  "masthead_desc": "A plain, bilingual, dependency-free static site template for GitHub Pages",
+  "nav": {
+    "index": "Home",
+    "features": "Features",
+    "download": "Download",
+    "docs": "Docs",
+    "roadmap": "Roadmap",
+    "progress": "Progress",
+    "development": "Development"
+  },
+  "titles": {
+    "index": "{site} - a static site template",
+    "features": "Features and modules - {site}",
+    "download": "Download - {site}",
+    "docs": "Documentation - {site}",
+    "roadmap": "Roadmap - {site}",
+    "development": "Development - {site}",
+    "notfound": "404 Not Found - {site}",
+    "progress": "Progress - {site}"
+  },
+  "lang_label": "Language: ",
+  "lang_current": "English",
+  "lang_other": "中文",
+  "notfound": {
+    "home_href": "/blogTemplate/",
+    "en_href": "/blogTemplate/en/"
+  },
+  "home": {
+    "title": "Task progress",
+    "all_link": "Full DAG and task list",
+    "count": "{total} tasks in total ({sub_total} submodules): {done} done, {active} in progress, {todo} not started.",
+    "next_h3": "Ready for the next batch",
+    "active_h3": "In progress",
+    "none": "There are no tasks left to start."
+  },
+  "sidebar": {
+    "status_title": "Site info",
+    "status_html": "<p>This is sample template content; replace it with your own project.</p><ul><li>Pages: 7 + 404</li><li>Languages: 中文 / English</li><li>Build: Python 3 standard library</li><li>Deploy: GitHub Pages</li></ul>",
+    "repo_title": "Repository",
+    "repo_html": "<p>Replace this with your repository:</p><p><a href=\"https://github.com/your-name/your-repo\">github.com/your-name/your-repo</a></p><p>Clone over SSH:</p><code>git clone git@github.com:your-name/your-repo.git</code>",
+    "links_title": "Quick links",
+    "links_html": "<ul><li><a href=\"docs.html\">Documentation</a></li><li><a href=\"progress.html\">Progress</a></li><li><a href=\"development.html\">Development</a></li><li><a href=\"https://example.com/\">Example link (replace me)</a></li></ul>",
+    "news_title": "Recent news",
+    "news_html": "<p>This is sample news; replace it with your own updates.</p><p>Site copy lives in <code>content/</code> and <code>i18n/</code>; run <code>python3 tools/build.py</code> after editing to regenerate the pages.</p>"
+  },
+  "footer": {
+    "copy": "Copyright &copy; {site} contributors.",
+    "disclaimer": "This page is sample content from the template; replace it with your own project.",
+    "credit": "Built with the static site template · Python 3 standard library only"
+  },
+  "progress": {
+    "intro": "<p>This page records the sample project's task progress. Tasks are ordered top to bottom by the dependency DAG: roots with no dependencies come first, and a task always comes after everything it depends on; ties keep the order in the data file.</p><p>The dependency graph is shown at submodule granularity: an outer box is a task, the small boxes inside it are that task's submodules and the arrows connect submodules. Submodule status is inherited from its task and is not maintained separately in the progress data.</p><p>Replace the sample entries in <code>progress/interfaces.json</code> with your own tasks; status has three values and is the only measure of completion.</p>",
+    "rule": "Maintenance rule: to update progress, change <code>status</code> (<code>todo</code> / <code>active</code> / <code>done</code>) in <code>progress/interfaces.json</code> and run <code>python3 tools/build.py</code>. Do not edit the generated HTML or reorder the list by hand: the order is a topological sort of the dependencies. Submodules live in each task's <code>submodules</code> field; inside a task they chain by default, and the first submodule connects to the exit submodule of every task dependency; an explicit <code>depends</code> list may name submodules directly.",
+    "summary_h2": "Progress summary",
+    "summary_note": "Three states: done = finished; in progress = being worked on; not started = not begun. No dates are shown on this page; progress is tracked by task status only, and submodule nodes inherit their task status.",
+    "count": "{total} tasks in total ({sub_total} submodules): {done} done, {active} in progress, {todo} not started.",
+    "status": {
+      "done": "Done",
+      "active": "In progress",
+      "todo": "Not started"
+    },
+    "graph_h3": "Submodule-level dependency graph (top to bottom)",
+    "graph_note": "An outer box is one task and the small boxes inside it are its submodules; each arrow points from a dependency submodule to the submodule that depends on it. Box colour shows status (dark green done, light green in progress, pale not started), inherited by submodules from their task. Click any box to jump to its task row below. On narrow phone screens, swipe horizontally to see the full graph and table.",
+    "graph_title": "Sample project tasks and submodule dependency graph",
+    "list_h3": "Task list",
+    "list_note": "The list is ordered top to bottom by a topological sort of the dependency DAG: every task comes after all of its dependencies.",
+    "col": {
+      "seq": "No.",
+      "status": "Status",
+      "interface": "Task",
+      "source": "Reference",
+      "target": "Output",
+      "deps": "Depends on",
+      "summary": "Summary",
+      "total": "Total"
+    },
+    "none": "—",
+    "no_dates": "Note: this page records no dates; whether a task is finished is determined only by its status here."
+  }
+}

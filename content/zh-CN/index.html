@@ -1,0 +1,24 @@
+<div class="intro">
+  <h2>关于这个站点</h2>
+  <p>这是一个纯静态的双语站点模板：所有页面都由仓库里的正文片段和公共文案生成，样式集中在一个 CSS 文件里，不带外部字体、图片或统计脚本，克隆下来就能直接用浏览器预览。</p>
+  <p>模板自带首页、功能与模块、下载、文档、开发路线、进度看板和开发与贡献七个页面，外加一个双语 404 页；中文页面在根目录，英文页面在 <code>en/</code> 目录。把文案换成你的项目介绍，再运行一次构建脚本，一个完整的静态站点就准备好了。</p>
+</div>
+
+<h2>这个模板能做什么</h2>
+<ul>
+  <li><strong>拿来即用。</strong> 在 GitHub 上点 “Use this template” 创建自己的仓库，改完文案后运行 <code>python3 tools/build.py</code> 即可。</li>
+  <li><strong>布局保持不变。</strong> 所有页面共用同一套页头、导航、正文、侧栏与页脚；要换配色只需改 <code>site.css</code>。</li>
+  <li><strong>内置中英双语。</strong> 按语言分目录输出，页头右上角可以切换；按文档再登记一行就能加入新语言。</li>
+  <li><strong>零第三方依赖。</strong> 生成脚本只用 Python 3 标准库，产物是可以放到任何静态托管上的 HTML 文件。</li>
+  <li><strong>进度看板。</strong> 用一份 JSON 描述任务、依赖与状态，自动生成依赖图、进度条和任务列表。</li>
+</ul>
+
+<h2>页面大概长什么样</h2>
+<p>正文可以直接使用标题、段落、列表、表格、提示框和代码块。下面是一个简短的例子：</p>
+<pre><code>python3 tools/build.py     # 重新生成全部页面
+git status                 # 查看重新生成的 HTML 改动</code></pre>
+<p>宽屏下正文在左、侧栏卡片在右；窄屏下侧栏会自动落到正文下面。整套样式只依赖一个 <code>site.css</code>，不加载任何外部资源。</p>
+
+<h2>示例进度</h2>
+<!--HOME_PROGRESS-->
+<p>上面的进度概览来自 <code>progress/interfaces.json</code>，它是为了让模板开箱就有内容可看而准备的示例数据。把它换成你自己的任务，再运行 <code>python3 tools/build.py</code>，首页和<a href="progress.html">进度看板</a>会一起更新。更细的定制步骤见<a href="docs.html">文档</a>页。</p>

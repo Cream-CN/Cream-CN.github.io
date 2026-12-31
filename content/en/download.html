@@ -1,0 +1,20 @@
+<h2>Download</h2>
+<p>There is no archive to download: click <strong>Use this template</strong> → <strong>Create a new repository</strong> on the repository page to get your own copy. You can also clone it locally as shown below.</p>
+
+<h2>Requirements</h2>
+<ul>
+  <li>Python 3 (the build script uses only the standard library, so nothing needs to be installed).</li>
+  <li>Any modern browser to preview the generated static pages.</li>
+  <li>Optional: Git and a GitHub account for version control and GitHub Pages hosting.</li>
+</ul>
+
+<h2>Get it and build locally</h2>
+<p>Replace <code>your-name/your-repo</code> with your own repository:</p>
+<pre><code>git clone git@github.com:your-name/your-repo.git
+cd your-repo
+python3 tools/build.py</code></pre>
+<p>The generated HTML is committed too, so after cloning you can open <code>index.html</code> at the repository root for the Chinese home page and <code>en/index.html</code> for the English one. After editing <code>content/</code>, <code>i18n/</code> or <code>progress/</code>, run <code>python3 tools/build.py</code> again to refresh every page.</p>
+
+<h2>Publish to GitHub Pages</h2>
+<p>The repository includes <code>.github/workflows/build.yml</code>: on every push to the default branch it rebuilds the site and publishes it to GitHub Pages. The first time, open <strong>Settings → Pages</strong> in your repository and set <strong>Source</strong> to <strong>GitHub Actions</strong>, then push once more.</p>
+<p class="note">The 404 page's home links default to <code>/</code> and <code>/en/</code>. If you deploy to a project page such as <code>https://&lt;username&gt;.github.io/&lt;repo&gt;/</code>, set <code>notfound.home_href</code> and <code>notfound.en_href</code> in <code>i18n/zh-CN.json</code> to <code>/&lt;repo&gt;/</code> and <code>/&lt;repo&gt;/en/</code>. This template repository is pre-filled with <code>/blogTemplate/</code> and <code>/blogTemplate/en/</code>; change them after creating your own repository.</p>

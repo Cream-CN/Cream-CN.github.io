@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>功能与模块 - 我的项目</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="site.css" type="text/css">
+</head>
+<body>
+<div id="container">
+  <div id="masthead">
+    <h1><a href="index.html">我的项目</a></h1>
+    <span class="tagline">静态站点模板</span>
+    <div id="langbar">语言：<strong>中文</strong> | <a href="en/features.html">English</a></div>
+    <p class="desc">一个纯静态、双语、零依赖的站点模板，可直接托管到 GitHub Pages</p>
+  </div>
+  <div id="mainnav">
+    <ul>
+    <li><a href="index.html">主页</a></li>
+    <li class="active"><a href="features.html">功能与模块</a></li>
+    <li><a href="download.html">下载</a></li>
+    <li><a href="docs.html">文档</a></li>
+    <li><a href="roadmap.html">开发路线</a></li>
+    <li><a href="progress.html">进度看板</a></li>
+    <li><a href="development.html">开发与贡献</a></li>
+    </ul>
+  </div>
+  <div id="main">
+  <div id="content">
+<h2>功能与模块</h2>
+<p>这一页既展示模板自带的内容组件，也说明模板包含哪些部分。所有样式都来自根目录的 <code>site.css</code>，不需要额外的前端库。</p>
+
+<h3>模板组成</h3>
+<table>
+  <tr><th style="width:24%">部分</th><th style="width:32%">位置</th><th>说明</th></tr>
+  <tr><td>公共样式</td><td><code>site.css</code></td><td>配色、排版与响应式布局</td></tr>
+  <tr><td>页面骨架</td><td><code>tools/build.py</code></td><td>读取正文与公共文案，生成各语言页面</td></tr>
+  <tr><td>正文片段</td><td><code>content/zh-CN/</code>、<code>content/en/</code></td><td>每个页面的正文内容</td></tr>
+  <tr><td>公共文案</td><td><code>i18n/zh-CN.json</code>、<code>i18n/en.json</code></td><td>站点名称、标语、导航、侧栏、页脚</td></tr>
+  <tr><td>进度数据</td><td><code>progress/interfaces.json</code></td><td>任务、依赖与状态</td></tr>
+  <tr><td>部署配置</td><td><code>.github/workflows/build.yml</code></td><td>推送到分支后自动构建并发布到 GitHub Pages</td></tr>
+</table>
+
+<h3>页面清单</h3>
+<table>
+  <tr><th style="width:22%">导航项</th><th style="width:26%">生成文件</th><th>用途</th></tr>
+  <tr><td>主页</td><td><code>index.html</code></td><td>项目简介、模板能力与进度概览</td></tr>
+  <tr><td>功能与模块</td><td><code>features.html</code></td><td>功能表格与内容组件示例（本页）</td></tr>
+  <tr><td>下载</td><td><code>download.html</code></td><td>获取模板、本地构建与发布步骤</td></tr>
+  <tr><td>文档</td><td><code>docs.html</code></td><td>目录说明与定制指南</td></tr>
+  <tr><td>开发路线</td><td><code>roadmap.html</code></td><td>从模板到上线的大致阶段</td></tr>
+  <tr><td>进度看板</td><td><code>progress.html</code></td><td>由 JSON 生成的依赖图与任务表</td></tr>
+  <tr><td>开发与贡献</td><td><code>development.html</code></td><td>定制流程与写作约定</td></tr>
+  <tr><td>（无）</td><td><code>404.html</code></td><td>中英双语 404 页</td></tr>
+</table>
+
+<h3>内置内容组件</h3>
+<ul>
+  <li><strong>提示框：</strong>正文开头加 <code>&lt;div class="intro"&gt;</code> 会得到带浅绿底色的简介区域；<code>class="note"</code> 用于灰色补充说明，<code>class="rule"</code> 用于醒目的约定提示。</li>
+  <li><strong>表格：</strong>普通 <code>&lt;table&gt;</code> 自动套用主题配色，窄屏下可以横向滚动。</li>
+  <li><strong>代码块：</strong><code>&lt;pre&gt;&lt;code&gt;…&lt;/code&gt;&lt;/pre&gt;</code> 带浅灰背景与左侧竖线。</li>
+  <li><strong>侧栏卡片：</strong>每页右侧固定显示三张卡片：站点信息、代码仓库、快速链接；首页额外显示“近况”。文字都在 <code>i18n/</code> 里。</li>
+  <li><strong>进度组件：</strong>首页进度条、颜色徽章、依赖图和任务表，全部由 <code>progress/interfaces.json</code> 自动生成。</li>
+  <li><strong>语言切换：</strong>页头右上角在中英文之间跳转到当前页面的对应语言版本。</li>
+</ul>
+
+<h3>不改样式也能做的定制</h3>
+<table>
+  <tr><th style="width:30%">想改什么</th><th>改哪里</th></tr>
+  <tr><td>站点名称与标语</td><td><code>i18n/zh-CN.json</code>、<code>i18n/en.json</code> 的 <code>site_name</code>、<code>tagline</code></td></tr>
+  <tr><td>导航与页面标题</td><td><code>i18n/*.json</code> 的 <code>nav</code>、<code>titles</code></td></tr>
+  <tr><td>侧栏与页脚</td><td><code>i18n/*.json</code> 的 <code>sidebar</code>、<code>footer</code></td></tr>
+  <tr><td>页面正文</td><td><code>content/zh-CN/&lt;页面&gt;.html</code>、<code>content/en/&lt;页面&gt;.html</code></td></tr>
+  <tr><td>任务与进度</td><td><code>progress/interfaces.json</code></td></tr>
+</table>
+  </div>
+  <div id="sidebar">
+<div class="sidebar-card">
+  <h3>站点信息</h3>
+  <p>当前是模板自带的示例内容，可以直接改成你的项目介绍。</p><ul><li>页面：7 个 + 404</li><li>语言：中文 / English</li><li>构建：Python 3 标准库</li><li>部署：GitHub Pages</li></ul>
+</div>
+<div class="sidebar-card">
+  <h3>代码仓库</h3>
+  <p>把这里换成你的仓库地址：</p><p><a href="https://github.com/your-name/your-repo">github.com/your-name/your-repo</a></p><p>SSH 克隆：</p><code>git clone git@github.com:your-name/your-repo.git</code>
+</div>
+<div class="sidebar-card">
+  <h3>快速链接</h3>
+  <ul><li><a href="docs.html">使用文档</a></li><li><a href="progress.html">进度看板</a></li><li><a href="development.html">开发与定制</a></li><li><a href="https://example.com/">示例外链（请替换）</a></li></ul>
+</div>
+  </div>
+  </div>
+  <div id="footer">
+    <p>Copyright &copy; 我的项目 contributors.</p>
+    <p>本页为模板自带的示例内容，请替换成你的项目介绍。</p>
+    <p class="credit">由静态站点模板生成 · 只用 Python 3 标准库构建</p>
+  </div>
+</div>
+</body>
+</html>

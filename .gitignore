@@ -1,0 +1,7 @@
+*.bak
+*.pyc
+*.swp
+*.tmp
+*~
+.DS_Store
+/.vs

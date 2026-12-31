@@ -1,0 +1,84 @@
+{
+  "site_name": "我的项目",
+  "tagline": "静态站点模板",
+  "html_lang": "zh-CN",
+  "masthead_desc": "一个纯静态、双语、零依赖的站点模板，可直接托管到 GitHub Pages",
+  "nav": {
+    "index": "主页",
+    "features": "功能与模块",
+    "download": "下载",
+    "docs": "文档",
+    "roadmap": "开发路线",
+    "progress": "进度看板",
+    "development": "开发与贡献"
+  },
+  "titles": {
+    "index": "{site} - 静态站点模板",
+    "features": "功能与模块 - {site}",
+    "download": "下载 - {site}",
+    "docs": "文档 - {site}",
+    "roadmap": "开发路线 - {site}",
+    "development": "开发与贡献 - {site}",
+    "notfound": "404 页面不存在 - {site}",
+    "progress": "进度看板 - {site}"
+  },
+  "lang_label": "语言：",
+  "lang_current": "中文",
+  "lang_other": "English",
+  "notfound": {
+    "home_href": "/blogTemplate/",
+    "en_href": "/blogTemplate/en/"
+  },
+  "home": {
+    "title": "任务进度",
+    "all_link": "查看完整依赖图与任务列表",
+    "count": "共 {total} 个任务（{sub_total} 个子模块）：已完成 {done} 个，进行中 {active} 个，待开始 {todo} 个。",
+    "next_h3": "下一批可开始",
+    "active_h3": "正在进行",
+    "none": "当前没有待开始的任务。"
+  },
+  "sidebar": {
+    "status_title": "站点信息",
+    "status_html": "<p>当前是模板自带的示例内容，可以直接改成你的项目介绍。</p><ul><li>页面：7 个 + 404</li><li>语言：中文 / English</li><li>构建：Python 3 标准库</li><li>部署：GitHub Pages</li></ul>",
+    "repo_title": "代码仓库",
+    "repo_html": "<p>把这里换成你的仓库地址：</p><p><a href=\"https://github.com/your-name/your-repo\">github.com/your-name/your-repo</a></p><p>SSH 克隆：</p><code>git clone git@github.com:your-name/your-repo.git</code>",
+    "links_title": "快速链接",
+    "links_html": "<ul><li><a href=\"docs.html\">使用文档</a></li><li><a href=\"progress.html\">进度看板</a></li><li><a href=\"development.html\">开发与定制</a></li><li><a href=\"https://example.com/\">示例外链（请替换）</a></li></ul>",
+    "news_title": "近况",
+    "news_html": "<p>这里是示例近况，替换成你的项目更新记录。</p><p>站点文案在 <code>content/</code> 与 <code>i18n/</code> 里修改，改完运行 <code>python3 tools/build.py</code> 重新生成页面。</p>"
+  },
+  "footer": {
+    "copy": "Copyright &copy; {site} contributors.",
+    "disclaimer": "本页为模板自带的示例内容，请替换成你的项目介绍。",
+    "credit": "由静态站点模板生成 · 只用 Python 3 标准库构建"
+  },
+  "progress": {
+    "intro": "<p>这一页记录示例项目的任务进度。任务按依赖 DAG 从上到下排列：没有依赖的排在最上面，被依赖的任务排在前面；同一层内保持数据文件里的顺序。</p><p>依赖图展开到任务下的子模块粒度：外层方框是任务，里面的小方框是该任务的子模块，箭头连接子模块。子模块状态继承所属任务，不在进度数据里单独维护。</p><p>把 <code>progress/interfaces.json</code> 里的示例条目换成你自己的任务即可；状态分三档，完成情况只以状态为准。</p>",
+    "rule": "维护约定：更新任务进度时，修改 <code>progress/interfaces.json</code> 里的 <code>status</code>（<code>todo</code> / <code>active</code> / <code>done</code>），再运行 <code>python3 tools/build.py</code> 重新生成页面。不要手工改 HTML，也不要手工调整顺序——任务顺序由依赖关系自动拓扑排序得到；子模块列表写在每个任务的 <code>submodules</code> 字段，任务内默认按顺序连边，首个子模块默认接在依赖任务的出口子模块之后，也可用显式 <code>depends</code> 指定子模块依赖。",
+    "summary_h2": "进度概览",
+    "summary_note": "状态分三档：已完成＝已经做完；进行中＝正在做；待开始＝还没开始。本页不写日期，进度只看任务状态；子模块节点继承所属任务的状态。",
+    "count": "共 {total} 个任务（{sub_total} 个子模块）：已完成 {done} 个，进行中 {active} 个，待开始 {todo} 个。",
+    "status": {
+      "done": "已完成",
+      "active": "进行中",
+      "todo": "待开始"
+    },
+    "graph_h3": "子模块级依赖图（自上而下）",
+    "graph_note": "外层方框是一个任务，里面的小方框是该任务的子模块；箭头从被依赖的子模块指向依赖它的子模块。方框颜色表示状态（深绿已完成、浅绿进行中、灰白待开始），子模块继承所属任务的状态。点击任一方框可跳到下面的任务行。手机窄屏下，依赖图和任务表可以左右滑动查看。",
+    "graph_title": "示例项目任务与子模块依赖图",
+    "list_h3": "任务列表",
+    "list_note": "列表按依赖 DAG 的拓扑顺序自上而下排列：任一任务都排在它依赖的所有任务之后。",
+    "col": {
+      "seq": "序号",
+      "status": "状态",
+      "interface": "任务",
+      "source": "参考位置",
+      "target": "产出位置",
+      "deps": "依赖",
+      "summary": "说明",
+      "total": "任务总数"
+    },
+    "none": "—",
+    "no_dates": "说明：本页不记录日期；任务是否完成只以这里的状态为准。"
+  }
+}

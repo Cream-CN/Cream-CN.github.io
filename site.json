@@ -1,0 +1,24 @@
+{
+  "languages": [
+    {
+      "code": "zh-CN",
+      "name": "中文",
+      "out": ""
+    },
+    {
+      "code": "en",
+      "name": "English",
+      "out": "en"
+    }
+  ],
+  "pages": [
+    {
+      "id": "index",
+      "wide": false
+    },
+    {
+      "id": "css",
+      "wide": true
+    }
+  ]
+}

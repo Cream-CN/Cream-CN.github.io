@@ -1,0 +1,116 @@
+<h2>CSS Demo</h2>
+<p>This page shows every built-in style from <code>site.css</code> in one place: headings, paragraphs, lists, links, inline code, code blocks, callouts, tables, sidebar cards, footer, language switch, progress bars, badges, task tables and dependency graphs. The home page demonstrates the regular two-column layout with sidebar cards; this page uses the wide layout (<code>#content.wide</code>).</p>
+<p class="note">Tip: everything below is static sample markup you can copy into any page fragment.</p>
+
+<div class="intro">
+  <h2>Intro callout (.intro)</h2>
+  <p>A <code>&lt;div class="intro"&gt;</code> at the top of a body gets a pale green background and border — handy for a page summary or welcome message.</p>
+</div>
+
+<h2>Headings and text</h2>
+<h3>Level-three heading (h3)</h3>
+<p>Regular paragraph text with a <a href="#">link style</a>, some <strong>bold text</strong> and <em>italic text</em>. Inline code looks like <code>const site = "template";</code>.</p>
+<p class="note">A grey side note (.note) works well under a paragraph for extra detail.</p>
+<p class="small">Smaller helper text (.small).</p>
+<p class="date">A date or timestamp marker (.date)</p>
+<p class="rule">Highlighted convention box (.rule): useful for maintenance notes, caveats or important reminders.</p>
+
+<h3>Unordered and ordered lists</h3>
+<ul>
+  <li>Unordered item one, with some <code>code</code>.</li>
+  <li>Unordered item two, with a <a href="#">link</a>.</li>
+  <li>Unordered item three.</li>
+</ul>
+<ol>
+  <li>Step one: edit a content fragment.</li>
+  <li>Step two: run <code>python3 tools/build.py</code>.</li>
+  <li>Step three: refresh the browser to see the result.</li>
+</ol>
+
+<h3>Code block</h3>
+<pre><code># Regenerate every page
+python3 tools/build.py
+
+# Preview locally
+python3 -m http.server 8000</code></pre>
+
+<h3>Plain table</h3>
+<table>
+  <tr><th style="width:24%">Style</th><th style="width:24%">Class / tag</th><th>Notes</th></tr>
+  <tr><td>Intro callout</td><td><code>.intro</code></td><td>Pale green summary box at the top of a page</td></tr>
+  <tr><td>Side note</td><td><code>.note</code></td><td>Small grey explanatory text</td></tr>
+  <tr><td>Rule callout</td><td><code>.rule</code></td><td>Highlighted box with a dark green left rule</td></tr>
+  <tr><td>Wide layout</td><td><code>#content.wide</code></td><td>No sidebar; content spans the full width</td></tr>
+</table>
+
+<h2>Progress and status components</h2>
+<h3>Home progress overview (.home-progress)</h3>
+<section class="home-progress" aria-labelledby="demo-hp-title">
+  <div class="hp-head">
+    <h2 id="demo-hp-title">Task progress</h2>
+    <a class="hp-all-link" href="#">Full task list</a>
+  </div>
+  <div class="hp-bar" role="img" aria-label="Sample progress bar">
+    <span class="hp-seg hp-done" style="width:50%"></span><span class="hp-seg hp-active" style="width:25%"></span><span class="hp-seg hp-todo" style="width:25%"></span>
+  </div>
+  <div class="hp-legend">
+    <span class="hp-legend-item"><i class="hp-dot hp-done"></i>Done <b>2</b></span>
+    <span class="hp-legend-item"><i class="hp-dot hp-active"></i>In progress <b>1</b></span>
+    <span class="hp-legend-item"><i class="hp-dot hp-todo"></i>Not started <b>1</b></span>
+  </div>
+  <p class="hp-count">4 tasks in total (8 submodules): 2 done, 1 in progress, 1 not started.</p>
+  <div class="hp-next">
+    <h3>In progress</h3>
+    <ol class="hp-next-list">
+      <li><a href="#"><code>demo.build</code></a> <span class="hp-item-name">Build script</span></li>
+      <li><a href="#"><code>demo.deploy</code></a> <span class="hp-item-name">Deployment</span></li>
+    </ol>
+  </div>
+</section>
+<p class="hp-empty">Empty-state text when there are no tasks to start (.hp-empty).</p>
+
+<h3>Status badges and stats table</h3>
+<p><span class="badge badge-done">Done</span> <span class="badge badge-active">In progress</span> <span class="badge badge-todo">Not started</span></p>
+<table class="progress-stats"><tr><th>Done</th><td class="p-done">2</td><th>In progress</th><td class="p-active">1</td><th>Not started</th><td class="p-todo">1</td><th>Total</th><td>4</td></tr></table>
+<p class="progress-count">4 tasks in total (8 submodules): 2 done, 1 in progress, 1 not started.</p>
+
+<h3>Task table (.progress-table)</h3>
+<div class="scroll">
+<table class="progress-table">
+  <colgroup><col style="width:44px"><col style="width:72px"><col style="width:170px"><col style="width:150px"><col style="width:150px"><col style="width:110px"><col></colgroup>
+  <thead><tr><th>No.</th><th>Status</th><th>Task</th><th>Reference</th><th>Output</th><th>Depends on</th><th>Summary</th></tr></thead>
+  <tbody>
+    <tr class="prow-done"><td class="seq" data-label="No.">1</td><td data-label="Status"><span class="badge badge-done">Done</span></td><td class="ident" data-label="Task"><code>demo.pages</code><br><span class="iname">Page content</span></td><td class="path" data-label="Reference"><code>content/en/</code></td><td class="path" data-label="Output"><code>index.html</code></td><td class="deps" data-label="Depends on">—</td><td class="summary" data-label="Summary">Home page and content fragment sample.</td></tr>
+    <tr class="prow-active"><td class="seq" data-label="No.">2</td><td data-label="Status"><span class="badge badge-active">In progress</span></td><td class="ident" data-label="Task"><code>demo.build</code><br><span class="iname">Build script</span></td><td class="path" data-label="Reference"><code>tools/build.py</code></td><td class="path" data-label="Output"><code>*.html</code></td><td class="deps" data-label="Depends on">demo.pages</td><td class="summary" data-label="Summary">Reads fragments and writes static pages.</td></tr>
+    <tr class="prow-todo"><td class="seq" data-label="No.">3</td><td data-label="Status"><span class="badge badge-todo">Not started</span></td><td class="ident" data-label="Task"><code>demo.deploy</code><br><span class="iname">Deployment</span></td><td class="path" data-label="Reference"><code>.github/workflows/</code></td><td class="path" data-label="Output"><code>GitHub Pages</code></td><td class="deps" data-label="Depends on">demo.build</td><td class="summary" data-label="Summary">Publishes automatically on push to the default branch.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>Submodule dependency graph (.dag inline SVG)</h3>
+<div class="dag">
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="116" viewBox="0 0 760 116" role="img" aria-label="Sample dependency graph">
+  <title>Sample dependency graph</title>
+  <defs><marker id="dag-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#7a8a6a"/></marker></defs>
+  <g class="cluster cluster-done">
+    <rect x="60" y="24" width="174" height="66" rx="4" ry="4" fill="#f7f8f4" stroke="#c3cdb8" stroke-width="1"/>
+  </g>
+  <g class="cluster-head"><text x="68" y="39.5" fill="#2c411d" font-weight="bold">demo.pages</text><circle cx="224" cy="35.5" r="3.4" fill="#3B5526" stroke="#2c411d" stroke-width="0.8"/></g>
+  <g class="cluster cluster-active">
+    <rect x="330" y="24" width="174" height="66" rx="4" ry="4" fill="#f7f8f4" stroke="#c3cdb8" stroke-width="1"/>
+  </g>
+  <g class="cluster-head"><text x="338" y="39.5" fill="#2c411d" font-weight="bold">demo.build</text><circle cx="494" cy="35.5" r="3.4" fill="#81B953" stroke="#2c411d" stroke-width="0.8"/></g>
+  <g class="cluster cluster-todo">
+    <rect x="590" y="24" width="140" height="66" rx="4" ry="4" fill="#f7f8f4" stroke="#c3cdb8" stroke-width="1"/>
+  </g>
+  <g class="cluster-head"><text x="598" y="39.5" fill="#2c411d" font-weight="bold">demo.deploy</text><circle cx="714" cy="35.5" r="3.4" fill="#fbfbf8" stroke="#2c411d" stroke-width="0.8"/></g>
+  <path class="edge" d="M 234 58 L 328 58" marker-end="url(#dag-arrow)"/>
+  <path class="edge" d="M 504 58 L 588 58" marker-end="url(#dag-arrow)"/>
+  <g class="node node-done"><title>demo.pages — Done</title><rect x="68" y="48" width="74" height="22" rx="3" ry="3" fill="#3B5526" stroke="#2c411d" stroke-width="1"/><a href="#"><text x="105" y="63" text-anchor="middle" fill="#ffffff">content</text></a></g>
+  <g class="node node-done"><title>demo.pages — Done</title><rect x="152" y="48" width="74" height="22" rx="3" ry="3" fill="#3B5526" stroke="#2c411d" stroke-width="1"/><a href="#"><text x="189" y="63" text-anchor="middle" fill="#ffffff">layout</text></a></g>
+  <g class="node node-active"><title>demo.build — In progress</title><rect x="338" y="48" width="74" height="22" rx="3" ry="3" fill="#81B953" stroke="#3B5526" stroke-width="1"/><a href="#"><text x="375" y="63" text-anchor="middle" fill="#ffffff">builder</text></a></g>
+  <g class="node node-active"><title>demo.build — In progress</title><rect x="422" y="48" width="74" height="22" rx="3" ry="3" fill="#81B953" stroke="#3B5526" stroke-width="1"/><a href="#"><text x="459" y="63" text-anchor="middle" fill="#ffffff">check</text></a></g>
+  <g class="node node-todo"><title>demo.deploy — Not started</title><rect x="606" y="48" width="100" height="22" rx="3" ry="3" fill="#fbfbf8" stroke="#9aa78f" stroke-width="1"/><a href="#"><text x="656" y="63" text-anchor="middle" fill="#444444">pages</text></a></g>
+</svg>
+</div>
+<p class="note">The dependency graph uses inline SVG with the <code>.dag</code> styles and scrolls horizontally on narrow screens.</p>

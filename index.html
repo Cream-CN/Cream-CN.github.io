@@ -17,60 +17,25 @@
   </div>
   <div id="mainnav">
     <ul>
-    <li class="active"><a href="index.html">主页</a></li>
-    <li><a href="features.html">功能与模块</a></li>
-    <li><a href="download.html">下载</a></li>
-    <li><a href="docs.html">文档</a></li>
-    <li><a href="roadmap.html">开发路线</a></li>
-    <li><a href="progress.html">进度看板</a></li>
-    <li><a href="development.html">开发与贡献</a></li>
+    <li class="active"><a href="index.html">首页</a></li>
+    <li><a href="css.html">CSS效果</a></li>
     </ul>
   </div>
   <div id="main">
   <div id="content">
 <div class="intro">
-  <h2>关于这个站点</h2>
-  <p>这是一个纯静态的双语站点模板：所有页面都由仓库里的正文片段和公共文案生成，样式集中在一个 CSS 文件里，不带外部字体、图片或统计脚本，克隆下来就能直接用浏览器预览。</p>
-  <p>模板自带首页、功能与模块、下载、文档、开发路线、进度看板和开发与贡献七个页面，外加一个双语 404 页；中文页面在根目录，英文页面在 <code>en/</code> 目录。把文案换成你的项目介绍，再运行一次构建脚本，一个完整的静态站点就准备好了。</p>
+  <h2>关于本站</h2>
+  <p>这里是首页正文的占位内容。把这段文字换成你的项目或博客介绍即可。</p>
 </div>
 
-<h2>这个模板能做什么</h2>
-<ul>
-  <li><strong>拿来即用。</strong> 在 GitHub 上点 “Use this template” 创建自己的仓库，改完文案后运行 <code>python3 tools/build.py</code> 即可。</li>
-  <li><strong>布局保持不变。</strong> 所有页面共用同一套页头、导航、正文、侧栏与页脚；要换配色只需改 <code>site.css</code>。</li>
-  <li><strong>内置中英双语。</strong> 按语言分目录输出，页头右上角可以切换；按文档再登记一行就能加入新语言。</li>
-  <li><strong>零第三方依赖。</strong> 生成脚本只用 Python 3 标准库，产物是可以放到任何静态托管上的 HTML 文件。</li>
-  <li><strong>进度看板。</strong> 用一份 JSON 描述任务、依赖与状态，自动生成依赖图、进度条和任务列表。</li>
-</ul>
-
-<h2>页面大概长什么样</h2>
-<p>正文可以直接使用标题、段落、列表、表格、提示框和代码块。下面是一个简短的例子：</p>
-<pre><code>python3 tools/build.py     # 重新生成全部页面
-git status                 # 查看重新生成的 HTML 改动</code></pre>
-<p>宽屏下正文在左、侧栏卡片在右；窄屏下侧栏会自动落到正文下面。整套样式只依赖一个 <code>site.css</code>，不加载任何外部资源。</p>
-
-<h2>示例进度</h2>
-<section class="home-progress" aria-labelledby="home-progress-title">
-  <div class="hp-head">
-    <h2 id="home-progress-title">任务进度</h2>
-    <a class="hp-all-link" href="progress.html">查看完整依赖图与任务列表</a>
-  </div>
-  <div class="hp-bar" role="img" aria-label="共 6 个任务（15 个子模块）：已完成 3 个，进行中 1 个，待开始 2 个。">
-    <span class="hp-seg hp-done" style="width:50.00%"></span><span class="hp-seg hp-active" style="width:16.67%"></span><span class="hp-seg hp-todo" style="width:33.33%"></span>
-  </div>
-  <div class="hp-legend"><span class="hp-legend-item"><i class="hp-dot hp-done"></i>已完成 <b>3</b></span><span class="hp-legend-item"><i class="hp-dot hp-active"></i>进行中 <b>1</b></span><span class="hp-legend-item"><i class="hp-dot hp-todo"></i>待开始 <b>2</b></span></div>
-  <p class="hp-count">共 6 个任务（15 个子模块）：已完成 3 个，进行中 1 个，待开始 2 个。</p>
-  <div class="hp-next">
-    <h3>正在进行</h3>
-    <ol class="hp-next-list"><li><a href="progress.html#if-site-progress"><code>site.progress</code></a> <span class="hp-item-name">进度看板</span></li></ol>
-  </div>
-</section>
-<p>上面的进度概览来自 <code>progress/interfaces.json</code>，它是为了让模板开箱就有内容可看而准备的示例数据。把它换成你自己的任务，再运行 <code>python3 tools/build.py</code>，首页和<a href="progress.html">进度看板</a>会一起更新。更细的定制步骤见<a href="docs.html">文档</a>页。</p>
+<h2>从这里开始</h2>
+<p>首页正文位于 <code>content/zh-CN/index.html</code>；站点名称、顶部导航、侧栏卡片和页脚在 <code>i18n/zh-CN.json</code> 里配置；语言列表和页面列表在根目录的 <code>site.json</code> 里配置。</p>
+<p>想查看模板内置的全部样式效果，请打开顶部的 <a href="css.html">CSS效果</a> 页面。要添加自己的页面，只需在 <code>site.json</code> 里登记页面、在 <code>i18n/</code> 里补上标题和导航项，再在 <code>content/</code> 下新建同名内容片段。</p>
   </div>
   <div id="sidebar">
 <div class="sidebar-card">
   <h3>站点信息</h3>
-  <p>当前是模板自带的示例内容，可以直接改成你的项目介绍。</p><ul><li>页面：7 个 + 404</li><li>语言：中文 / English</li><li>构建：Python 3 标准库</li><li>部署：GitHub Pages</li></ul>
+  <p>当前是模板自带的示例内容，可以直接改成你的项目介绍。</p><ul><li>页面：首页 + CSS效果</li><li>语言：中文 / English</li><li>构建：Python 3 标准库</li><li>部署：GitHub Pages</li></ul>
 </div>
 <div class="sidebar-card">
   <h3>代码仓库</h3>
@@ -78,17 +43,13 @@ git status                 # 查看重新生成的 HTML 改动</code></pre>
 </div>
 <div class="sidebar-card">
   <h3>快速链接</h3>
-  <ul><li><a href="docs.html">使用文档</a></li><li><a href="progress.html">进度看板</a></li><li><a href="development.html">开发与定制</a></li><li><a href="https://example.com/">示例外链（请替换）</a></li></ul>
-</div>
-<div class="sidebar-card">
-  <h3>近况</h3>
-  <p>这里是示例近况，替换成你的项目更新记录。</p><p>站点文案在 <code>content/</code> 与 <code>i18n/</code> 里修改，改完运行 <code>python3 tools/build.py</code> 重新生成页面。</p>
+  <ul><li><a href="index.html">首页</a></li><li><a href="css.html">CSS效果</a></li><li><a href="https://example.com/">示例外链（请替换）</a></li></ul>
 </div>
   </div>
   </div>
   <div id="footer">
     <p>Copyright &copy; 我的项目 contributors.</p>
-    <p>本页为模板自带的示例内容，请替换成你的项目介绍。</p>
+    <p>本页为模板自带的示例内容，请替换成你自己的内容。</p>
     <p class="credit">由静态站点模板生成 · 只用 Python 3 标准库构建</p>
   </div>
 </div>

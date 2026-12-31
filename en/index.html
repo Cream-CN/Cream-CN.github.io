@@ -12,65 +12,30 @@
   <div id="masthead">
     <h1><a href="../index.html">My Project</a></h1>
     <span class="tagline">Static site template</span>
-    <div id="langbar">Language: <strong>English</strong> | <a href="../index.html">中文</a></div>
+    <div id="langbar">Language: <a href="../index.html">中文</a> | <strong>English</strong></div>
     <p class="desc">A plain, bilingual, dependency-free static site template for GitHub Pages</p>
   </div>
   <div id="mainnav">
     <ul>
     <li class="active"><a href="../index.html">Home</a></li>
-    <li><a href="../features.html">Features</a></li>
-    <li><a href="../download.html">Download</a></li>
-    <li><a href="../docs.html">Docs</a></li>
-    <li><a href="../roadmap.html">Roadmap</a></li>
-    <li><a href="../progress.html">Progress</a></li>
-    <li><a href="../development.html">Development</a></li>
+    <li><a href="../css.html">CSS Demo</a></li>
     </ul>
   </div>
   <div id="main">
   <div id="content">
 <div class="intro">
   <h2>About this site</h2>
-  <p>This is a plain, bilingual static site template: every page is generated from body fragments and shared strings in the repository, styling lives in a single CSS file, and there are no external fonts, images or trackers. Clone it and open it in a browser right away.</p>
-  <p>The template ships seven pages (Home, Features, Download, Docs, Roadmap, Progress and Development) plus a bilingual 404 page. Chinese pages sit at the repository root and English pages under <code>en/</code>. Replace the sample copy with your own project, run the build script once more, and your static site is ready.</p>
+  <p>This is placeholder copy for the home page. Replace it with an introduction to your project or blog.</p>
 </div>
 
-<h2>What this template gives you</h2>
-<ul>
-  <li><strong>Ready to use.</strong> Click “Use this template” on GitHub to create your own repository, edit the copy, then run <code>python3 tools/build.py</code>.</li>
-  <li><strong>Stable layout.</strong> Every page shares the same masthead, navigation, content area, sidebar and footer; change colours in <code>site.css</code> if you want a different look.</li>
-  <li><strong>Bilingual out of the box.</strong> Pages are emitted per language with a switch in the masthead; register one more language to extend it.</li>
-  <li><strong>No third-party dependencies.</strong> The build script uses only the Python 3 standard library, and the output is plain HTML you can host anywhere.</li>
-  <li><strong>Progress board.</strong> Describe tasks, dependencies and statuses in one JSON file and get a dependency graph, progress bar and task table for free.</li>
-</ul>
-
-<h2>What a page looks like</h2>
-<p>Body fragments can use headings, paragraphs, lists, tables, callout boxes and code blocks. A short example:</p>
-<pre><code>python3 tools/build.py     # regenerate every page
-git status                 # see which generated HTML files changed</code></pre>
-<p>On wide screens the content sits on the left and the sidebar cards on the right; on narrow screens the sidebar drops below the content. All styling comes from one <code>site.css</code> with no external resources.</p>
-
-<h2>Sample progress</h2>
-<section class="home-progress" aria-labelledby="home-progress-title">
-  <div class="hp-head">
-    <h2 id="home-progress-title">Task progress</h2>
-    <a class="hp-all-link" href="progress.html">Full DAG and task list</a>
-  </div>
-  <div class="hp-bar" role="img" aria-label="6 tasks in total (15 submodules): 3 done, 1 in progress, 2 not started.">
-    <span class="hp-seg hp-done" style="width:50.00%"></span><span class="hp-seg hp-active" style="width:16.67%"></span><span class="hp-seg hp-todo" style="width:33.33%"></span>
-  </div>
-  <div class="hp-legend"><span class="hp-legend-item"><i class="hp-dot hp-done"></i>Done <b>3</b></span><span class="hp-legend-item"><i class="hp-dot hp-active"></i>In progress <b>1</b></span><span class="hp-legend-item"><i class="hp-dot hp-todo"></i>Not started <b>2</b></span></div>
-  <p class="hp-count">6 tasks in total (15 submodules): 3 done, 1 in progress, 2 not started.</p>
-  <div class="hp-next">
-    <h3>In progress</h3>
-    <ol class="hp-next-list"><li><a href="progress.html#if-site-progress"><code>site.progress</code></a> <span class="hp-item-name">Progress board</span></li></ol>
-  </div>
-</section>
-<p>The overview above comes from <code>progress/interfaces.json</code>, sample data included so the template has something to show out of the box. Replace it with your own tasks, run <code>python3 tools/build.py</code>, and both the home page and the <a href="progress.html">Progress</a> page update together. See the <a href="docs.html">Docs</a> page for step-by-step customisation.</p>
+<h2>Get started</h2>
+<p>The home page body lives in <code>content/en/index.html</code>; the site name, top navigation, sidebar cards and footer are configured in <code>i18n/en.json</code>; the language list and page list live in <code>site.json</code> at the repository root.</p>
+<p>To see every built-in style, open the <a href="css.html">CSS Demo</a> page from the top navigation. To add your own page, register it in <code>site.json</code>, add a title and a navigation entry in <code>i18n/</code>, and create a matching content fragment under <code>content/</code>.</p>
   </div>
   <div id="sidebar">
 <div class="sidebar-card">
   <h3>Site info</h3>
-  <p>This is sample template content; replace it with your own project.</p><ul><li>Pages: 7 + 404</li><li>Languages: 中文 / English</li><li>Build: Python 3 standard library</li><li>Deploy: GitHub Pages</li></ul>
+  <p>This is sample template content; replace it with your own project.</p><ul><li>Pages: Home + CSS Demo</li><li>Languages: 中文 / English</li><li>Build: Python 3 standard library</li><li>Deploy: GitHub Pages</li></ul>
 </div>
 <div class="sidebar-card">
   <h3>Repository</h3>
@@ -78,17 +43,13 @@ git status                 # see which generated HTML files changed</code></pre>
 </div>
 <div class="sidebar-card">
   <h3>Quick links</h3>
-  <ul><li><a href="docs.html">Documentation</a></li><li><a href="progress.html">Progress</a></li><li><a href="development.html">Development</a></li><li><a href="https://example.com/">Example link (replace me)</a></li></ul>
-</div>
-<div class="sidebar-card">
-  <h3>Recent news</h3>
-  <p>This is sample news; replace it with your own updates.</p><p>Site copy lives in <code>content/</code> and <code>i18n/</code>; run <code>python3 tools/build.py</code> after editing to regenerate the pages.</p>
+  <ul><li><a href="index.html">Home</a></li><li><a href="css.html">CSS Demo</a></li><li><a href="https://example.com/">Example link (replace me)</a></li></ul>
 </div>
   </div>
   </div>
   <div id="footer">
     <p>Copyright &copy; My Project contributors.</p>
-    <p>This page is sample content from the template; replace it with your own project.</p>
+    <p>This page is sample content from the template; replace it with your own.</p>
     <p class="credit">Built with the static site template · Python 3 standard library only</p>
   </div>
 </div>

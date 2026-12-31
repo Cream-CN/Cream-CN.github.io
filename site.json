@@ -19,6 +19,10 @@
     {
       "id": "columns",
       "wide": false
+    },
+    {
+      "id": "projects",
+      "wide": false
     }
   ],
   "mathjax": true

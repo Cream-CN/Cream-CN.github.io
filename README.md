@@ -1,12 +1,12 @@
 # 静态站点模板
 
-一个**零依赖、双语、纯静态**的站点模板。内置两个页面：**首页**和按专栏组织帖子的 **「专栏」** 页；顶部导航、页面列表、站点名称、侧栏卡片、页脚和语言都可以完全自定义，帖子支持 **8 位十六进制编号**与 **MathJax** 公式渲染。在 GitHub 上点 **Use this template** 就能创建属于你自己的站点。
+一个**零依赖、双语、纯静态**的站点模板。内置页面：**首页**、按专栏组织帖子的 **「专栏」** 页，以及展示项目链接的 **「项目」** 页；顶部导航、页面列表、站点名称、侧栏卡片、页脚和语言都可以完全自定义，帖子支持 **8 位十六进制编号**与 **MathJax** 公式渲染。在 GitHub 上点 **Use this template** 就能创建属于你自己的站点。
 
 ## 特性
 
 - **纯静态**：所有页面都是生成好的 HTML，资源全部使用相对路径，可部署在任意静态托管或子路径下。
 - **顶部导航完全自定义**：`i18n/<语言>.json` 的 `nav` 是一个数组，可任意增删、改名、排序，支持站内页面和任意链接（包括外链和锚点）。
-- **页面自由增删**：`site.json` 的 `pages` 列表决定生成哪些静态页面，支持普通两栏和 `wide` 宽栏（无侧栏）两种布局。
+- **页面自由增删**：`site.json` 的 `pages` 列表决定生成哪些静态页面（内置 `index`、`columns`、`projects`），支持普通两栏和 `wide` 宽栏（无侧栏）两种布局。
 - **专栏与帖子**：`columns.json` 描述专栏和帖子列表，帖子编号是 `0x` 加 8 位十六进制数（如 `0x00000001`）；帖子正文放在 `content/<语言>/posts/<编号>.html`，自动生成 `posts/<编号>.html` 页面。
 - **MathJax 支持**：`site.json` 里开启 `"mathjax": true` 后，所有帖子页都会加载 MathJax，支持行内公式 `\(...\)` 和块级公式 `\[...\]`。
 - **侧栏自由配置**：`sidebar` 数组里每张卡片都是 `{ "title", "html" }`，可以增删改，也可以清空隐藏侧栏。
@@ -45,11 +45,11 @@
 | `site.json` | 站点配置：`languages` 语言列表、`pages` 页面列表（含 `wide` 布局开关）、`mathjax` 开关 |
 | `columns.json` | 专栏与帖子列表：专栏名称、简介、帖子编号、标题、摘要、日期、原文链接 |
 | `i18n/zh-CN.json`、`i18n/en.json` | 站点名称、标语、页面标题、顶部导航、侧栏卡片、页脚、专栏页文案、404 链接 |
-| `content/zh-CN/`、`content/en/` | 各页正文片段（`index.html`、`columns.html`、`404.html`） |
+| `content/zh-CN/`、`content/en/` | 各页正文片段（`index.html`、`columns.html`、`projects.html`、`404.html`） |
 | `content/<语言>/posts/<编号>.html` | 帖子正文片段，文件名就是帖子编号，例如 `0x00000001.html` |
 | `tools/build.py` | 静态站点生成脚本，只用 Python 3 标准库 |
 | `site.css` | 全站公共样式（配色、排版、响应式布局） |
-| `index.html`、`columns.html`、`posts/`、`en/` | 构建产物（已提交，克隆后可直接预览） |
+| `index.html`、`columns.html`、`projects.html`、`posts/`、`en/` | 构建产物（已提交，克隆后可直接预览） |
 | `404.html` | 中英双语 404 页（构建产物） |
 | `.github/workflows/build.yml` | GitHub Pages 部署工作流（监听 `main` 与 `sources` 分支） |
 
@@ -80,6 +80,7 @@
 "pages": [
   { "id": "index", "wide": false },
   { "id": "columns", "wide": false },
+  { "id": "projects", "wide": false },
   { "id": "about", "wide": false }
 ]
 ```
@@ -185,7 +186,7 @@
 
 ## English quick start
 
-A dependency-free, bilingual static site template. Built in: a **Home** page and a **Columns** page that lists posts grouped by column. Post IDs are 8-digit hexadecimal numbers (`0x00000001`); posts can use MathJax. The top navigation, page list, site name, sidebar cards, footer and languages are all editable in config files.
+A dependency-free, bilingual static site template. Built in: a **Home** page, a **Columns** page that lists posts grouped by column, and a **Projects** page. Post IDs are 8-digit hexadecimal numbers (`0x00000001`); posts can use MathJax. The top navigation, page list, site name, sidebar cards, footer and languages are all editable in config files.
 
 1. Click **Use this template** → **Create a new repository**, then clone your new repository.
 2. Edit `i18n/zh-CN.json` / `i18n/en.json` for the site name, tagline, page titles, `nav` array, `sidebar` cards and footer.

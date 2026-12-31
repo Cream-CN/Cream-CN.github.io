@@ -1,6 +1,6 @@
 <div class="intro">
   <h2>MathJax 与 CSS 效果</h2>
-  <p>这是编号 <code>0x00000001</code> 的测试帖子，用来展示 MathJax 公式渲染和 <code>site.css</code> 的全部内置样式。</p>
+  <p>这是编号 <code>0x00000001</code> 的测试帖子，用来展示 MathJax 公式渲染与页面样式效果。</p>
 </div>
 
 <h2>MathJax 示例</h2>
@@ -9,21 +9,21 @@
 \[
 a\prec_{\mathrm{str}} b \iff V(a)&lt;V(b)\ \lor\ \Bigl(V(a)=V(b)\ \land\ \bigl(\#a&lt;\#b\ \lor\ (\#a=\#b\land s(a)&gt;_{\mathrm{lex}}s(b))\bigr)\Bigr).
 \]
-<p>公式由页面底部的 MathJax 脚本渲染；下面继续展示模板的全部 CSS 效果。</p>
+<p>公式由 MathJax 渲染；下面展示页面的各种样式效果。</p>
 
 <hr>
 <h2>CSS 效果展示</h2>
-<p>本帖把 <code>site.css</code> 里内置的所有样式各展示一遍：标题、正文、列表、链接、行内代码、代码块、提示框、表格、侧栏卡片、页脚、语言切换，以及进度条、徽章、任务表和依赖图。首页与专栏页展示普通两栏布局和侧栏卡片，本帖使用宽栏布局（<code>#content.wide</code>）。</p>
-<p class="note">提示：下面的内容都是静态示例，可以整段复制到任意页面片段里使用。</p>
+<p>下面依次展示标题、正文、列表、链接、行内代码、代码块、提示框、表格，以及进度条、徽章、任务表和依赖图等样式。</p>
+<p class="note">以下内容均为样式示例。</p>
 
 <div class="intro">
   <h2>简介提示框（.intro）</h2>
-  <p>正文开头的 <code>&lt;div class="intro"&gt;</code> 会得到浅绿色背景和边框，适合放页面摘要或欢迎语。</p>
+  <p>浅绿色背景和边框的简介提示框，适合放页面摘要或欢迎语。</p>
 </div>
 
 <h2>标题与正文</h2>
 <h3>三级标题（h3）</h3>
-<p>普通段落文字，包含一个<a href="#">链接样式</a>、一段<strong>加粗文字</strong>和一段<em>斜体文字</em>。行内代码写成 <code>const site = "template";</code> 这样。</p>
+<p>普通段落文字，包含一个<a href="#">链接样式</a>、一段<strong>加粗文字</strong>和一段<em>斜体文字</em>。行内代码写成 <code>const x = 42;</code> 这样。</p>
 <p class="note">灰色补充说明（.note）适合放在段落下方解释细节。</p>
 <p class="small">更小的辅助文字（.small）。</p>
 <p class="date">日期或时间标记（.date）</p>
@@ -36,17 +36,18 @@ a\prec_{\mathrm{str}} b \iff V(a)&lt;V(b)\ \lor\ \Bigl(V(a)=V(b)\ \land\ \bigl(\
   <li>无序列表项三。</li>
 </ul>
 <ol>
-  <li>第一步：修改内容片段。</li>
-  <li>第二步：运行 <code>python3 tools/build.py</code>。</li>
-  <li>第三步：刷新浏览器查看效果。</li>
+  <li>第一步：准备输入。</li>
+  <li>第二步：执行计算。</li>
+  <li>第三步：查看结果。</li>
 </ol>
 
 <h3>代码块</h3>
-<pre><code># 重新生成全部页面
-python3 tools/build.py
-
-# 本地预览
-python3 -m http.server 8000</code></pre>
+<pre><code># 一段示例代码
+def fib(n):
+    a, b = 0, 1
+    for _ in range(n):
+        a, b = b, a + b
+    return a</code></pre>
 
 <h3>普通表格</h3>
 <table>
@@ -58,7 +59,7 @@ python3 -m http.server 8000</code></pre>
 </table>
 
 <h2>进度与状态组件</h2>
-<h3>首页进度概览（.home-progress）</h3>
+<h3>进度概览（.home-progress）</h3>
 <section class="home-progress" aria-labelledby="demo-hp-title">
   <div class="hp-head">
     <h2 id="demo-hp-title">任务进度</h2>
@@ -94,9 +95,9 @@ python3 -m http.server 8000</code></pre>
   <colgroup><col style="width:44px"><col style="width:72px"><col style="width:170px"><col style="width:150px"><col style="width:150px"><col style="width:110px"><col></colgroup>
   <thead><tr><th>序号</th><th>状态</th><th>任务</th><th>参考位置</th><th>产出位置</th><th>依赖</th><th>说明</th></tr></thead>
   <tbody>
-    <tr class="prow-done"><td class="seq" data-label="序号">1</td><td data-label="状态"><span class="badge badge-done">已完成</span></td><td class="ident" data-label="任务"><code>demo.pages</code><br><span class="iname">页面内容</span></td><td class="path" data-label="参考位置"><code>content/zh-CN/</code></td><td class="path" data-label="产出位置"><code>index.html</code></td><td class="deps" data-label="依赖">—</td><td class="summary" data-label="说明">首页与内容片段示例。</td></tr>
-    <tr class="prow-active"><td class="seq" data-label="序号">2</td><td data-label="状态"><span class="badge badge-active">进行中</span></td><td class="ident" data-label="任务"><code>demo.build</code><br><span class="iname">构建脚本</span></td><td class="path" data-label="参考位置"><code>tools/build.py</code></td><td class="path" data-label="产出位置"><code>*.html</code></td><td class="deps" data-label="依赖">demo.pages</td><td class="summary" data-label="说明">读取片段并生成静态页面。</td></tr>
-    <tr class="prow-todo"><td class="seq" data-label="序号">3</td><td data-label="状态"><span class="badge badge-todo">待开始</span></td><td class="ident" data-label="任务"><code>demo.deploy</code><br><span class="iname">部署上线</span></td><td class="path" data-label="参考位置"><code>.github/workflows/</code></td><td class="path" data-label="产出位置"><code>GitHub Pages</code></td><td class="deps" data-label="依赖">demo.build</td><td class="summary" data-label="说明">推送到默认分支后自动发布。</td></tr>
+    <tr class="prow-done"><td class="seq" data-label="序号">1</td><td data-label="状态"><span class="badge badge-done">已完成</span></td><td class="ident" data-label="任务"><code>demo.pages</code><br><span class="iname">页面内容</span></td><td class="path" data-label="参考位置"><code>input/</code></td><td class="path" data-label="产出位置"><code>index.html</code></td><td class="deps" data-label="依赖">—</td><td class="summary" data-label="说明">页面内容示例。</td></tr>
+    <tr class="prow-active"><td class="seq" data-label="序号">2</td><td data-label="状态"><span class="badge badge-active">进行中</span></td><td class="ident" data-label="任务"><code>demo.build</code><br><span class="iname">构建脚本</span></td><td class="path" data-label="参考位置"><code>render.py</code></td><td class="path" data-label="产出位置"><code>*.html</code></td><td class="deps" data-label="依赖">demo.pages</td><td class="summary" data-label="说明">读取内容并展示页面。</td></tr>
+    <tr class="prow-todo"><td class="seq" data-label="序号">3</td><td data-label="状态"><span class="badge badge-todo">待开始</span></td><td class="ident" data-label="任务"><code>demo.deploy</code><br><span class="iname">部署上线</span></td><td class="path" data-label="参考位置"><code>deploy/</code></td><td class="path" data-label="产出位置"><code>GitHub Pages</code></td><td class="deps" data-label="依赖">demo.build</td><td class="summary" data-label="说明">自动发布上线。</td></tr>
   </tbody>
 </table>
 </div>

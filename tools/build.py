@@ -299,6 +299,10 @@ def page_html(lang, tr, active_page, rel_path, body, title, langs,
         key: str(footer.get(key, "")).replace("{site}", escape(site))
         for key in ("copy", "disclaimer", "credit")
     }
+    footer_block = "\n".join(
+        "    <p%s>%s</p>" % (' class="credit"' if key == "credit" else "", footer_html[key])
+        for key in ("copy", "disclaimer", "credit") if footer_html[key]
+    )
     mathjax_block = ("\n" + MATHJAX_HTML) if mathjax else ""
     mathjax_head = ("\n  <style>mjx-container { max-width: 100%; overflow-x: auto; overflow-y: hidden; }</style>"
                     if mathjax else "")
@@ -325,9 +329,7 @@ def page_html(lang, tr, active_page, rel_path, body, title, langs,
 {main_inner}
   </div>
   <div id="footer">
-    <p>{copy}</p>
-    <p>{disclaimer}</p>
-    <p class="credit">{credit}</p>
+{footer_block}
   </div>
 </div>{mathjax_block}
 </body>
@@ -341,9 +343,7 @@ def page_html(lang, tr, active_page, rel_path, body, title, langs,
         desc=escape(tr["masthead_desc"]),
         nav=nav_html(lang, tr, active_page, rel_path),
         main_inner=main_inner,
-        copy=footer_html["copy"],
-        disclaimer=footer_html["disclaimer"],
-        credit=footer_html["credit"],
+        footer_block=footer_block,
         mathjax_head=mathjax_head,
         mathjax_block=mathjax_block)
 

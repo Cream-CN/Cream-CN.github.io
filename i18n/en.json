@@ -2,7 +2,7 @@
   "site_name": "Cream-CN'BLOG",
   "tagline": "元旦快乐 on 27/1/1",
   "html_lang": "en",
-  "masthead_desc": "A plain, bilingual, dependency-free static site template for GitHub Pages",
+  "masthead_desc": "Cream-CN's personal blog",
   "nav": [
     {
       "title": "Home",
@@ -11,11 +11,16 @@
     {
       "title": "Columns",
       "page": "columns"
+    },
+    {
+      "title": "Projects",
+      "page": "projects"
     }
   ],
   "titles": {
-    "index": "{site} - a static site template",
+    "index": "{site}",
     "columns": "Columns - {site}",
+    "projects": "Projects - {site}",
     "notfound": "404 Not Found - {site}"
   },
   "lang_label": "Language: ",
@@ -34,20 +39,20 @@
   "sidebar": [
     {
       "title": "Site info",
-      "html": "<p>This is sample template content; replace it with your own project.</p><ul><li>Pages: Home + Columns</li><li>Languages: 中文 / English</li><li>Build: Python 3 standard library</li><li>Deploy: GitHub Pages</li></ul>"
+      "html": "<p>Cream-CN's personal blog.</p><ul><li>Pages: Home / Columns / Projects</li><li>Languages: 中文 / English</li><li>Hosted on GitHub Pages</li></ul>"
     },
     {
       "title": "Repository",
-      "html": "<p>Replace this with your repository:</p><p><a href=\"https://github.com/your-name/your-repo\">github.com/your-name/your-repo</a></p><p>Clone over SSH:</p><code>git clone git@github.com:your-name/your-repo.git</code>"
+      "html": "<p>Source of this site:</p><p><a href=\"https://github.com/Cream-CN/Cream-CN.github.io\">github.com/Cream-CN/Cream-CN.github.io</a></p><p>Clone over SSH:</p><code>git clone git@github.com:Cream-CN/Cream-CN.github.io.git</code>"
     },
     {
       "title": "Quick links",
-      "html": "<ul><li><a href=\"index.html\">Home</a></li><li><a href=\"columns.html\">Columns</a></li><li><a href=\"https://example.com/\">Example link (replace me)</a></li></ul>"
+      "html": "<ul><li><a href=\"index.html\">Home</a></li><li><a href=\"columns.html\">Columns</a></li><li><a href=\"projects.html\">Projects</a></li></ul>"
     }
   ],
   "footer": {
     "copy": "Copyright &copy; {site} contributors.",
-    "disclaimer": "This page is sample content from the template; replace it with your own.",
-    "credit": "Built with the static site template · Python 3 standard library only"
+    "disclaimer": "",
+    "credit": ""
   }
 }

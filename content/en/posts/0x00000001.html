@@ -1,6 +1,6 @@
 <div class="intro">
   <h2>MathJax and CSS effects</h2>
-  <p>This is test post <code>0x00000001</code>. It demonstrates MathJax rendering and every built-in style from <code>site.css</code>.</p>
+  <p>This is test post <code>0x00000001</code>. It demonstrates MathJax rendering and page styling.</p>
 </div>
 
 <h2>MathJax example</h2>
@@ -9,21 +9,21 @@
 \[
 a\prec_{\mathrm{str}} b \iff V(a)&lt;V(b)\ \lor\ \Bigl(V(a)=V(b)\ \land\ \bigl(\#a&lt;\#b\ \lor\ (\#a=\#b\land s(a)&gt;_{\mathrm{lex}}s(b))\bigr)\Bigr).
 \]
-<p>Formulas are rendered by the MathJax script at the end of the page; the rest of the page showcases every CSS effect in the template.</p>
+<p>Formulas are rendered with MathJax; the rest of the page showcases the available style effects.</p>
 
 <hr>
 <h2>CSS Demo</h2>
-<p>This post shows every built-in style from <code>site.css</code> in one place: headings, paragraphs, lists, links, inline code, code blocks, callouts, tables, sidebar cards, footer, language switch, progress bars, badges, task tables and dependency graphs. The home and Columns pages demonstrate the regular two-column layout with sidebar cards; this post uses the wide layout (<code>#content.wide</code>).</p>
-<p class="note">Tip: everything below is static sample markup you can copy into any page fragment.</p>
+<p>Below are examples of headings, paragraphs, lists, links, inline code, code blocks, callouts, tables, progress bars, badges, task tables and dependency graphs.</p>
+<p class="note">Everything below is a style sample.</p>
 
 <div class="intro">
   <h2>Intro callout (.intro)</h2>
-  <p>A <code>&lt;div class="intro"&gt;</code> at the top of a body gets a pale green background and border — handy for a page summary or welcome message.</p>
+  <p>A pale green callout box for a page summary or welcome message.</p>
 </div>
 
 <h2>Headings and text</h2>
 <h3>Level-three heading (h3)</h3>
-<p>Regular paragraph text with a <a href="#">link style</a>, some <strong>bold text</strong> and <em>italic text</em>. Inline code looks like <code>const site = "template";</code>.</p>
+<p>Regular paragraph text with a <a href="#">link style</a>, some <strong>bold text</strong> and <em>italic text</em>. Inline code looks like <code>const x = 42;</code>.</p>
 <p class="note">A grey side note (.note) works well under a paragraph for extra detail.</p>
 <p class="small">Smaller helper text (.small).</p>
 <p class="date">A date or timestamp marker (.date)</p>
@@ -36,17 +36,18 @@ a\prec_{\mathrm{str}} b \iff V(a)&lt;V(b)\ \lor\ \Bigl(V(a)=V(b)\ \land\ \bigl(\
   <li>Unordered item three.</li>
 </ul>
 <ol>
-  <li>Step one: edit a content fragment.</li>
-  <li>Step two: run <code>python3 tools/build.py</code>.</li>
-  <li>Step three: refresh the browser to see the result.</li>
+  <li>Step one: prepare the input.</li>
+  <li>Step two: run the computation.</li>
+  <li>Step three: check the result.</li>
 </ol>
 
 <h3>Code block</h3>
-<pre><code># Regenerate every page
-python3 tools/build.py
-
-# Preview locally
-python3 -m http.server 8000</code></pre>
+<pre><code># A sample snippet
+def fib(n):
+    a, b = 0, 1
+    for _ in range(n):
+        a, b = b, a + b
+    return a</code></pre>
 
 <h3>Plain table</h3>
 <table>
@@ -58,7 +59,7 @@ python3 -m http.server 8000</code></pre>
 </table>
 
 <h2>Progress and status components</h2>
-<h3>Home progress overview (.home-progress)</h3>
+<h3>Progress overview (.home-progress)</h3>
 <section class="home-progress" aria-labelledby="demo-hp-title">
   <div class="hp-head">
     <h2 id="demo-hp-title">Task progress</h2>
@@ -94,9 +95,9 @@ python3 -m http.server 8000</code></pre>
   <colgroup><col style="width:44px"><col style="width:72px"><col style="width:170px"><col style="width:150px"><col style="width:150px"><col style="width:110px"><col></colgroup>
   <thead><tr><th>No.</th><th>Status</th><th>Task</th><th>Reference</th><th>Output</th><th>Depends on</th><th>Summary</th></tr></thead>
   <tbody>
-    <tr class="prow-done"><td class="seq" data-label="No.">1</td><td data-label="Status"><span class="badge badge-done">Done</span></td><td class="ident" data-label="Task"><code>demo.pages</code><br><span class="iname">Page content</span></td><td class="path" data-label="Reference"><code>content/en/</code></td><td class="path" data-label="Output"><code>index.html</code></td><td class="deps" data-label="Depends on">—</td><td class="summary" data-label="Summary">Home page and content fragment sample.</td></tr>
-    <tr class="prow-active"><td class="seq" data-label="No.">2</td><td data-label="Status"><span class="badge badge-active">In progress</span></td><td class="ident" data-label="Task"><code>demo.build</code><br><span class="iname">Build script</span></td><td class="path" data-label="Reference"><code>tools/build.py</code></td><td class="path" data-label="Output"><code>*.html</code></td><td class="deps" data-label="Depends on">demo.pages</td><td class="summary" data-label="Summary">Reads fragments and writes static pages.</td></tr>
-    <tr class="prow-todo"><td class="seq" data-label="No.">3</td><td data-label="Status"><span class="badge badge-todo">Not started</span></td><td class="ident" data-label="Task"><code>demo.deploy</code><br><span class="iname">Deployment</span></td><td class="path" data-label="Reference"><code>.github/workflows/</code></td><td class="path" data-label="Output"><code>GitHub Pages</code></td><td class="deps" data-label="Depends on">demo.build</td><td class="summary" data-label="Summary">Publishes automatically on push to the default branch.</td></tr>
+    <tr class="prow-done"><td class="seq" data-label="No.">1</td><td data-label="Status"><span class="badge badge-done">Done</span></td><td class="ident" data-label="Task"><code>demo.pages</code><br><span class="iname">Page content</span></td><td class="path" data-label="Reference"><code>input/</code></td><td class="path" data-label="Output"><code>index.html</code></td><td class="deps" data-label="Depends on">—</td><td class="summary" data-label="Summary">Page content sample.</td></tr>
+    <tr class="prow-active"><td class="seq" data-label="No.">2</td><td data-label="Status"><span class="badge badge-active">In progress</span></td><td class="ident" data-label="Task"><code>demo.build</code><br><span class="iname">Build script</span></td><td class="path" data-label="Reference"><code>render.py</code></td><td class="path" data-label="Output"><code>*.html</code></td><td class="deps" data-label="Depends on">demo.pages</td><td class="summary" data-label="Summary">Reads content and renders pages.</td></tr>
+    <tr class="prow-todo"><td class="seq" data-label="No.">3</td><td data-label="Status"><span class="badge badge-todo">Not started</span></td><td class="ident" data-label="Task"><code>demo.deploy</code><br><span class="iname">Deployment</span></td><td class="path" data-label="Reference"><code>deploy/</code></td><td class="path" data-label="Output"><code>GitHub Pages</code></td><td class="deps" data-label="Depends on">demo.build</td><td class="summary" data-label="Summary">Publishes the site automatically.</td></tr>
   </tbody>
 </table>
 </div>

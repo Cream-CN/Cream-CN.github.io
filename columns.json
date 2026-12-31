@@ -7,8 +7,8 @@
         "en": "Test Column"
       },
       "description": {
-        "zh-CN": "用于测试的专栏：MathJax、CSS 效果与示例文章。",
-        "en": "A column for tests: MathJax, CSS effects and sample posts."
+        "zh-CN": "用于测试的专栏。",
+        "en": "A column for tests."
       },
       "posts": [
         {
@@ -18,8 +18,8 @@
             "en": "Test Post"
           },
           "summary": {
-            "zh-CN": "展示 MathJax 与全部内置 CSS 效果。",
-            "en": "Shows MathJax and every built-in CSS effect."
+            "zh-CN": "展示 MathJax 与 CSS 效果。",
+            "en": "Shows MathJax and CSS effects."
           },
           "date": "2027-01-01"
         },

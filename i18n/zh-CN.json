@@ -2,7 +2,7 @@
   "site_name": "Cream-CN'BLOG",
   "tagline": "元旦快乐 on 27/1/1",
   "html_lang": "zh-CN",
-  "masthead_desc": "一个纯静态、双语、零依赖的站点模板，可直接托管到 GitHub Pages",
+  "masthead_desc": "Cream-CN 的个人博客",
   "nav": [
     {
       "title": "首页",
@@ -11,11 +11,16 @@
     {
       "title": "专栏",
       "page": "columns"
+    },
+    {
+      "title": "项目",
+      "page": "projects"
     }
   ],
   "titles": {
-    "index": "{site} - 静态站点模板",
+    "index": "{site}",
     "columns": "专栏 - {site}",
+    "projects": "项目 - {site}",
     "notfound": "404 页面不存在 - {site}"
   },
   "lang_label": "语言：",
@@ -34,20 +39,20 @@
   "sidebar": [
     {
       "title": "站点信息",
-      "html": "<p>当前是模板自带的示例内容，可以直接改成你的项目介绍。</p><ul><li>页面：首页 + 专栏</li><li>语言：中文 / English</li><li>构建：Python 3 标准库</li><li>部署：GitHub Pages</li></ul>"
+      "html": "<p>Cream-CN 的个人博客。</p><ul><li>页面：首页 / 专栏 / 项目</li><li>语言：中文 / English</li><li>托管：GitHub Pages</li></ul>"
     },
     {
       "title": "代码仓库",
-      "html": "<p>把这里换成你的仓库地址：</p><p><a href=\"https://github.com/your-name/your-repo\">github.com/your-name/your-repo</a></p><p>SSH 克隆：</p><code>git clone git@github.com:your-name/your-repo.git</code>"
+      "html": "<p>本站源码：</p><p><a href=\"https://github.com/Cream-CN/Cream-CN.github.io\">github.com/Cream-CN/Cream-CN.github.io</a></p><p>SSH 克隆：</p><code>git clone git@github.com:Cream-CN/Cream-CN.github.io.git</code>"
     },
     {
       "title": "快速链接",
-      "html": "<ul><li><a href=\"index.html\">首页</a></li><li><a href=\"columns.html\">专栏</a></li><li><a href=\"https://example.com/\">示例外链（请替换）</a></li></ul>"
+      "html": "<ul><li><a href=\"index.html\">首页</a></li><li><a href=\"columns.html\">专栏</a></li><li><a href=\"projects.html\">项目</a></li></ul>"
     }
   ],
   "footer": {
     "copy": "Copyright &copy; {site} contributors.",
-    "disclaimer": "本页为模板自带的示例内容，请替换成你自己的内容。",
-    "credit": "由静态站点模板生成 · 只用 Python 3 标准库构建"
+    "disclaimer": "",
+    "credit": ""
   }
 }

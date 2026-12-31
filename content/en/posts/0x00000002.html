@@ -1,0 +1,273 @@
+<p>Happy New Year to all readers!</p>
+
+<h3>Introduction</h3>
+<p>This is the formal paper on the well-definedness of FOS.</p>
+<p>FOS was defined by <a href="https://www.zhihu.com/people/36bcfecf838dd64ab77957f5f54f4f4c">@24414-X357</a> (3183‘4139). The definition of FOS in this article follows <a href="https://www.zhihu.com/people/93377c11205c304723d49b191ccc3ed9">@tabelog</a>'s <i>Googology Miscellany: Historical FOS</i>.</p>
+<p><a href="https://zhuanlan.zhihu.com/p/1958882404052767140">Googology Miscellany: Historical FOS</a></p>
+<p>The natural-language proof draft was written by Deepseek V4.1 Flash, and the formal proof was written by Deepseek V4.1 Flash and Kimi K3.2 Flash. Repository:</p>
+<p><a href="https://github.com/Cream-CN/fos-well-ordinal">Cream-CN/fos-well-ordinal: Proof of the well-ordering property of FOS.</a></p>
+<p>The repository is released under CC0. <b>The CC0 license covers only the proof part.</b></p>
+<p>The expander was written by Deepseek V4.1 Flash and Kimi K3.2 Flash. Expander address:</p>
+<p><a href="https://cream-cn.github.io/expandFOS/">expandFOS</a></p>
+<p>Repository address:</p>
+<p><a href="https://github.com/Cream-CN/expandfos">Cream-CN/expandFOS: FOS expander archive</a></p>
+<hr>
+<p>Only the proof part is excerpted.</p>
+
+<h2>Corrections</h2>
+<ol>
+<li><b>Correction to the definition statement in Section 5.1</b></li>
+</ol>
+<ul>
+<li>The original text interpreted “comparison of positions” as high-level-first (looking at the highest nonzero level first), and built the well-ordering proof on that.</li>
+<li>It now strictly follows the original manuscript as published in the main Zhihu article: positions are compared by increasing level, that is, by the number of commas \(c=0,1,2,\dots\), comparing the values of terms at the same level from lower levels to higher levels; columns are compared by increasing position order type.</li>
+<li>It clarifies that “the level of a term” is the number of commas plus one, so “compare by increasing level” is equivalent to comparing by increasing \(c\).</li>
+<li>Two points not stated explicitly in the original manuscript are made explicit: several terms at the same level are combined by the sum of their values \(s_c(S)\) (in the counterexample each position has only one term, so it does not depend on this convention); for root sequences, three natural comparison directions are listed separately, and it is noted that the counterexample contains only a single position and a single column, so it is independent of the root-sequence direction.</li>
+</ul>
+<ol>
+<li><b>Correction to the direction of the conclusion of Theorem 5.1 in Section 5.2</b></li>
+</ol>
+<ul>
+<li>The original proof interpreted the comparison as high-level-first or via normal forms, obtaining quotient well-ordering or well-ordering conclusions for PMPN.</li>
+<li>It now proves non-well-foundedness under the original manuscript's low-level-first definition: take \(u_k=(1,1,k,1)\), \(C_k=[u_k]\), \(E_k=[C_k]\); under the same position key \((1,1)\), comparing upward from \(c=0\), at \(c=k\) we have \(0&lt;1\), hence \(E_{k+1}&lt;E_k\qquad(k\ge0),\) forming an infinite strictly descending chain. Therefore all 11 PMPN notations, under the original definition, are non-well-founded and not well-orders.</li>
+</ul>
+<ol>
+<li><b>New Theorem 5.2 in Section 5.3: failure of trichotomy on the original syntax</b></li>
+</ol>
+<ul>
+<li>A limit counterexample obtained by swapping two same-position terms within one column is added: take \(u=(1,0,0,1)\), \(w=(1,0,1,1)\), and form \(A=[[u,w]]\), \(B=[[w,u]]\).</li>
+<li>The two expressions differ in the original syntax, but the sums of values at every level within the position are identical; comparison from lower levels first yields neither \(A&lt;B\) nor \(B&lt;A\), so trichotomy fails: the relation is not a strict total order, let alone a strict well-order.</li>
+</ul>
+<ol>
+<li><b>Downgrading the high-level-first interpretation to Section 5.4, “Comparison”</b></li>
+</ol>
+<ul>
+<li>The former main proof, “high-level-first, quotient well-order on normal forms”, has not been deleted; it has been moved to Section 5.4 and explicitly marked as “an alternative convention not given by the original manuscript”.</li>
+<li>That section keeps the explanation: only by changing position comparison to look at the highest nonzero level first, then compare coefficients and refine by normal forms, can one obtain a strict well-order modulo normal forms; this is not the original definition and cannot be used to show that PMPN under the original definition is a well-order.</li>
+</ul>
+<ol>
+<li><b>Synchronised corrections to the summary table in Chapter 6 and the closing remarks</b></li>
+</ol>
+<ul>
+<li>In the summary table, the conclusion for “the eleven PMPN notations” is changed to: there is an infinite descending chain \(E_{k+1}&lt;E_k\), so they are non-well-founded and not well-orders; and a row is added for the failure of trichotomy caused by swapping terms in the original syntax.</li>
+<li>The well-ordering conclusion under high-level-first is listed separately as a “comparison” row, marked as not the original definition.</li>
+<li>The closing remarks now emphasise that the non-well-ordering of PMPN comes from the original manuscript's definition of “comparing level by level starting from the lowest level”; only by reversing this direction does one obtain a quotient well-order on normal forms.</li>
+</ul>
+<ol>
+<li><b>Parts left unchanged</b></li>
+</ol>
+<ul>
+<li>Axioms 2.1 and 2.2, the definition of quotient well-order and the pullback lemma in Chapter 2;</li>
+<li>the proof of quotient well-ordering via ordinal valuation for the nine FOS-class notations, the failure of the value order on the original syntax to be a strict total order, and the proof that the strict comparator with tie-breaking is non-well-founded, in Chapter 3;</li>
+<li>the proofs of well-ordering for the column-wise interpretations of third-order PAS and non-well-foundedness of the flattened interpretation in Chapter 4.</li>
+<li>On the Lean side, the 11 PMPN modules were likewise changed from high-level-first quotient well-ordering to the non-well-founded, non-well-order conclusions under the original low-level definition.</li>
+</ul>
+
+<h2>Proof</h2>
+<h3>Chapter 2 Axioms, conventions and criteria</h3>
+<p>This part proves, in ordinary mathematical language, the well-ordering or non-well-ordering conclusions for the notations described in Part 1, without transcribing the formal source code line by line. The proof does only one thing: reduce the comparison rules of each notation to ordinal comparison and several standard lexicographic constructions. Propositions about \(\mathrm{Ord}\) from ordinal theory and standard conclusions about finite sequences and lexicographic products from Mathlib are used below as axioms without proof.</p>
+<h3>2.1 Standard facts used as axioms</h3>
+<p><b>Axiom 2.1</b></p>
+<p>There is a class (or type) of ordinals \(\mathrm{Ord}\), with a strict order \(&lt;\), containing \(0\), the finite ordinals \(\underline n\), ordinal addition \(+\), exponentiation \(\omega^{\alpha}\), and a partially defined predecessor function \(\operatorname{pred}\), satisfying:</p>
+<ol>
+<li>\(&lt;\) is a strict well-order on \(\mathrm{Ord}\): it is irreflexive, transitive, satisfies trichotomy, and every non-empty subset has a least element under \(&lt;\); \(0\) is the least element.</li>
+<li>\(\underline 0=0\), \(\underline{n+1}=\underline n+1\); addition satisfies \(\alpha+0=\alpha\), \(( \alpha+\beta)+\gamma=\alpha+(\beta+\gamma)\), \(0+\alpha=\alpha\). For any finite ordinal \(m\) and any ordinal \(\beta\), the absorption law
+<br>\[m+\omega^{\beta+1}=\omega^{\beta+1},\]
+<br> holds; in particular \(m+\omega=\omega\).</li>
+<li>\(\operatorname{pred}(0)\) is undefined; \(\operatorname{pred}(\underline{n+1})=\underline n\); if \(\lambda\) is a nonzero limit ordinal, then \(\operatorname{pred}(\lambda)=\lambda\).</li>
+</ol>
+<p><b>Axiom 2.2</b></p>
+<p>Let \(&lt;_A\) and \(&lt;_B\) be strict well-orders on sets \(A,B\), respectively. Then:</p>
+<ol>
+<li>the componentwise lexicographic order on fixed-length sequences \(A^n\), determined by the first differing component, is a strict well-order;</li>
+<li>the length-first lexicographic order on finite sequences over \(A\), which compares length first and, when lengths are equal, compares entry by entry, is a strict well-order; if both sequences are reversed and then compared by the same rule (still comparing length first), the resulting relation is also a strict well-order;</li>
+<li>the lexicographic product order on \(A\times B\), comparing the first component first and the second when they are equal, is a strict well-order;</li>
+<li>adding a new greatest element \(\top\) to \(A\) (with \(a&lt;\top\) for all \(a\in A\), and \(\top\) equal only to itself) still yields a strict well-order;</li>
+<li>a strict well-order contains no infinite strictly descending chain \(a_0&gt;a_1&gt;a_2&gt;\cdots\).</li>
+</ol>
+<p>The set of natural numbers \(\mathbb N\) with its usual order is a special case of the finite-ordinal part of \(\mathrm{Ord}\), so it satisfies all properties of a strict well-order as well.</p>
+<h3>2.2 Strict well-orders and quotient well-orders</h3>
+<p><b>Definition 2.3</b></p>
+<p>A binary relation \(\prec\) on a set \(X\) is called a <b>strict well-order</b> if it is irreflexive, transitive, satisfies trichotomy (for any \(x,y\in X\), exactly one of \(x\prec y\), \(x=y\), \(y\prec x\) holds), and is well-founded, i.e. every non-empty subset of \(X\) has a \(\prec\)-minimal element.</p>
+<p><b>Definition 2.4</b></p>
+<p>Let \(f:X\to Y\), and let \(&lt;_Y\) be a strict well-order on \(Y\). Define a relation on \(X\) by</p>
+<p>\[x\prec_f y \iff f(x)&lt;_Y f(y).\]</p>
+<p>We call \(\prec_f\) a <b>quotient strict well-order modulo \(f\)</b> if it is irreflexive, transitive, well-founded, and for any \(x,y\in X\),</p>
+<p>\[x\prec_f y \quad\text{or}\quad f(x)=f(y) \quad\text{or}\quad y\prec_f x.\]</p>
+<p>When \(f\) is injective, a quotient strict well-order modulo \(f\) is just an ordinary strict well-order; when \(f\) is not injective, different \(x,y\) may have \(f(x)=f(y)\), in which case they are tied in the original set, and hence \(\prec_f\) does not satisfy trichotomy in the literal sense.</p>
+<p><b>Lemma 2.5</b></p>
+<p>If \(f:X\to Y\) and \(&lt;_Y\) is a strict well-order on \(Y\), then \(x\prec_f y\iff f(x)&lt;_Y f(y)\) is a strict well-order modulo \(f\).</p>
+<p><b>Proof.</b></p>
+<p>Irreflexivity and transitivity follow directly from those of \(&lt;_Y\). For any \(x,y\), by trichotomy of \(&lt;_Y\), exactly one of \(f(x)&lt;f(y)\), \(f(x)=f(y)\), \(f(y)&lt;f(x)\) holds, giving respectively \(x\prec_f y\), \(f(x)=f(y)\), \(y\prec_f x\). Well-foundedness: if \(S\subseteq X\) is non-empty, then \(f(S)\subseteq Y\) is non-empty; take its least element \(f(b)\) under \(&lt;_Y\) (with \(b\in S\)). If there were \(a\in S\) with \(a\prec_f b\), then \(f(a)&lt;f(b)\), contradicting the minimality of \(f(b)\); hence \(b\) is a \(\prec_f\)-minimal element of \(S\). Since \(Y\) is a strict well-order, every non-empty subset has a least element, so \(S\) has a minimal element and \(\prec_f\) is well-founded.</p>
+<p>We repeatedly use the pullback lemma below: as soon as a comparison relation is shown to be the pullback of a strict well-order along some “valuation map”, it follows immediately that the relation is a strict well-order on the equivalence classes of that map.</p>
+<h3>Chapter 3 The nine FOS-class notations</h3>
+<h3>3.1 Expressions and ordinal valuation</h3>
+<p>The nine FOS-class notations (FOSnn 20240224, FOSnn 20240228, bFOS, zFOS, FOS729, FOS729 cut-down version, FOS812, FOS910, FOS911) use the same class of finite trees as expressions:</p>
+<p>\[T ::= \underline m \quad (m\in\mathbb N) \ \mid\ (T_1,\dots,T_k)\quad(k\ge 0),\]</p>
+<p>where \(\underline m\) is a natural-number leaf and \((T_1,\dots,T_k)\) is an internal node; the empty list is denoted \(()\). Leaves evaluate to finite ordinals; the value of an internal node is the recursive sum of its entries.</p>
+<p>For FOSnn 20240224 and FOSnn 20240228, define the map \(V:T\to\mathrm{Ord}\):</p>
+<p>\[V(\underline m)=\underline m,\qquad V(())=0,\]</p>
+<p>and for a non-empty list \((x_1,\dots,x_k)\),</p>
+<p>\[V(x_1,\dots,x_k)=   \begin{cases}     \underline k, &amp; \text{if }k\ge 1\text{ and }(x_1,\dots,x_k)=(\underline 0,\underline 1,\dots,\underline{k-1}),\\     V(x_1)+\displaystyle\sum_{i=2}^{k}\omega^{\operatorname{pred}(V(x_i))}, &amp; \text{otherwise},   \end{cases}\]</p>
+<p>where the sum is taken in the order \(i=2,\dots,k\), skipping a term if \(\operatorname{pred}(V(x_i))\) is undefined (i.e. \(V(x_i)=0\)).</p>
+<p>For the remaining seven FOS notations (bFOS, zFOS, FOS729, FOS729 cut-down version, FOS812, FOS910, FOS911), the map \(V:T\to\mathrm{Ord}\) is defined in the same way, but without the natural-array special case:</p>
+<p>\[V(\underline m)=\underline m,\qquad V(())=0,\qquad   V(x_1,\dots,x_k)=V(x_1)+\sum_{i=2}^{k}\omega^{\operatorname{pred}(V(x_i))},\]</p>
+<p>again skipping a term when \(\operatorname{pred}(V(x_i))\) is undefined.</p>
+<p>Since \(T\) is a finite tree, the definition above is structural recursion on tree height (and list length): first compute the values of all subtrees, then perform finitely many ordinal additions and \(\omega\)-powers; the result still lies in \(\mathrm{Ord}\). Hence \(V\) is defined for every expression.</p>
+<h3>3.2 Well-ordering of comparison by ordinal value</h3>
+<p><b>Theorem 3.1</b></p>
+<p>For the nine FOS notations above, the relation</p>
+<p>\[a\prec b \iff V(a)&lt;V(b)\]</p>
+<p>is a strict well-order modulo \(V\).</p>
+<p><b>Proof.</b></p>
+<p>By Axiom 2.1, \(&lt;\) is a strict well-order on \(\mathrm{Ord}\). By the pullback lemma, taking \(f=V\) yields that \(a\prec b\iff V(a)&lt;V(b)\) is a strict well-order modulo \(V\): it is irreflexive, transitive, satisfies \(a\prec b\) or \(V(a)=V(b)\) or \(b\prec a\), and is well-founded. Note that we do not assume distinct expressions have distinct values; when two trees have equal values they are tied in the original syntax.</p>
+<p><b>Theorem 3.2</b></p>
+<p>For the nine FOS notations above, the value-order relation \(a\prec b\iff V(a)&lt;V(b)\) on the original tree syntax is not a strict well-order.</p>
+<p><b>Proof.</b></p>
+<p>Take the leaf \(\underline 0\) and the empty list \(()\). They are different expressions: \(\underline 0\) is a leaf, while \(()\) is an internal node. But</p>
+<p>\[V(\underline 0)=\underline 0=0=V(()).\]</p>
+<p>Thus neither \(V(\underline 0)&lt;V(())\) nor \(V(())&lt;V(\underline 0)\) holds, while \(\underline 0\ne()\), so trichotomy fails. Therefore this relation on the original syntax is not a strict total order, let alone a strict well-order.</p>
+<h3>3.3 Strict comparators with tie-breaking in the implementation</h3>
+<p>The preceding result proves quotient well-ordering for “comparison by ordinal value”. In the program implementation, to force a strict order even between different trees with equal ordinal values, the comparator adds two additional tie-breaking levels:</p>
+<p>\[a\prec_{\mathrm{str}} b \iff V(a)&lt;V(b)\ \lor\ \Bigl(V(a)=V(b)\ \land\ \bigl(\#a&lt;\#b\ \lor\ (\#a=\#b\land s(a)&gt;_{\mathrm{lex}}s(b))\bigr)\Bigr),\]</p>
+<p>where \(\#a\) is the total number of nodes in tree \(a\) (each leaf and each list node counts as one), \(s(a)\) is the canonical string formed by parentheses and commas, and \(s(a)&gt;_{\mathrm{lex}}s(b)\) means \(s(a)\) is greater than \(s(b)\) in lexicographic order of characters; that is, when values are equal fewer nodes come first, and when node counts are also equal the larger canonical string is strictly smaller.</p>
+<p><b>Theorem 3.3</b></p>
+<p>For the nine FOS notations, this strict comparator with tie-breaking is not well-founded, hence is not a strict well-order.</p>
+<p><b>Proof.</b></p>
+<p>For each \(k\ge 0\), let \(r_{k+1}\) be the natural number whose decimal representation consists of exactly \(k+1\) digits \(1\) (\(r_1=1\), \(r_{k+1}=10r_k+1\)), and let</p>
+<p>\[a_k=(r_{k+1},2)\]</p>
+<p>be the two-element expression rooted at the list. Since the first entry satisfies \(r_{k+1}\ge 1\ne 0\), it is not the natural array \((\underline 0,\underline 1,\dots)\), so \(V\) takes the general branch:</p>
+<p>\[V(a_k)=V(\underline{r_{k+1}})+\omega^{\operatorname{pred}(V(\underline 2))}         =\underline{r_{k+1}}+\omega^{\operatorname{pred}(\underline 2)}         =\underline{r_{k+1}}+\omega^{1}         =\underline{r_{k+1}}+\omega         =\omega,\]</p>
+<p>the last step uses the absorption law \(\underline{r_{k+1}}+\omega=\omega\). All \(a_k\) have value \(\omega\). Every \(a_k\) also has the same number of nodes, namely \(1\) for the root list plus \(2\) for the two leaves, i.e. \(3\). Its canonical string is</p>
+<p>\[s_k=(\underbrace{11\cdots1}_{k+1\text{ copies of }1},2).\]</p>
+<p>Compare \(s_k\) and \(s_{k+1}\): they share the first \(k+2\) characters (the opening parenthesis and \(k+1\) ones); the next character is a comma in \(s_k\) and the digit \(1\) in \(s_{k+1}\); in character order a comma is less than \(1\), so \(s_k&lt;_{\mathrm{lex}}s_{k+1}\). The tie-breaking rule makes the larger canonical string smaller when values and node counts are equal, so</p>
+<p>\[a_{k+1}\prec_{\mathrm{str}}a_k\qquad(k=0,1,2,\dots).\]</p>
+<p>This gives an infinite strictly descending chain; by Axiom 2.2(5) the relation is not well-founded, hence not a strict well-order.</p>
+<h3>Chapter 4 Third-order PAS</h3>
+<h3>4.1 Terms, columns, expressions and comparison rules</h3>
+<p>The basic objects of third-order PAS are:</p>
+<ul>
+<li><b>Terms</b>: finite sequences of natural numbers \(a=(a_1,\dots,a_m)\), where \(m\) is the number of rows and \(a_i\) is the value at row index \(i\).</li>
+<li><b>Columns</b>: finite sequences of terms \(C=(I_1,\dots,I_s)\), where \(s\) is the number of terms in the column.</li>
+<li><b>Expressions</b>: finite sequences of columns \(E=(C_1,\dots,C_t)\), or the special symbol \(\mathrm{Limit}\).</li>
+</ul>
+<p>The original manuscript describes the comparison order as “term comparison: number of rows \(&gt;\) value at larger row index \(&gt;\) value at smaller row index; column comparison: number of rows in the column \(&gt;\) term at smaller position index \(&gt;\) term at larger position index”, where “\(&gt;\)” indicates priority in comparison. Following the current implementation convention, this article takes fewer rows as smaller and fewer terms in a column as smaller, and compares entry by entry when lengths are equal. Thus terms are compared as follows: when the numbers of rows differ, the one with fewer rows is smaller; when the numbers of rows are equal, compare entry by entry from the largest row index (last coordinate) to the smallest row index (first coordinate), with the rightmost differing coordinate deciding the order:</p>
+<p>\[a&lt;_{\mathrm{item}}b   \iff |a|&lt;|b|\ \lor\ \Bigl(|a|=|b|\ \land\ \exists j:\   (\forall r&gt;j,\ a_r=b_r)\ \land\ a_j&lt;b_j\Bigr).\]</p>
+<p>Column comparison is defined as follows: when the numbers of terms differ, the one with fewer terms is smaller; when the numbers of terms are equal, compare entry by entry from the first term using \(&lt;_{\mathrm{item}}\):</p>
+<p>\[C&lt;_{\mathrm{col}}D   \iff |C|&lt;|D|\ \lor\ \Bigl(|C|=|D|\ \land\ \exists i:\   (\forall j&lt;i,\ C_j=D_j)\ \land\ C_i&lt;_{\mathrm{item}}D_i\Bigr).\]</p>
+<p>Root sequences (multi-column expressions) have no unique comparison rule in the original document; the formalization considers the following interpretations:</p>
+<ol>
+<li><b>Column-wise forward</b>: compare the number of columns first, with fewer columns smaller; if the numbers of columns are equal, compare column by column from the first column to the last using \(&lt;_{\mathrm{col}}\):
+<br>\[E&lt;_{\mathrm{fwd}}F \iff |E|&lt;|F|\ \lor\ \Bigl(|E|=|F|\land \exists i:\       (\forall j&lt;i,\ E_j=F_j)\land E_i&lt;_{\mathrm{col}}F_i\Bigr).\]
+<br></li>
+<li><b>Column-wise reverse</b>: compare the number of columns first; if equal, compare column by column from the last column to the first using \(&lt;_{\mathrm{col}}\):
+<br>\[E&lt;_{\mathrm{rev}}F \iff |E|&lt;|F|\ \lor\ \Bigl(|E|=|F|\land \exists i:\       (\forall j&gt;i,\ E_j=F_j)\land E_i&lt;_{\mathrm{col}}F_i\Bigr).\]
+<br> that is, after equal column counts, reverse the sequence of columns and compare lexicographically.</li>
+<li><b>Alt interpretation</b>: replace column comparison by an equivalent encoding and then compare column-wise forward; we will show below that it agrees pointwise with column-wise forward.</li>
+<li><b>Flattened interpretation (<code>comparePAS</code> in the implementation)</b>: flatten the columns of the expression in order into a sequence of terms, compare first by the standard lexicographic order (the first differing term from left to right decides, with a proper prefix smaller) using \(&lt;_{\mathrm{item}}\); if the flattened term sequences are exactly equal, compare the sequence of column counts.</li>
+</ol>
+<p>In all root-sequence interpretations, \(\mathrm{Limit}\) is defined to be the greatest element: every ordinary expression is less than \(\mathrm{Limit}\), and \(\mathrm{Limit}\) equals itself.</p>
+<h3>4.2 Well-ordering of the column-wise interpretations</h3>
+<p><b>Lemma 4.1</b></p>
+<p>The term order \(&lt;_{\mathrm{item}}\) is a strict well-order.</p>
+<p><b>Proof.</b></p>
+<p>\(&lt;_{\mathrm{item}}\) is precisely the length-first lexicographic order on finite sequences of natural numbers: compare sequence length (number of rows) first; when lengths are equal, reverse both sequences and compare natural numbers entry by entry from the first entry. By the finite-ordinal part of Axiom 2.1, the natural-number order is a strict well-order; by Axiom 2.2(1)(2), both the fixed-length entrywise lexicographic order and the length-first lexicographic order are strict well-orders, and the reversed pullback is still a strict well-order. Concretely, trichotomy follows from trichotomy of lengths and, for equal lengths, entrywise trichotomy of natural numbers: if two sequences have equal length, find the first differing coordinate from the last position forward; if all coordinates are equal, the two sequences are equal. Well-foundedness follows directly from the length-first reverse lexicographic order in Axiom 2.2.</p>
+<p><b>Lemma 4.2</b></p>
+<p>The column order \(&lt;_{\mathrm{col}}\) is a strict well-order.</p>
+<p><b>Proof.</b></p>
+<p>\(&lt;_{\mathrm{col}}\) is the length-first lexicographic order on finite sequences, and the underlying entrywise comparison relation is \(&lt;_{\mathrm{item}}\), already proved to be a strict well-order in the previous lemma. By Axiom 2.2(2), it is still a strict well-order. Trichotomy can also be seen directly: compare column lengths first; if they are equal, since the comparison of each term satisfies trichotomy, find the first differing term from left to right; if all terms are equal, the two columns are equal.</p>
+<p><b>Lemma 4.3</b></p>
+<p>Both the column-wise forward order \(&lt;_{\mathrm{fwd}}\) and the column-wise reverse order \(&lt;_{\mathrm{rev}}\) are strict well-orders; adjoining \(\mathrm{Limit}\) as a greatest element above them still gives a strict well-order on expressions.</p>
+<p><b>Proof.</b></p>
+<p>They are respectively the length-first lexicographic order and the length-first reverse lexicographic order on sequences of columns (with underlying relation \(&lt;_{\mathrm{col}}\)), so both are strict well-orders by Axiom 2.2(2). The verification of trichotomy is the same as in the previous lemma: compare the numbers of columns first; when equal, the strict total order on columns decides column by column; when all columns are equal, the expressions are equal (for ordinary expressions); \(\mathrm{Limit}\) is the unique new greatest element, ordered with ordinary expressions by definition. By Axiom 2.2(4), adding a greatest element still gives a strict well-order.</p>
+<p><b>Lemma 4.4</b></p>
+<p>The Alt interpretation agrees pointwise with the column-wise forward interpretation, and is therefore also a strict well-order.</p>
+<p><b>Proof.</b></p>
+<p>The Alt interpretation encodes column comparison as “compare the number of terms in the column first, and when lengths are equal compare entry by entry using \(&lt;_{\mathrm{item}}\)”; this is exactly \(&lt;_{\mathrm{col}}\) defined above. It then likewise compares the number of columns first and, when equal, compares column by column from left to right according to the column order, exactly matching the definition of \(&lt;_{\mathrm{fwd}}\). The treatment of \(\mathrm{Limit}\) is also the same. Hence \(&lt;_{\mathrm{Alt}}\) and \(&lt;_{\mathrm{fwd}}\) are the same relation, and by the previous lemma it is a strict well-order.</p>
+<h3>4.3 Non-well-foundedness of the flattened interpretation</h3>
+<p><b>Theorem 4.5</b></p>
+<p>The flattened interpretation \(&lt;_{\mathrm{flat}}\) is not well-founded, hence is not a strict well-order.</p>
+<p><b>Proof.</b></p>
+<p>Let term \(B=(1)\) be a one-row term and term \(A=(1,1)\) a two-row term. Their numbers of rows are \(1\) and \(2\), respectively, so in the term order \(B&lt;_{\mathrm{item}}A\). Define the finite sequences of terms</p>
+<p>\[F_0=(A),\qquad F_{n+1}=(B,F_n)\qquad(n\ge 0),\]</p>
+<p>and let \(E_n\) be the expression containing a single column: that column lists the terms of \(F_n\) in order. Then flattening \(E_n\) gives exactly the term sequence \(F_n\).</p>
+<p>Compare \(F_{n+1}\) with \(F_n\): the sequence \(F_n\) consists of \(n\) copies of \(B\) followed by one \(A\), while \(F_{n+1}\) consists of \(n+1\) copies of \(B\) followed by one \(A\). Their first \(n\) entries are all \(B\); the \((n+1)\)-st entry is \(A\) in \(F_n\) and \(B\) in \(F_{n+1}\); since \(B&lt;_{\mathrm{item}}A\), the standard lexicographic order gives</p>
+<p>\[F_{n+1}&lt;_{\mathrm{lex}}F_n.\]</p>
+<p>Since \(F_{n+1}\) and \(F_n\) are not equal (their lengths also differ), the flattened comparison decides at the first level that \(E_{n+1}&lt;_{\mathrm{flat}}E_n\). This yields the infinite strictly descending chain \(E_0&gt;E_1&gt;E_2&gt;\cdots\), so \(&lt;_{\mathrm{flat}}\) is not well-founded and is not a strict well-order. The implementation's <code>comparePAS</code> first compares by exactly this flattened standard lexicographic order, so it is likewise not well-founded.</p>
+<h3>Chapter 5 pPMPN and hPMPN</h3>
+<h3>5.1 Comparison of terms, positions and columns (according to the original definition)</h3>
+<p>Terms of pPMPN and hPMPN are written as quadruples</p>
+<p>\[u=(a,b,c,v)\in\mathbb N^4,\]</p>
+<p>where \((a,b)\) is the coordinate number, \(c\) is the number of commas of the term, and \(v\) is the value of the term. The original manuscript separately defines “the level of a term” as the number of commas plus one; in the coordinate specification the \(c\) that appears is the number of commas of the term. Therefore, what is called “comparing by increasing level” below is the same order as “comparing by increasing number of commas of the term”, i.e. examining \(c=0,1,2,\dots\) from low to high. A column is a finite sequence of terms, and an expression is a finite sequence of columns or \(\mathrm{Limit}\).</p>
+<p><b>Coordinate order type and position order.</b></p>
+<p>The original manuscript specifies the order type of the coordinate \(x(a,b)c\) as:</p>
+<p>\[\text{pPMPN: }\ \omega^2 b+\omega a+c,\qquad   \text{hPMPN: }\ \omega^2 a+\omega b+c.\]</p>
+<p>Therefore the order of positions (by increasing position order type) is determined in pPMPN by the lexicographic order of the pair \((b,a)\), and in hPMPN by the lexicographic order of \((a,b)\); below we call these the position keys. Terms in the same column with the same position key belong to the same position. The original manuscript explicitly states for hPMPN that “two positions are equal means all terms within the positions are equal”; positions in pPMPN are understood in the same way.</p>
+<p><b>Comparison of positions (original definition).</b></p>
+<p>The original manuscript specifies: when comparing two positions, compare the values of terms at the same level in the two positions by increasing level (i.e. by increasing number of commas of the terms). Specifically, for a position \(S\) and each \(c=0,1,2,\dots\), let</p>
+<p>\[s_c(S)=\sum_{\substack{u\in S\\u.c=c}} u.v\]</p>
+<p>be the sum of values of level-\(c\) terms in that position (take \(0\) if there is no level-\(c\) term; if there is at most one term at each level, then \(s_c(S)\) is simply the value of that term). When comparing positions \(S,T\), starting from \(c=0\), find the least \(c\) with \(s_c(S)\ne s_c(T)\), and define</p>
+<p>\[S&lt;_{\mathrm{pos}}T \iff s_c(S)&lt;s_c(T)\quad\text{(at this least }c\text{)}.\]</p>
+<p>If \(s_c(S)=s_c(T)\) for all \(c\), the two positions have equal position value. Note that this compares level by level upward starting from the lowest level \(c=0\), rather than comparing the highest nonzero level first; the original manuscript does not specify how to combine several terms at the same level, so here we take the sum of their values as the level value; in the counterexamples below each position has only one term, so they do not depend on this convention.</p>
+<p><b>Comparison of columns (original definition).</b></p>
+<p>The original manuscript specifies: compare the positions of two columns by increasing order type. That is, examine the positions of the two columns one by one in increasing order of position order type \(\omega^2 b+\omega a\) (pPMPN) or \(\omega^2 a+\omega b\) (hPMPN); at the position of least order type where the two columns' position values differ, the column with the smaller position value is smaller; if a position is missing, it is treated as an empty position, whose position value is smaller than that of any non-empty position. If the two columns have equal position values at all these positions, the two columns are tied.</p>
+<p><b>Root sequences and expressions.</b></p>
+<p>The original manuscript specifies only column comparison, not explicitly how expressions consisting of multiple columns are compared. Two natural conventions are used:</p>
+<ul>
+<li>the nine pPMPN variants (pPMPN 20260209, pPMPN 20260312, upPMPN, spPMPN, MpPMPN, uspPMPN, MspPMPN, MupPMPN, MuspPMPN) take fewer columns as smaller, and when column counts are equal compare column by column from the last column to the first;</li>
+<li>the pPMPN 20260209 first-column-dominant variant takes fewer columns as smaller, and when column counts are equal compares column by column from the first column to the last;</li>
+<li>hPMPN 20260215 takes fewer columns as smaller, and when column counts are equal compares columns of hPMPN from the last column to the first.</li>
+</ul>
+<p>In all cases \(\mathrm{Limit}\) is the greatest element. The counterexamples below contain only a single position and a single column, so the conclusion is the same regardless of which direction convention is used for root sequences.</p>
+<h3>5.2 Non-well-foundedness under the original definition</h3>
+<p><b>Theorem 5.1</b></p>
+<p>Under the original manuscript's position comparison (by increasing level) and column comparison (by increasing order type), the comparison relations of the eleven PMPN notations are all non-well-founded, hence none is a strict well-order.</p>
+<p><b>Proof.</b></p>
+<p>For each \(k\ge 0\), take the term</p>
+<p>\[u_k=(\underline 1,\underline 1,\underline k,\underline 1),\]</p>
+<p>that is, \(a=b=1\), \(c=k\), \(v=1\); let \(C_k=[u_k]\) be the single column containing only this term, and \(E_k=[C_k]\) the single-column expression containing only this column.</p>
+<p>For any \(k\), the position key of \(u_k\) is \((b,a)=(1,1)\) in pPMPN and \((a,b)=(1,1)\) in hPMPN, so all \(E_k\) have the same position key; each expression has only one position, and each position has only one term.</p>
+<p>Consider the positions of \(E_{k+1}\) and \(E_k\). The position of \(E_k\) has digit \(1\) at level \(c=k\) and \(0\) at all other levels; the position of \(E_{k+1}\) has digit \(1\) at level \(c=k+1\) and \(0\) at all other levels. By the original definition, compare level by level upward starting from \(c=0\): at \(c=0,1,\dots,k-1\) both are \(0\); at \(c=k\), the coefficient of \(E_{k+1}\) is \(0\) and that of \(E_k\) is \(1\), and \(0&lt;1\), so</p>
+<p>\[E_{k+1}&lt;E_k\qquad(k\ge 0).\]</p>
+<p>Both expressions have only one position and one column, so column comparison and root-sequence comparison inherit this direction. Thus we obtain the infinite strictly descending chain</p>
+<p>\[E_0&gt;E_1&gt;E_2&gt;\cdots,\]</p>
+<p>so the comparison relation is not well-founded and not a strict well-order. The argument above uses only equality of position keys and the direction of position-value comparison, and is independent of how pPMPN/hPMPN choose position keys and of whether root sequences are compared starting from the first or last column; therefore it holds simultaneously for all eleven PMPN notations.</p>
+<h3>5.3 Failure of strict totality on the original syntax</h3>
+<p><b>Theorem 5.2</b></p>
+<p>Under the original manuscript's position comparison definition, the comparison relation on the original expression syntax of the eleven PMPN notations is not a strict total order, hence is not a strict well-order either.</p>
+<p><b>Proof.</b></p>
+<p>Take two terms</p>
+<p>\[u=(\underline 1,\underline 0,\underline 0,\underline 1),\qquad   w=(\underline 1,\underline 0,\underline 1,\underline 1),\]</p>
+<p>and consider two single-column expressions</p>
+<p>\[A=[\,[u,w]\,],\qquad B=[\,[w,u]\,].\]</p>
+<p>Clearly \(A\ne B\): the first term of the first column is \(u\) in \(A\) and \(w\) in \(B\).</p>
+<p>Both terms have coordinate pair \((a,b)=(1,0)\), so their position key \((b,a)=(0,1)\) is the same in pPMPN, and their position key \((a,b)=(1,0)\) is the same in hPMPN. Summing values at each level within the position: at level \(c=0\), the value \(v=1\) of \(u\) contributes \(1\), while \(w\) has \(c=1\); at level \(c=1\), the value \(v=1\) of \(w\) contributes \(1\), while \(u\) has \(c=0\). Therefore, regardless of the order in which \(u,w\) are written, the level-\(c=0\) digit in the position is \(1\), the level-\(c=1\) digit is \(1\), and all other levels are \(0\). Under level-by-level comparison starting from \(c=0\), the position values of \(A\) and \(B\) are equal everywhere; both columns have only this one position, so column comparison cannot distinguish them either. Thus \(A\not&lt;B\) and \(B\not&lt;A\) while \(A\ne B\), so trichotomy fails. Therefore, on the original syntax this relation is not a strict total order, nor a strict well-order. This argument holds for all eleven PMPN notations.</p>
+<h3>5.4 Comparison: well-ordering obtained by changing position comparison to high-level-first</h3>
+<p>The position comparison in the original manuscript starts from low levels, which produces the descending chains above; if the definition is changed to the usual Cantor normal-form comparison—first look at the highest nonzero level (compare the length of the position-value vector first), when highest levels agree compare coefficients from high level to low level, and after equal position values refine by a canonical table—then a strict well-order can be obtained. This is not the definition of the original manuscript, only a comparison record showing that the non-well-foundedness above comes from the “start from low levels” direction.</p>
+<p>Under this alternative convention, for a position \(S\) let \(M\) be the maximum \(c\) among terms in \(S\) satisfying \(v&gt;0\) (with \(M=-1\) if none), and define the coefficient vector</p>
+<p>\[\vec V(S)=(s_0,s_1,\dots,s_M),\qquad   s_j=\sum_{\substack{u\in S\\u.c=j,\ u.v&gt;0}} u.v,\]</p>
+<p>comparing vectors first compares length, and when lengths are equal compares coefficients from the highest position \(M\) down to the lowest; when vectors are equal, compare the “length-first, entrywise lexicographic when lengths equal” order on the table of pairs obtained by sorting elements of \(S\) by increasing \((c,v)\). Position records are then compared in order by position key, vector, and pair table; columns are compared by the number of position records and the entrywise lexicographic order after reversal, with the column tail compared by the term count and the sorted table of \((c,v,a,b)\); root sequences are compared by column count and column-wise forward or reverse order, with the greatest element \(\mathrm{Limit}\) adjoined at the top.</p>
+<p>By Axiom 2.2:</p>
+<ol>
+<li>the position key is the lexicographic product of \(\mathbb N^2\), a strict well-order;</li>
+<li>the “length-first, then compare from high to low when lengths are equal” order on coefficient vectors is the length-first reverse lexicographic order, a strict well-order;</li>
+<li>the pair table is ordered by length-first lexicographic order, a strict well-order;</li>
+<li>a position record is a finite lexicographic product of the strict well-orders above, a column is the length-first reverse lexicographic order on sequences of position records, and a root sequence is the length-first forward or reverse lexicographic order on sequences of columns; adjoining \(\mathrm{Limit}\) still gives a strict well-order.</li>
+</ol>
+<p>Therefore, under the alternative convention, the comparison relation is the pullback of a strict well-order on normal forms along the “expression to normal form” map, so it is a strict well-order modulo normal forms. It must be emphasised: this is the conclusion after changing the direction of position comparison; under the original manuscript's low-to-high definition, the previous section has already proved that the comparison relation is not well-founded.</p>
+<h3>Chapter 6 Summary of conclusions</h3>
+<p>The conclusions proved above are compared with the notations described in Part 1 in the following table. In the table, “quotient well-order modulo \(f\)” means the pullback sense of strict well-order from Chapter 2: it is a strict well-order after quotienting by the equivalence relation of \(f\), while on the original syntax it may satisfy only a weaker trichotomy because distinct objects may take the same value.</p>
+<table>
+<tbody>
+<tr><th>Notation or interpretation</th><th>Basis of comparison</th><th>Conclusion</th></tr>
+<tr><td>FOSnn 20240224, FOSnn 20240228, bFOS, zFOS, FOS729, FOS729 cut-down version, FOS812, FOS910, FOS911 (the nine FOS)</td><td>Ordinal valuation V(a)&lt;V(b)</td><td>Strict well-order modulo V; not a strict total order on the original tree syntax</td></tr>
+<tr><td>Strict comparators implemented for the nine FOS</td><td>V, then node count, then reversed canonical string for tie-breaking</td><td>Infinite descending chain a_{k+1}\prec a_k, not well-founded, not a well-order</td></tr>
+<tr><td>Term order and column order of third-order PAS</td><td>Compare reverse coordinate-wise after row count first; compare entrywise after term count first</td><td>Strict well-order</td></tr>
+<tr><td>PAS column-wise forward, column-wise reverse and Alt interpretation</td><td>Compare column by column forward or reverse after column count first</td><td>Strict well-order</td></tr>
+<tr><td>PAS flattened interpretation (comparePAS)</td><td>Standard lexicographic order after flattening columns</td><td>Infinite descending chain E_{k+1}&lt;E_k, not well-founded, not a well-order</td></tr>
+<tr><td>The eleven PMPN notations (under the original definition)</td><td>Positions compared by level from low to high; columns by position order type from low to high</td><td>Infinite descending chain E_{k+1}&lt;E_k, not well-founded, not a well-order</td></tr>
+<tr><td>The original syntax of the eleven PMPN notations</td><td>As above, but terms at the same level may be swapped within a column</td><td>Swapping u,w gives A\ne B with equal position values; trichotomy fails; not a strict total order</td></tr>
+<tr><td>Comparison: alternative convention comparing position values from high level to low level (not the original definition)</td><td>Canonical-form comparison of position keys, position-value vectors, (c,v) tables, etc.</td><td>Strict well-order modulo normal forms</td></tr>
+</tbody>
+</table>
+<p>Two final remarks. First, for the nine FOS, “comparison by ordinal value” and “the comparator on the original syntax” must be viewed separately: the former is a well-order after quotienting by the value map, whereas the latter, if one adds tie-breaking rules such as node count and reversed canonical string when values are equal, instead produces an infinite descending chain; therefore one cannot repair the original value order into a well-order by adding more tie-breakers—the correct approach is to compare only on quotient classes. Second, for the eleven PMPN notations, according to the original manuscript's definitions “position comparison: compare the digits of terms at the same level in two positions by increasing level” and “column comparison: by increasing order type”, examining level by level upward from the lowest level yields the infinite descending chain \(E_0&gt;E_1&gt;E_2&gt;\cdots\), so they are not well-founded and not well-orders; moreover, in the original syntax swapping two same-position terms within a column gives different expressions that are nevertheless tied, so trichotomy fails as well. Only by replacing position comparison with the alternative convention comparing from the highest nonzero level down (which is not the original definition) does one obtain the quotient well-order on normal forms in the “comparison” row of the table. All “well-ordering” conclusions above rely only on the ordinal properties listed in Axioms 2.1 and 2.2 and standard lexicographic facts from Mathlib, and use no unverified additional assumptions.</p>

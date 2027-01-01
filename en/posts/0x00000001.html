@@ -24,9 +24,10 @@
     </ul>
   </div>
   <div id="main">
-  <div id="content" class="wide">
+  <div id="content" class="wide post-page col-test">
 <p class="note"><a href="../../en/columns.html">← Back to columns</a> · Test Column · <code>0x00000001</code> · 2027-01-01</p>
 <h2>Test Post</h2>
+<div class="post-body col-test">
 <div class="intro">
   <h2>MathJax and CSS effects</h2>
   <p>This is test post <code>0x00000001</code>. It demonstrates MathJax rendering and page styling.</p>
@@ -158,6 +159,7 @@ def fib(n):
 </svg>
 </div>
 <p class="note">The dependency graph uses inline SVG with the <code>.dag</code> styles and scrolls horizontally on narrow screens.</p>
+</div>
   </div>
   </div>
   <div id="footer">
@@ -168,11 +170,13 @@ def fib(n):
   <script>
     window.MathJax = {
       tex: {
-        inlineMath: [['\\(', '\\)']],
-        displayMath: [['\\[', '\\]']]
+        inlineMath: [['\\(', '\\)'], ['$', '$']],
+        displayMath: [['\\[', '\\]']],
+        processEscapes: true
       },
       options: {
-        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+        ignoreHtmlClass: 'mathjax-ignore'
       }
     };
   </script>

@@ -24,62 +24,50 @@
     </ul>
   </div>
   <div id="main">
-  <div id="content" class="wide">
+  <div id="content" class="wide post-page col-informatics">
 <p class="note"><a href="../../en/columns.html">← Back to columns</a> · Informatics Column · <code>0x00000031</code> · 2027-01-01</p>
 <h2>第46章 同余、原根与离散对数</h2>
-<h3>第十一部分 数论与组合</h3>
-<p>本部分对应大纲3.4.1、3.4.2 与3.4.4。第46 章讲扩展欧几里得与线性同余、中国剩余定理、阶与原根、</p>
-<p>离散对数与BSGS、二次剩余与Tonelli–Shanks；第47 章讲线性筛与积性函数、Dirichlet 卷积与莫比乌斯</p>
-<p>反演、杜教筛、Min_25 筛与数论分块；第48 章讲卷积与NTT、形式幂级数的求逆与exp、常系数递推、</p>
-<p>Bostan–Mori、拉格朗日插值与多点求值；第49 章讲Miller–Rabin、Pollard–Rho 与数论题的分数策略；第</p>
-<p>50 章讲Berlekamp–Massey、任意模数NTT、多项式复合、Min-Max 容斥、斯特林数与Hirschberg。</p>
-<p>本章导引同余、原根与离散对数的主要工具包括扩展欧几里得、CRT、阶与原根、BSGS、二次剩余、</p>
-<p>Tonelli–Shanks、EXBSGS 与Pohlig–Hellman。模运算题先分解模数，再选算法。</p>
-<p>第42 章把数论当作动态规划的辅助工具：余数作状态、质因数作状态、莫比乌斯反演加速计数。本章</p>
-<p>反过来，把数论本身作为研究对象：怎样解同余方程，单位群里有哪些结构，离散对数怎样在根号时间内求</p>
-<p>出。</p>
-<p>数论题的难点往往不在算法，而在“存在性”与“计数”：方程有没有解、有多少解、解在模意义下怎</p>
-<p>样表示。本章每给出一个算法，都先写清它依赖的代数事实，再给代码；这样遇到变式时，改的是推导，不</p>
-<p>是背模板。</p>
-<h3>46.1 扩展欧几里得与线性同余</h3>
-<p>定理46.1（Bézout）对整数a,b，存在整数x,y 使</p>
-<p>ax + by = gcd(a, b).(46.1)</p>
-<p>扩展欧几里得在求gcd 的递归中同时算出x,y。设g=gcd (a,b)，若b=0，取x=1,y=0；否则先递归求</p>
-<p>b 与a mod b 的系数x′,y′，再令x=y′，y=x′-⌊a/b⌋y′。递归深度为O(log min(a, b))。</p>
-<p>由此可以解二元一次不定方程ax+by=c：有解当且仅当gcd (a,b)|c。先由exgcd 得到ax0+by0=g，两</p>
-<p>边乘c/g 得一组特解；通解为</p>
-<p>x = x0 + b</p>
-<p>g t,y = y0 −a</p>
-<p>g t(t ∈Z).(46.2)</p>
-<p>线性同余方程ax≡b (mod m) 是同一件事的另一种写法。设g=gcd (a,m)，则方程有解当且仅当g|b；</p>
-<p>有解时恰有g 个模m 的解。把方程两边与模数同时除以g，得到a′x≡b′(mod m′)，其中gcd (a′,m′)=1，再</p>
-<p>用exgcd 求a′ 的逆元即可。</p>
-<p>求最小正整数解时，先算出x0，再令x=(x0mod m′+m′) mod m′。注意“解的个数”是g 个，不是m′</p>
-<p>个：这g 个解在模m 下相差m/g，写答案时要乘回去。</p>
-<p>模逆元是b=1 的特例。若gcd (a,m)=1，逆元存在且唯一；若m 是素数且a 不被m 整除，可以用费</p>
-<p>马小定理a−1 ≡am−2。前者更通用，后者更快，竞赛里按模数是否为素数选择。</p>
-<p>讲解exgcd 求ax+by=gcd(a,b) 的一组解，同时得到gcd。线性同余ax≡b(mod m) 有解当且仅当</p>
-<p>gcd(a,m)|b；有解时把方程除以g，再用exgcd 求逆元。最小正整数解要取模后再调整，注意解的个数是g</p>
-<p>个。</p>
-<p>欧几里得算法在竞赛题中的变形见国家集训队论文《欧几里得算法的应用》[89]。</p>
-<h3>46.2 中国剩余定理与扩展CRT</h3>
-<p>定理46.2（CRT）若m1,⋯,mk 两两互素，则同余方程组</p>
-<p>x ≡ai(mod mi)(1 ≤i ≤k)(46.3)</p>
-<p>在模M=∏ mi 下有唯一解。构造为</p>
-<p>x ≡</p>
-<p>k∑</p>
-<p>i=1</p>
-<p>aiMi(M −1</p>
-<p>i mod mi)(mod M),Mi = M</p>
-<p>mi</p>
-<p>.(46.4)</p>
-<p>公式的关键是Mi 在模mi 下可逆（因为其他模数与mi 互素），而在模mj（j̸=i）下为0。因此每一项</p>
-<p>只在第i 个方程里“起作用”，求和后自动满足所有方程。</p>
-<p>模数不互素时，CRT 的公式失效，需要合并。设已有x≡a1(mod m1)，新方程x≡a2(mod m2)。写成</p>
-<p>x=a1+m1t，代入得m1t≡a2-a1(mod m2)。设g=gcd (m1,m2)，有解当且仅当g|(a2-a1)；解出t 后，新的</p>
-<p>模数为lcm(m1,m2)。</p>
-<p>合并时容易溢出：m1 × m2 可能超过64 位，应先除以g 再乘。若模数达到1018，乘法要用__int128</p>
-<p>或快速乘。合并后的解要取最小非负整数，否则下一步代入会带负号。</p>
+<div class="post-body col-informatics">
+<h3 class="part-title">第十一部分 数论与组合</h3>
+<p class="para">本部分对应大纲3.4.1、3.4.2 与3.4.4。第46 章讲扩展欧几里得与线性同余、中国剩余定理、阶与原根、离散对数与BSGS、二次剩余与Tonelli–Shanks；第47 章讲线性筛与积性函数、Dirichlet 卷积与莫比乌斯反演、杜教筛、Min_25 筛与数论分块；第48 章讲卷积与NTT、形式幂级数的求逆与exp、常系数递推、Bostan–Mori、拉格朗日插值与多点求值；第49 章讲Miller–Rabin、Pollard–Rho 与数论题的分数策略；第50 章讲Berlekamp–Massey、任意模数NTT、多项式复合、Min-Max 容斥、斯特林数与Hirschberg。</p>
+<p class="lead">本章导引同余、原根与离散对数的主要工具包括扩展欧几里得、CRT、阶与原根、BSGS、二次剩余、Tonelli–Shanks、EXBSGS 与Pohlig–Hellman。模运算题先分解模数，再选算法。</p>
+<p class="para">第42 章把数论当作动态规划的辅助工具：余数作状态、质因数作状态、莫比乌斯反演加速计数。本章反过来，把数论本身作为研究对象：怎样解同余方程，单位群里有哪些结构，离散对数怎样在根号时间内求出。</p>
+<p class="para">数论题的难点往往不在算法，而在“存在性”与“计数”：方程有没有解、有多少解、解在模意义下怎样表示。本章每给出一个算法，都先写清它依赖的代数事实，再给代码；这样遇到变式时，改的是推导，不是背模板。</p>
+<h3 class="section-title">46.1 扩展欧几里得与线性同余</h3>
+<p class="para">定理46.1（Bézout）对整数a,b，存在整数x,y 使</p>
+<div class="formula-block">
+<p class="formula-line">ax + by = gcd(a, b).(46.1)</p>
+</div>
+<p class="para">扩展欧几里得在求gcd 的递归中同时算出x,y。设g=gcd (a,b)，若b=0，取x=1,y=0；否则先递归求b 与a mod b 的系数x′,y′，再令x=y′，y=x′-⌊a/b⌋y′。递归深度为O(log min(a, b))。</p>
+<p class="para">由此可以解二元一次不定方程ax+by=c：有解当且仅当gcd (a,b)|c。先由exgcd 得到ax0+by0=g，两边乘c/g 得一组特解；通解为</p>
+<div class="formula-block">
+<p class="formula-line">x = x0 + b</p>
+<p class="formula-line">g t,y = y0 −a</p>
+<p class="formula-line">g t(t ∈Z).(46.2)</p>
+</div>
+<p class="para">线性同余方程ax≡b (mod m) 是同一件事的另一种写法。设g=gcd (a,m)，则方程有解当且仅当g|b；有解时恰有g 个模m 的解。把方程两边与模数同时除以g，得到a′x≡b′(mod m′)，其中gcd (a′,m′)=1，再用exgcd 求a′ 的逆元即可。</p>
+<p class="para">求最小正整数解时，先算出x0，再令x=(x0mod m′+m′) mod m′。注意“解的个数”是g 个，不是m′个：这g 个解在模m 下相差m/g，写答案时要乘回去。</p>
+<p class="para">模逆元是b=1 的特例。若gcd (a,m)=1，逆元存在且唯一；若m 是素数且a 不被m 整除，可以用费马小定理a−1 ≡am−2。前者更通用，后者更快，竞赛里按模数是否为素数选择。</p>
+<p class="commentary">讲解exgcd 求ax+by=gcd(a,b) 的一组解，同时得到gcd。线性同余ax≡b(mod m) 有解当且仅当gcd(a,m)|b；有解时把方程除以g，再用exgcd 求逆元。最小正整数解要取模后再调整，注意解的个数是g个。</p>
+<p class="para">欧几里得算法在竞赛题中的变形见国家集训队论文《欧几里得算法的应用》[89]。</p>
+<h3 class="section-title">46.2 中国剩余定理与扩展CRT</h3>
+<p class="para">定理46.2（CRT）若m1,⋯,mk 两两互素，则同余方程组</p>
+<div class="formula-block">
+<p class="formula-line">x ≡ai(mod mi)(1 ≤i ≤k)(46.3)</p>
+</div>
+<p class="para">在模M=∏ mi 下有唯一解。构造为</p>
+<div class="formula-block">
+<p class="formula-line">x ≡</p>
+<p class="formula-line">k∑</p>
+<p class="formula-line">i=1</p>
+<p class="formula-line">aiMi(M −1</p>
+<p class="formula-line">i mod mi)(mod M),Mi = M</p>
+<p class="formula-line">mi</p>
+<p class="formula-line">.(46.4)</p>
+</div>
+<p class="para">公式的关键是Mi 在模mi 下可逆（因为其他模数与mi 互素），而在模mj（j̸=i）下为0。因此每一项只在第i 个方程里“起作用”，求和后自动满足所有方程。</p>
+<p class="para">模数不互素时，CRT 的公式失效，需要合并。设已有x≡a1(mod m1)，新方程x≡a2(mod m2)。写成x=a1+m1t，代入得m1t≡a2-a1(mod m2)。设g=gcd (m1,m2)，有解当且仅当g|(a2-a1)；解出t 后，新的模数为lcm(m1,m2)。</p>
+<p class="para">合并时容易溢出：m1 × m2 可能超过64 位，应先除以g 再乘。若模数达到1018，乘法要用__int128或快速乘。合并后的解要取最小非负整数，否则下一步代入会带负号。</p>
 <pre><code>long long exgcd(long long a, long long b, long long &amp;x, long long &amp;y);
 long long exCRT(long long a1, long long m1, long long a2, long long m2) {
     long long x, y, g = exgcd(m1, m2, x, y);
@@ -90,24 +78,15 @@ long long exCRT(long long a1, long long m1, long long a2, long long m2) {
     long long ans = (a1 + m1 * x) % lcm;
     return (ans + lcm) % lcm;
 }</code></pre>
-<p>一个常见变式是“模数互素但要求输出最小正整数解”。CRT 给出的解在[0,M) 内，若答案为0 且题目</p>
-<p>要求正整数，输出M，不是0。另一个变式是“每个方程带系数”，先化成一元同余再合并。</p>
-<p>讲解CRT 要求模数两两互素，解在模M 下唯一；构造时每项只在对应模数下起作用。模数不互素时</p>
-<p>用exCRT 合并：x=a1+m1t 代入第二个方程，解出t，新模数是lcm。合并时先除后乘防溢出。</p>
-<h3>46.3 阶、原根与单位群</h3>
-<p>定义46.1 若gcd (a,m)=1，使ak ≡1 (mod m) 的最小正整数k 称为a 模m 的阶，记作ordm(a)。</p>
-<p>阶一定整除ϕ(m)：由欧拉定理aϕ(m) ≡1，再用带余除法即可。并且ak ≡1 当且仅当ordm(a)|k。这两</p>
-<p>条性质是离散对数与循环群讨论的基础。</p>
-<p>定义46.2 若ordm(g)=ϕ(m)，称g 为模m 的原根。原根生成整个单位群，即{g0,g1,⋯,gϕ(m)−1} 恰好</p>
-<p>遍历所有与m 互素的剩余类。</p>
-<p>定理46.3 模m 的原根存在，当且仅当m=1,2,4,pk,2pk，其中p 是奇素数，k≥1。</p>
-<p>求原根的方法：先分解ϕ(m) =(∏</p>
-<p>i qei</p>
-<p>i ，从2 开始枚举g，检查对每个素因子qi 都有gϕ(m)/qi̸ ≡1</p>
-<p>(mod m)。若都成立，g 就是原根。最坏需要枚举O(m) 个g，但原根通常很小，实际很快。</p>
-<p>这一判定条件可由阶的整除关系证明。设d = ordm(g)，则d | ϕ(m)。若d &lt; ϕ(m)，则ϕ(m)/d 至少含有</p>
-<p>一个素因子qi，于是d | ϕ(m)/qi，从而gϕ(m)/qi ≡1。反之，若某个qi 满足该同余式，则d | ϕ(m)/qi &lt; ϕ(m)，</p>
-<p>g 的阶不可能为ϕ(m)。因此只需检查ϕ(m) 的不同素因子，无需枚举ϕ(m) 的所有约数。</p>
+<p class="para">一个常见变式是“模数互素但要求输出最小正整数解”。CRT 给出的解在[0,M) 内，若答案为0 且题目要求正整数，输出M，不是0。另一个变式是“每个方程带系数”，先化成一元同余再合并。</p>
+<p class="commentary">讲解CRT 要求模数两两互素，解在模M 下唯一；构造时每项只在对应模数下起作用。模数不互素时用exCRT 合并：x=a1+m1t 代入第二个方程，解出t，新模数是lcm。合并时先除后乘防溢出。</p>
+<h3 class="section-title">46.3 阶、原根与单位群</h3>
+<p class="para">定义46.1 若gcd (a,m)=1，使ak ≡1 (mod m) 的最小正整数k 称为a 模m 的阶，记作ordm(a)。</p>
+<p class="para">阶一定整除ϕ(m)：由欧拉定理aϕ(m) ≡1，再用带余除法即可。并且ak ≡1 当且仅当ordm(a)|k。这两条性质是离散对数与循环群讨论的基础。</p>
+<p class="para">定义46.2 若ordm(g)=ϕ(m)，称g 为模m 的原根。原根生成整个单位群，即{g0,g1,⋯,gϕ(m)−1} 恰好遍历所有与m 互素的剩余类。</p>
+<p class="para">定理46.3 模m 的原根存在，当且仅当m=1,2,4,pk,2pk，其中p 是奇素数，k≥1。</p>
+<p class="para">求原根的方法：先分解ϕ(m) =(∏i qei i ，从2 开始枚举g，检查对每个素因子qi 都有gϕ(m)/qi̸ ≡1(mod m)。若都成立，g 就是原根。最坏需要枚举O(m) 个g，但原根通常很小，实际很快。</p>
+<p class="para">这一判定条件可由阶的整除关系证明。设d = ordm(g)，则d | ϕ(m)。若d &lt; ϕ(m)，则ϕ(m)/d 至少含有一个素因子qi，于是d | ϕ(m)/qi，从而gϕ(m)/qi ≡1。反之，若某个qi 满足该同余式，则d | ϕ(m)/qi &lt; ϕ(m)，g 的阶不可能为ϕ(m)。因此只需检查ϕ(m) 的不同素因子，无需枚举ϕ(m) 的所有约数。</p>
 <pre><code>int primitive_root(int p) {
                                        // p 为素数
     int phi = p - 1, n = phi;
@@ -126,21 +105,16 @@ long long exCRT(long long a1, long long m1, long long a2, long long m2) {
     }
     return -1;
 }</code></pre>
-<p>若模数不是素数，原根存在性按定理46.3 判断；求法类似，只需把ϕ(m) 换成实际的群阶，并先验证g</p>
-<p>与m 互素。竞赛里绝大多数原根题模数是素数，直接用上面的代码即可。</p>
-<p>讲解a 模m 的阶是使ak ≡1 的最小k，必须整除ϕ(m)。原根是阶为ϕ(m) 的元素，模素数一定有原</p>
-<p>根。求原根可以分解ϕ(m)，逐一检验gϕ/p̸ =1。单位群模m 的结构决定了原根是否存在。</p>
-<h3>46.4 离散对数与BSGS</h3>
-<p>给定a,b,m，求最小的非负整数x 使ax ≡b (mod m)，称为离散对数问题。一般模数下没有多项式算</p>
-<p>法；当m 较小（109 量级）时，用baby-step giant-step（BSGS）在O(√m) 内求解。</p>
-<p>设B = ⌈√m⌉，把x 写成x=iB-j，其中0≤j&lt;B，1≤i≤B。则</p>
-<p>aiB ≡b · aj(mod m).(46.5)</p>
-<p>先枚举j，把b· aj 存入哈希表；再枚举i，查aiB 是否在表中。查到后x=iB-j 即一个解。为求最小解，</p>
-<p>哈希表应只保留每个值最大的j；枚举i 从小到大，第一次命中即为最小x。</p>
-<p>当gcd(a, m) = 1 时，a 的阶不超过ϕ(m) &lt; m，只需在长度约为m 的指数窗口内搜索。令B = ⌈√m⌉，</p>
-<p>对任意0 ≤x &lt; B2，取i = ⌈x/B⌉、j = iB −x，便有0 ≤j &lt; B 且1 ≤i ≤B，因此所有候选指数都能写</p>
-<p>成iB −j。同一giant step 对应多个baby step 时，较大的j 给出较小的x，故哈希表保留最大j；i 递增</p>
-<p>扫描时首次得到的非负解即为最小非负解。</p>
+<p class="para">若模数不是素数，原根存在性按定理46.3 判断；求法类似，只需把ϕ(m) 换成实际的群阶，并先验证g与m 互素。竞赛里绝大多数原根题模数是素数，直接用上面的代码即可。</p>
+<p class="commentary">讲解a 模m 的阶是使ak ≡1 的最小k，必须整除ϕ(m)。原根是阶为ϕ(m) 的元素，模素数一定有原根。求原根可以分解ϕ(m)，逐一检验gϕ/p̸ =1。单位群模m 的结构决定了原根是否存在。</p>
+<h3 class="section-title">46.4 离散对数与BSGS</h3>
+<p class="para">给定a,b,m，求最小的非负整数x 使ax ≡b (mod m)，称为离散对数问题。一般模数下没有多项式算法；当m 较小（109 量级）时，用baby-step giant-step（BSGS）在O(√m) 内求解。</p>
+<p class="para">设B = ⌈√m⌉，把x 写成x=iB-j，其中0≤j&lt;B，1≤i≤B。则</p>
+<div class="formula-block">
+<p class="formula-line">aiB ≡b · aj(mod m).(46.5)</p>
+</div>
+<p class="para">先枚举j，把b· aj 存入哈希表；再枚举i，查aiB 是否在表中。查到后x=iB-j 即一个解。为求最小解，哈希表应只保留每个值最大的j；枚举i 从小到大，第一次命中即为最小x。</p>
+<p class="para">当gcd(a, m) = 1 时，a 的阶不超过ϕ(m) &lt; m，只需在长度约为m 的指数窗口内搜索。令B = ⌈√m⌉，对任意0 ≤x &lt; B2，取i = ⌈x/B⌉、j = iB −x，便有0 ≤j &lt; B 且1 ≤i ≤B，因此所有候选指数都能写成iB −j。同一giant step 对应多个baby step 时，较大的j 给出较小的x，故哈希表保留最大j；i 递增扫描时首次得到的非负解即为最小非负解。</p>
 <pre><code>int bsgs(int a, int b, int p) {
     a %= p; b %= p;
     if (b == 1) return 0;
@@ -159,40 +133,35 @@ long long exCRT(long long a1, long long m1, long long a2, long long m2) {
     }
     return -1;
 }</code></pre>
-<p>当gcd (a,m)̸=1 时，a 在模m 下不可逆，上面的推导失效。扩展BSGS 的做法是：设d=gcd (a,m)，若</p>
-<p>d∤b 则无解（除非b=1，此时x=0）；否则把方程两边除以d：左边成为(a/d)ax−1，再把a/d 的逆元乘到右</p>
-<p>边，得ax−1 ≡(b/d)(a/d)−1 (mod m/d)，同时把a/d 累积进因子aa，并记录已消次数cnt。重复直到gcd</p>
-<p>(a,m′)=1，再对ax ≡b · aa−1 (mod m′) 跑普通BSGS，答案加上cnt。</p>
-<p>实现扩展BSGS 要注意：每除一次，方程两边都要除，模数也除；记录的cnt 要累加；若中途b′=1，当</p>
-<p>前cnt 就是解。哈希表的键是b′ · aj mod m′，不是原来的b。</p>
-<p>讲解BSGS 解ax ≡b (mod p)：设x = iB −j，先枚举j，把b · aj 存入哈希表（同一值保留最大的</p>
-<p>j），再枚举i 查aiB；查到后x = iB −j。复杂度O(√p)。要求gcd(a, p) = 1；否则要先把因子除掉，用</p>
-<p>exBSGS。</p>
-<h3>46.5 二次剩余与Cipolla（课外）</h3>
-<p>若存在x 使x2 ≡a (mod p)，称a 为模p 的二次剩余。欧拉判别法给出：对奇素数p 且p∤a，</p>
-<p>(a</p>
-<p>p</p>
-<p>)</p>
-<p>≡a(p−1)/2(mod p)(46.6)</p>
-<p>其中(a/p) 是Legendre 符号，取值为1（二次剩余）、-1（非剩余）或0（p|a）。</p>
-<p>因此只需一次快速幂即可判断。二次剩余恰有(p-1)/2 个，非剩余也恰有(p-1)/2 个；若a 是剩余，方</p>
-<p>程恰有两个解x 与p-x。</p>
-<p>求平方根可以用Tonelli–Shanks（p 为奇素数，确定性）或Cipolla1（p 为奇素数，期望随机化）。Cipolla</p>
-<p>的思路是：找一个非剩余w，在扩域Fp[√w] 中计算(a + √w)(p+1)/2，其虚部为0，实部就是平方根。</p>
-<p>x ≡</p>
-<p>(</p>
-<p>a + √w</p>
-<p>)(p+1)/2(mod p)(46.7)</p>
-<p>这两类算法是处理“模素数开平方”的基本工具。若p≡3 (mod 4)，有更简单的公式x≡a(p+1)/4，优</p>
-<p>先使用。</p>
-<p>讲解二次剩余判定用欧拉准则：a(p−1)/2 ≡1 (mod p) 则有解。Cipolla 在Fp 的二次扩域里找√a：随</p>
-<p>机找一个非剩余w，构造(a + √w)(p+1)/2。p = 2 和p ≡3 (mod 4) 有更简单公式。</p>
-<h3>46.6 模平方根：Tonelli–Shanks</h3>
-<p>解x2 ≡n (mod p)，p 为奇素数，是二次剩余的核心问题。先算Legendre 符号(n/p)=n 的(p-1)/2 次</p>
-<p>方mod p：为-1 则无解，为1 则有两个解（互为相反数），为0 则n≡0。</p>
-<p>若p≡3 (mod 4)，解直接是x=n 的(p+1)/4 次方；若p≡5 (mod 8)，还有更快的公式。一般情形用</p>
-<p>Tonelli–Shanks：2把p-1 写成q·2s（q 为奇数），找一个非剩余z，令c=z 的q 次方、x=n 的(q+1)/2 次</p>
-<p>方、t=n 的q 次方、m=s；反复把t 的2 的幂次降下来，直到t=1。</p>
+<p class="para">当gcd (a,m)̸=1 时，a 在模m 下不可逆，上面的推导失效。扩展BSGS 的做法是：设d=gcd (a,m)，若d∤b 则无解（除非b=1，此时x=0）；否则把方程两边除以d：左边成为(a/d)ax−1，再把a/d 的逆元乘到右边，得ax−1 ≡(b/d)(a/d)−1 (mod m/d)，同时把a/d 累积进因子aa，并记录已消次数cnt。重复直到gcd(a,m′)=1，再对ax ≡b · aa−1 (mod m′) 跑普通BSGS，答案加上cnt。</p>
+<p class="para">实现扩展BSGS 要注意：每除一次，方程两边都要除，模数也除；记录的cnt 要累加；若中途b′=1，当前cnt 就是解。哈希表的键是b′ · aj mod m′，不是原来的b。</p>
+<p class="commentary">讲解BSGS 解ax ≡b (mod p)：设x = iB −j，先枚举j，把b · aj 存入哈希表（同一值保留最大的j），再枚举i 查aiB；查到后x = iB −j。复杂度O(√p)。要求gcd(a, p) = 1；否则要先把因子除掉，用exBSGS。</p>
+<h3 class="section-title">46.5 二次剩余与Cipolla（课外）</h3>
+<p class="para">若存在x 使x2 ≡a (mod p)，称a 为模p 的二次剩余。欧拉判别法给出：对奇素数p 且p∤a，</p>
+<div class="formula-block">
+<p class="formula-line">(a</p>
+<p class="formula-line">p</p>
+</div>
+<p class="para">)</p>
+<div class="formula-block">
+<p class="formula-line">≡a(p−1)/2(mod p)(46.6)</p>
+</div>
+<p class="para">其中(a/p) 是Legendre 符号，取值为1（二次剩余）、-1（非剩余）或0（p|a）。</p>
+<p class="para">因此只需一次快速幂即可判断。二次剩余恰有(p-1)/2 个，非剩余也恰有(p-1)/2 个；若a 是剩余，方程恰有两个解x 与p-x。</p>
+<p class="para">求平方根可以用Tonelli–Shanks（p 为奇素数，确定性）或Cipolla1（p 为奇素数，期望随机化）。Cipolla的思路是：找一个非剩余w，在扩域Fp[√w] 中计算(a + √w)(p+1)/2，其虚部为0，实部就是平方根。</p>
+<div class="formula-block">
+<p class="formula-line">x ≡</p>
+</div>
+<p class="para">(</p>
+<div class="formula-block">
+<p class="formula-line">a + √w</p>
+<p class="formula-line">)(p+1)/2(mod p)(46.7)</p>
+</div>
+<p class="para">这两类算法是处理“模素数开平方”的基本工具。若p≡3 (mod 4)，有更简单的公式x≡a(p+1)/4，优先使用。</p>
+<p class="commentary">讲解二次剩余判定用欧拉准则：a(p−1)/2 ≡1 (mod p) 则有解。Cipolla 在Fp 的二次扩域里找√a：随机找一个非剩余w，构造(a + √w)(p+1)/2。p = 2 和p ≡3 (mod 4) 有更简单公式。</p>
+<h3 class="section-title">46.6 模平方根：Tonelli–Shanks</h3>
+<p class="para">解x2 ≡n (mod p)，p 为奇素数，是二次剩余的核心问题。先算Legendre 符号(n/p)=n 的(p-1)/2 次方mod p：为-1 则无解，为1 则有两个解（互为相反数），为0 则n≡0。</p>
+<p class="para">若p≡3 (mod 4)，解直接是x=n 的(p+1)/4 次方；若p≡5 (mod 8)，还有更快的公式。一般情形用Tonelli–Shanks：2把p-1 写成q·2s（q 为奇数），找一个非剩余z，令c=z 的q 次方、x=n 的(q+1)/2 次方、t=n 的q 次方、m=s；反复把t 的2 的幂次降下来，直到t=1。</p>
 <pre><code>long long tonelli(long long n, long long p) {
     if (n == 0) return 0;
     if (p == 2) return n;
@@ -216,22 +185,15 @@ long long exCRT(long long a1, long long m1, long long a2, long long m2) {
     }
     return x;
 }</code></pre>
-<p>正确性：c 的阶是2s，t 的阶是2 的(m-1) 次方；每轮找到最小的i 使t 的2 的i 次方=1，用b=c 的2</p>
-<p>的(m-i-1) 次方把t 的阶降到2 的(i-1) 次方，m 随之减小。循环最多s 次，每次一次快速幂，总O(log2 p)。</p>
-<p>例p=13,n=3：3 是二次剩余，p-1=12=3·22，取非剩余z=2，c=23=8，x=32=9，t=33=27≡1，直接得</p>
-<p>到平方根9；92=81≡3。</p>
-<p>Michele Cipolla，意大利数学家，模素数平方根的Cipolla 算法以其姓氏命名。</p>
-<p>Alberto Tonelli（意大利数学家）与Daniel Shanks（美国数学家），模素数平方根的Tonelli–Shanks 算法以其二人姓氏命名。</p>
-<p>易错点：p=2 要单独返回n；n=0 返回0；非剩余时返回-1；p 接近263 时1LL 移位不应超过62 位，</p>
-<p>模乘要用__int128 防溢出；求出的解是其中一个，另一个是p-x。</p>
-<p>讲解Tonelli–Shanks 求p 为奇素数时的模平方根：把p-1 写成q2s，找非剩余z，迭代调整。复杂度</p>
-<p>O(log2 p)。p≡3 mod 4 时直接用a(p+1)/4。注意返回两个根，取较小/较大按题意。</p>
-<h3>46.7 离散对数进阶：EXBSGS 与Pohlig–Hellman</h3>
-<p>BSGS 解ax ≡b (mod m) 时要求gcd(a,m)=1，否则a 没有逆元，普通的“大步小步”表不成立。EXBSGS</p>
-<p>先反复消去gcd，把问题化成互素情形，再套BSGS。</p>
-<p>设g=gcd(a,m)。若b 不被g 整除，方程无解；否则令b/=g、m/=g，并记录一个“已消去”的因子</p>
-<p>aa。每消一次，解x 就多一个偏移k；当gcd(a,m)=1 时，方程化为ax−k ≡b · aa−1 (mod m)，用BSGS 求</p>
-<p>x −k，再加k。</p>
+<p class="para">正确性：c 的阶是2s，t 的阶是2 的(m-1) 次方；每轮找到最小的i 使t 的2 的i 次方=1，用b=c 的2的(m-i-1) 次方把t 的阶降到2 的(i-1) 次方，m 随之减小。循环最多s 次，每次一次快速幂，总O(log2 p)。</p>
+<p class="para">例p=13,n=3：3 是二次剩余，p-1=12=3·22，取非剩余z=2，c=23=8，x=32=9，t=33=27≡1，直接得到平方根9；92=81≡3。</p>
+<p class="para">Michele Cipolla，意大利数学家，模素数平方根的Cipolla 算法以其姓氏命名。</p>
+<p class="para">Alberto Tonelli（意大利数学家）与Daniel Shanks（美国数学家），模素数平方根的Tonelli–Shanks 算法以其二人姓氏命名。</p>
+<p class="para">易错点：p=2 要单独返回n；n=0 返回0；非剩余时返回-1；p 接近263 时1LL 移位不应超过62 位，模乘要用__int128 防溢出；求出的解是其中一个，另一个是p-x。</p>
+<p class="commentary">讲解Tonelli–Shanks 求p 为奇素数时的模平方根：把p-1 写成q2s，找非剩余z，迭代调整。复杂度O(log2 p)。p≡3 mod 4 时直接用a(p+1)/4。注意返回两个根，取较小/较大按题意。</p>
+<h3 class="section-title">46.7 离散对数进阶：EXBSGS 与Pohlig–Hellman</h3>
+<p class="para">BSGS 解ax ≡b (mod m) 时要求gcd(a,m)=1，否则a 没有逆元，普通的“大步小步”表不成立。EXBSGS先反复消去gcd，把问题化成互素情形，再套BSGS。</p>
+<p class="para">设g=gcd(a,m)。若b 不被g 整除，方程无解；否则令b/=g、m/=g，并记录一个“已消去”的因子aa。每消一次，解x 就多一个偏移k；当gcd(a,m)=1 时，方程化为ax−k ≡b · aa−1 (mod m)，用BSGS 求x −k，再加k。</p>
 <pre><code>long long exbsgs(long long a, long long b, long long m) {
     a %= m; b %= m;
     if (b == 1 || m == 1) return 0;
@@ -247,55 +209,45 @@ long long exCRT(long long a1, long long m1, long long a2, long long m2) {
     long long x = bsgs(a, b * inv(aa, m) % m, m);
     return x == -1 ? -1 : x + k;
 }</code></pre>
-<p>Pohlig–Hellman 处理3“群阶可分解”的情形：设G 的阶n 是各pi 的ei 次方的乘积，先求x 模pi 的</p>
-<p>ei 次方，再用CRT 合并。对每个pe，把x 写成x0+x1p+⋯，逐位求：令γ=g 的n/p 次方（阶p），把h</p>
-<p>乘上已知部分后取n/p 次幂，化成一个p 阶小群里的DLP，用BSGS 或暴力求xi。</p>
-<p>复杂度O(∑ ei(√pi+log n))；当n 的最大质因子很小时极快，反过来若n 有大质因子，退化成一次大</p>
-<p>BSGS。Pohlig–Hellman 要求知道群阶与生成元；模素数时n=p-1，模合数时用Carmichael 函数，别直接</p>
-<p>套p-1。</p>
-<p>例p=17,g=3,h=5：p-1=16=24，Pohlig–Hellman 把x mod 16 拆成4 个二进制位，每步只解一个2 阶</p>
-<p>小群里的DLP；最后CRT 合并，比在17 阶群里直接BSGS 更省。</p>
-<p>易错点：EXBSGS 的a 在每轮消gcd 后仍按原值模新m 计算，不能把a 也除以g；aa 是累积的(a/g)</p>
-<p>乘积；BSGS 的块大小取⌈√m⌉，哈希表存“baby step→指数”，查表方向不应反；无解要返回-1，不能返</p>
-<p>回0。代码里的inv(aa,m) 必须用扩展欧几里得求逆，因为m 不一定是素数。</p>
-<p>讲解EXBSGS 处理gcd(a,p)̸=1：不断用gcd 除掉因子，直到互素，再普通BSGS。Pohlig–Hellman 利</p>
-<p>用p-1 的分解，把离散对数拆成小模数子问题，再用CRT 合并；p-1 光滑时很快。</p>
-<h3>46.8 例题精解</h3>
-<p>例46.1（BSGS 解离散对数）解3x ≡5 (mod 17)。3 模17 的阶为16，取m = ⌈</p>
-<p>√</p>
-<p>16⌉= 4（也可取5）。</p>
-<p>按j = 0, 1, . . . , m−1 计算3j：1, 3, 9, 10，存入哈希表；因34 = 81 ≡13，3−m ≡13−1 ≡4（13·4 = 52 ≡1）。</p>
-<p>令i = 0, 1, . . .，计算5 · (3−m)i：i = 0 得5，不在表中；i = 1 得5 · 4 = 20 ≡3，表中j = 1 对应3。于是</p>
-<p>x = im + j = 4 + 1 = 5。验证35 = 243 ≡5。若阶未知，上界取m = ⌈√p −1⌉；若g 不是原根，指数只能</p>
-<p>确定到模阶，需要先求阶或用扩展BSGS。</p>
-<p>Stephen Pohlig 与Martin Hellman，1978 年提出，基于因子分解的离散对数算法。</p>
-<p>例46.2（中国剩余定理）解同余组x ≡2 (mod 3)，x ≡3 (mod 5)，x ≡2 (mod 7)。先合并前两个：</p>
-<p>x = 2+3k，代入2+3k ≡3 (mod 5) 得3k ≡1，即k ≡2 (mod 5)，故x ≡8 (mod 15)。再令x = 8+15t，代</p>
-<p>入模7：1+t ≡2 (mod 7)，得t ≡1 (mod 7)，故x = 23。验证23 mod 3 = 2，23 mod 5 = 3，23 mod 7 = 2。</p>
-<p>每一步的模数互素，合并后的模为两者乘积；若模数不互素，应先检查相容性，再用扩展CRT。</p>
-<p>1. 用扩展欧几里得求3 模17 的逆元，并验证例46.1 中的3−4。</p>
-<p>2. 解x ≡1 (mod 4)，x ≡2 (mod 6)，说明该同余组是否有解。</p>
-<h3>46.9 习题</h3>
-<p>1. 用exgcd 解35x+49y=14，写出通解并求x 的最小非负值。</p>
-<p>2. 解同余方程12x≡8 (mod 20)，说明解的个数与最小解。</p>
-<p>3. 用CRT 解x≡2 (mod 3)、x≡3 (mod 5)、x≡2 (mod 7)，并验证最小正整数解。</p>
-<p>4. 用exCRT 合并x≡1 (mod 4) 与x≡3 (mod 6)，说明何时无解。</p>
-<p>5. 求模17 的所有原根，并验证所找到的g 的阶为16。</p>
-<p>6. 用BSGS 解2x ≡5 (mod 101)，写出哈希表与每一步的i,j。</p>
-<p>7. 说明扩展BSGS 中“除以d”为什么不会改变解的存在性，举一个需要扩展的例子。</p>
-<p>8. 用欧拉判别法判断a=3 是否是模17 的二次剩余，并求平方根。</p>
-<p>讲解先练exgcd、CRT、BSGS，再练原根、二次剩余、Tonelli-Shanks。每道题先手算小模数。</p>
-<h4>补充题（简单、中等、困难乱序）</h4>
-<p>以下6 题为OJ 题或编者自拟，难度为编者估计，顺序故意打乱；OJ 题只概述考点，细节以原题面为</p>
-<p>准。</p>
-<p>1.（中等）洛谷P1082 [NOIP2012 提高组] 同余方程：求ax ≡1 (mod b) 的最小正整数解。用扩展欧</p>
-<p>几里得求解，并说明有解条件。</p>
-<p>2.（简单）洛谷P3846【模板】BSGS / [TJOI2007] 可爱的质数：求最小非负整数l 使bl ≡n (mod p)。</p>
-<p>写出哈希表与每一步的i, j。</p>
-<p>3.（困难）自拟：扩展BSGS 中“除以d”为什么不会改变解的存在性？举一个需要扩展的例子。</p>
-<p>4.（简单）自拟：用exCRT 合并x ≡1 (mod 4) 与x ≡3 (mod 6)，说明何时无解；写出合并公式。</p>
-<p>5.（困难）自拟：求模17 的所有原根，验证其阶为16；说明原根存在条件与判定方法。</p>
-<p>6.（中等）自拟：用欧拉判别法判断a = 3 是否为模17 的二次剩余，并用Tonelli–Shanks 求平方根。</p>
+<p class="para">Pohlig–Hellman 处理3“群阶可分解”的情形：设G 的阶n 是各pi 的ei 次方的乘积，先求x 模pi 的ei 次方，再用CRT 合并。对每个pe，把x 写成x0+x1p+⋯，逐位求：令γ=g 的n/p 次方（阶p），把h乘上已知部分后取n/p 次幂，化成一个p 阶小群里的DLP，用BSGS 或暴力求xi。</p>
+<p class="para">复杂度O(∑ ei(√pi+log n))；当n 的最大质因子很小时极快，反过来若n 有大质因子，退化成一次大BSGS。Pohlig–Hellman 要求知道群阶与生成元；模素数时n=p-1，模合数时用Carmichael 函数，别直接套p-1。</p>
+<p class="para">例p=17,g=3,h=5：p-1=16=24，Pohlig–Hellman 把x mod 16 拆成4 个二进制位，每步只解一个2 阶小群里的DLP；最后CRT 合并，比在17 阶群里直接BSGS 更省。</p>
+<p class="para">易错点：EXBSGS 的a 在每轮消gcd 后仍按原值模新m 计算，不能把a 也除以g；aa 是累积的(a/g)乘积；BSGS 的块大小取⌈√m⌉，哈希表存“baby step→指数”，查表方向不应反；无解要返回-1，不能返回0。代码里的inv(aa,m) 必须用扩展欧几里得求逆，因为m 不一定是素数。</p>
+<p class="commentary">讲解EXBSGS 处理gcd(a,p)̸=1：不断用gcd 除掉因子，直到互素，再普通BSGS。Pohlig–Hellman 利用p-1 的分解，把离散对数拆成小模数子问题，再用CRT 合并；p-1 光滑时很快。</p>
+<h3 class="section-title">46.8 例题精解</h3>
+<p class="example">例46.1（BSGS 解离散对数）解3x ≡5 (mod 17)。3 模17 的阶为16，取m = ⌈</p>
+<div class="formula-block">
+<p class="formula-line">√</p>
+</div>
+<p class="para">16⌉= 4（也可取5）。</p>
+<p class="para">按j = 0, 1, . . . , m−1 计算3j：1, 3, 9, 10，存入哈希表；因34 = 81 ≡13，3−m ≡13−1 ≡4（13·4 = 52 ≡1）。</p>
+<p class="para">令i = 0, 1, . . .，计算5 · (3−m)i：i = 0 得5，不在表中；i = 1 得5 · 4 = 20 ≡3，表中j = 1 对应3。于是x = im + j = 4 + 1 = 5。验证35 = 243 ≡5。若阶未知，上界取m = ⌈√p −1⌉；若g 不是原根，指数只能确定到模阶，需要先求阶或用扩展BSGS。</p>
+<p class="para">Stephen Pohlig 与Martin Hellman，1978 年提出，基于因子分解的离散对数算法。</p>
+<p class="example">例46.2（中国剩余定理）解同余组x ≡2 (mod 3)，x ≡3 (mod 5)，x ≡2 (mod 7)。先合并前两个：</p>
+<p class="para">x = 2+3k，代入2+3k ≡3 (mod 5) 得3k ≡1，即k ≡2 (mod 5)，故x ≡8 (mod 15)。再令x = 8+15t，代入模7：1+t ≡2 (mod 7)，得t ≡1 (mod 7)，故x = 23。验证23 mod 3 = 2，23 mod 5 = 3，23 mod 7 = 2。</p>
+<p class="para">每一步的模数互素，合并后的模为两者乘积；若模数不互素，应先检查相容性，再用扩展CRT。</p>
+<p class="list-item">1. 用扩展欧几里得求3 模17 的逆元，并验证例46.1 中的3−4。</p>
+<p class="list-item">2. 解x ≡1 (mod 4)，x ≡2 (mod 6)，说明该同余组是否有解。</p>
+<h3 class="section-title">46.9 习题</h3>
+<p class="list-item">1. 用exgcd 解35x+49y=14，写出通解并求x 的最小非负值。</p>
+<p class="list-item">2. 解同余方程12x≡8 (mod 20)，说明解的个数与最小解。</p>
+<p class="list-item">3. 用CRT 解x≡2 (mod 3)、x≡3 (mod 5)、x≡2 (mod 7)，并验证最小正整数解。</p>
+<p class="list-item">4. 用exCRT 合并x≡1 (mod 4) 与x≡3 (mod 6)，说明何时无解。</p>
+<p class="list-item">5. 求模17 的所有原根，并验证所找到的g 的阶为16。</p>
+<p class="list-item">6. 用BSGS 解2x ≡5 (mod 101)，写出哈希表与每一步的i,j。</p>
+<p class="list-item">7. 说明扩展BSGS 中“除以d”为什么不会改变解的存在性，举一个需要扩展的例子。</p>
+<p class="list-item">8. 用欧拉判别法判断a=3 是否是模17 的二次剩余，并求平方根。</p>
+<p class="commentary">讲解先练exgcd、CRT、BSGS，再练原根、二次剩余、Tonelli-Shanks。每道题先手算小模数。</p>
+<h4 class="subsection-title">补充题（简单、中等、困难乱序）</h4>
+<p class="para">以下6 题为OJ 题或编者自拟，难度为编者估计，顺序故意打乱；OJ 题只概述考点，细节以原题面为准。</p>
+<p class="list-item">1.（中等）洛谷P1082 [NOIP2012 提高组] 同余方程：求ax ≡1 (mod b) 的最小正整数解。用扩展欧几里得求解，并说明有解条件。</p>
+<p class="list-item">2.（简单）洛谷P3846【模板】BSGS / [TJOI2007] 可爱的质数：求最小非负整数l 使bl ≡n (mod p)。</p>
+<p class="para">写出哈希表与每一步的i, j。</p>
+<p class="list-item">3.（困难）自拟：扩展BSGS 中“除以d”为什么不会改变解的存在性？举一个需要扩展的例子。</p>
+<p class="list-item">4.（简单）自拟：用exCRT 合并x ≡1 (mod 4) 与x ≡3 (mod 6)，说明何时无解；写出合并公式。</p>
+<p class="list-item">5.（困难）自拟：求模17 的所有原根，验证其阶为16；说明原根存在条件与判定方法。</p>
+<p class="list-item">6.（中等）自拟：用欧拉判别法判断a = 3 是否为模17 的二次剩余，并用Tonelli–Shanks 求平方根。</p>
+</div>
   </div>
   </div>
   <div id="footer">
@@ -306,11 +258,13 @@ long long exCRT(long long a1, long long m1, long long a2, long long m2) {
   <script>
     window.MathJax = {
       tex: {
-        inlineMath: [['\\(', '\\)']],
-        displayMath: [['\\[', '\\]']]
+        inlineMath: [['\\(', '\\)'], ['$', '$']],
+        displayMath: [['\\[', '\\]']],
+        processEscapes: true
       },
       options: {
-        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+        ignoreHtmlClass: 'mathjax-ignore'
       }
     };
   </script>

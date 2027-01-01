@@ -24,9 +24,10 @@
     </ul>
   </div>
   <div id="main">
-  <div id="content" class="wide">
-<p class="note"><a href="../../en/columns.html">← Back to columns</a> · Test Column · <code>0x00000002</code> · 2027-01-01 · <a href="https://zhuanlan.zhihu.com/p/2122097994296193929">Original</a></p>
+  <div id="content" class="wide post-page col-googology">
+<p class="note"><a href="../../en/columns.html">← Back to columns</a> · Googology Column · <code>0x00000002</code> · 2027-01-01 · <a href="https://zhuanlan.zhihu.com/p/2122097994296193929">Original</a></p>
 <h2>Proof of Well-definedness of FOS</h2>
+<div class="post-body col-googology">
 <p>Happy New Year to all readers!</p>
 
 <h3>Introduction</h3>
@@ -300,6 +301,7 @@
 </tbody>
 </table>
 <p>Two final remarks. First, for the nine FOS, “comparison by ordinal value” and “the comparator on the original syntax” must be viewed separately: the former is a well-order after quotienting by the value map, whereas the latter, if one adds tie-breaking rules such as node count and reversed canonical string when values are equal, instead produces an infinite descending chain; therefore one cannot repair the original value order into a well-order by adding more tie-breakers—the correct approach is to compare only on quotient classes. Second, for the eleven PMPN notations, according to the original manuscript's definitions “position comparison: compare the digits of terms at the same level in two positions by increasing level” and “column comparison: by increasing order type”, examining level by level upward from the lowest level yields the infinite descending chain \(E_0&gt;E_1&gt;E_2&gt;\cdots\), so they are not well-founded and not well-orders; moreover, in the original syntax swapping two same-position terms within a column gives different expressions that are nevertheless tied, so trichotomy fails as well. Only by replacing position comparison with the alternative convention comparing from the highest nonzero level down (which is not the original definition) does one obtain the quotient well-order on normal forms in the “comparison” row of the table. All “well-ordering” conclusions above rely only on the ordinal properties listed in Axioms 2.1 and 2.2 and standard lexicographic facts from Mathlib, and use no unverified additional assumptions.</p>
+</div>
   </div>
   </div>
   <div id="footer">
@@ -310,11 +312,13 @@
   <script>
     window.MathJax = {
       tex: {
-        inlineMath: [['\\(', '\\)']],
-        displayMath: [['\\[', '\\]']]
+        inlineMath: [['\\(', '\\)'], ['$', '$']],
+        displayMath: [['\\[', '\\]']],
+        processEscapes: true
       },
       options: {
-        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+        ignoreHtmlClass: 'mathjax-ignore'
       }
     };
   </script>

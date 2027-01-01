@@ -24,29 +24,27 @@
     </ul>
   </div>
   <div id="main">
-  <div id="content" class="wide">
+  <div id="content" class="wide post-page col-informatics">
 <p class="note"><a href="../columns.html">← 返回专栏</a> · 信息学专栏 · <code>0x00000033</code> · 2027-01-01</p>
 <h2>第48章 多项式、生成函数与线性递推</h2>
-<p>本章导引多项式、生成函数与线性递推的主线是NTT、形式幂级数、Kitamasa、Bostan–Mori、多项</p>
-<p>式求值与秦九韶算法、拉格朗日插值、多点求值、Catalan 数与分拆数。多项式算法的选择受模数与多项式</p>
-<p>长度约束。</p>
-<p>许多计数问题的答案是一个序列，而序列的生成函数往往是有理函数或代数函数。多项式算法把“递推</p>
-<p>n 次”变成“多项式运算log n 次”，是数论与组合计数之间的桥梁。本章从卷积讲起，经过NTT、形式幂</p>
-<p>级数、线性递推，最后到Bostan-Mori 与拉格朗日插值。</p>
-<p>本章的代码比前几章长，但结构固定：NTT 是卷积的底层，求逆/ln/exp 是形式幂级数的积木，Kitamasa</p>
-<p>与Bostan-Mori 是线性递推的两种解法。读者不必一次记忆全部模板，应先理解倍增的依据，再掌握实现。</p>
-<h3>48.1 卷积与NTT</h3>
-<p>多项式A(x) =(∑n−1</p>
-<p>i=0 aixi 与B(x) =∑m−1</p>
-<p>i=0 bixi 的卷积C = A · B 定义为</p>
-<p>ck =</p>
-<p>∑</p>
-<p>i+j=k</p>
-<p>aibj.(48.1)</p>
-<p>朴素卷积是O(nm)。快速傅里叶变换把多项式从系数表示转到点值表示，点值相乘后再转回系数，复</p>
-<p>杂度O(n log n)。数论变换（NTT）把复数单位根换成模素数p 的原根g，避免浮点误差。</p>
-<p>NTT 要求p-1 能被2k 整除，常见模数是998244353=119·223+1，原根为3。变换长度为2k，若卷积</p>
-<p>长度超过2k，需要换更大的模数或做CRT 合并。</p>
+<div class="post-body col-informatics">
+<p class="lead">本章导引多项式、生成函数与线性递推的主线是NTT、形式幂级数、Kitamasa、Bostan–Mori、多项式求值与秦九韶算法、拉格朗日插值、多点求值、Catalan 数与分拆数。多项式算法的选择受模数与多项式长度约束。</p>
+<p class="para">许多计数问题的答案是一个序列，而序列的生成函数往往是有理函数或代数函数。多项式算法把“递推n 次”变成“多项式运算log n 次”，是数论与组合计数之间的桥梁。本章从卷积讲起，经过NTT、形式幂级数、线性递推，最后到Bostan-Mori 与拉格朗日插值。</p>
+<p class="para">本章的代码比前几章长，但结构固定：NTT 是卷积的底层，求逆/ln/exp 是形式幂级数的积木，Kitamasa与Bostan-Mori 是线性递推的两种解法。读者不必一次记忆全部模板，应先理解倍增的依据，再掌握实现。</p>
+<h3 class="section-title">48.1 卷积与NTT</h3>
+<p class="para">多项式A(x) =(∑n−1</p>
+<div class="formula-block">
+<p class="formula-line">i=0 aixi 与B(x) =∑m−1</p>
+</div>
+<p class="para">i=0 bixi 的卷积C = A · B 定义为</p>
+<div class="formula-block">
+<p class="formula-line">ck =</p>
+<p class="formula-line">∑</p>
+<p class="formula-line">i+j=k</p>
+<p class="formula-line">aibj.(48.1)</p>
+</div>
+<p class="para">朴素卷积是O(nm)。快速傅里叶变换把多项式从系数表示转到点值表示，点值相乘后再转回系数，复杂度O(n log n)。数论变换（NTT）把复数单位根换成模素数p 的原根g，避免浮点误差。</p>
+<p class="para">NTT 要求p-1 能被2k 整除，常见模数是998244353=119·223+1，原根为3。变换长度为2k，若卷积长度超过2k，需要换更大的模数或做CRT 合并。</p>
 <pre><code>const int MOD = 998244353, G = 3;
 void ntt(vector&lt;int&gt; &amp;a, bool inv) {
     int n = a.size();
@@ -74,26 +72,20 @@ void ntt(vector&lt;int&gt; &amp;a, bool inv) {
        for (int &amp;x : a) x = 1LL * x * inv_n % MOD;
     }
 }</code></pre>
-<p>实现细节：位逆序置换要在变换开始前完成一次；powmod 的底数是原根，不是2；逆变换最后要乘</p>
-<p>n−1。若多项式长度不是2 的幂，补零到不小于n+m-1 的2k。</p>
-<p>NTT 的常见错误有三个：模数不支持所需长度（p-1 的2 因子不够）；逆变换忘记乘逆元；两个长度不</p>
-<p>同的多项式直接卷积，没有补零。调试时先用n=m=4 的小数据手算，再与朴素卷积对拍。</p>
-<p>NTT 的正确性来自离散傅里叶变换的卷积定理。设ω 是模p 下的n 次本原单位根，则正变换在点ωk</p>
-<p>处计算A(ωk) 与B(ωk)，逐点相乘得到(A · B)(ωk)；逆变换再由这n 个点值恢复系数。长度n 必须不小</p>
-<p>于deg A + deg B + 1，否则循环卷积的高次项会折回到低次项，产生与朴素卷积不同的结果。原根g 的幂</p>
-<p>g(p−1)/n 提供所需的ω，这也是n | p −1 且n 为2 的幂的原因。</p>
-<p>讲解NTT 在模p 的有限域上做DFT，要求p-1 含足够2 的幂。把多项式系数转成点值，逐点相乘，</p>
-<p>再逆变换。模数常用998244353，原根3。注意长度补到2 的幂。</p>
-<p>FFT 与NTT 的细节与扩展见国家集训队论文《再探快速傅里叶变换》[91]。</p>
-<h4>48.1.1 复数快速傅里叶变换</h4>
-<p>在复数域上，离散傅里叶变换（DFT）把系数向量a0, . . . , an−1 映射为点值</p>
-<p>A(ωk) =</p>
-<p>n−1∑</p>
-<p>j=0</p>
-<p>ajωjk,k = 0, 1, . . . , n −1,</p>
-<p>其中ω = e2πi/n 是n 次本原单位根。直接计算需要O(n2)；FFT 利用ωn/2 = −1 与分治，把偶下标和奇</p>
-<p>下标拆成两个长度n/2 的DFT，再合并，得到T(n) = 2T(n/2) + O(n)，即O(n log n)。逆变换把ω 换成</p>
-<p>ω−1，最后除以n。</p>
+<p class="para">实现细节：位逆序置换要在变换开始前完成一次；powmod 的底数是原根，不是2；逆变换最后要乘n−1。若多项式长度不是2 的幂，补零到不小于n+m-1 的2k。</p>
+<p class="para">NTT 的常见错误有三个：模数不支持所需长度（p-1 的2 因子不够）；逆变换忘记乘逆元；两个长度不同的多项式直接卷积，没有补零。调试时先用n=m=4 的小数据手算，再与朴素卷积对拍。</p>
+<p class="para">NTT 的正确性来自离散傅里叶变换的卷积定理。设ω 是模p 下的n 次本原单位根，则正变换在点ωk处计算A(ωk) 与B(ωk)，逐点相乘得到(A · B)(ωk)；逆变换再由这n 个点值恢复系数。长度n 必须不小于deg A + deg B + 1，否则循环卷积的高次项会折回到低次项，产生与朴素卷积不同的结果。原根g 的幂g(p−1)/n 提供所需的ω，这也是n | p −1 且n 为2 的幂的原因。</p>
+<p class="commentary">讲解NTT 在模p 的有限域上做DFT，要求p-1 含足够2 的幂。把多项式系数转成点值，逐点相乘，再逆变换。模数常用998244353，原根3。注意长度补到2 的幂。</p>
+<p class="para">FFT 与NTT 的细节与扩展见国家集训队论文《再探快速傅里叶变换》[91]。</p>
+<h4 class="subsection-title">48.1.1 复数快速傅里叶变换</h4>
+<p class="para">在复数域上，离散傅里叶变换（DFT）把系数向量a0, . . . , an−1 映射为点值</p>
+<div class="formula-block">
+<p class="formula-line">A(ωk) =</p>
+<p class="formula-line">n−1∑</p>
+<p class="formula-line">j=0</p>
+<p class="formula-line">ajωjk,k = 0, 1, . . . , n −1,</p>
+</div>
+<p class="para">其中ω = e2πi/n 是n 次本原单位根。直接计算需要O(n2)；FFT 利用ωn/2 = −1 与分治，把偶下标和奇下标拆成两个长度n/2 的DFT，再合并，得到T(n) = 2T(n/2) + O(n)，即O(n log n)。逆变换把ω 换成ω−1，最后除以n。</p>
 <pre><code>using cd = complex&lt;double&gt;;
 const double PI = acos(-1.0);
 void fft(vector&lt;cd&gt; &amp;a, bool inv) {
@@ -119,48 +111,34 @@ void fft(vector&lt;cd&gt; &amp;a, bool inv) {
     }
     if (inv) for (cd &amp;x : a) x /= n;
 }</code></pre>
-<p>做卷积时把两个序列补零到不小于n + m −1 的2 的幂，分别做FFT，逐点相乘，再做逆FFT；最后</p>
-<p>对实部四舍五入。长度必须足够，否则高次项会折回低次项，得到循环卷积而不是线性卷积。n = 4 时可以</p>
-<p>用手算验证：ω = i，点值相乘后逆变换应回到朴素卷积。</p>
-<p>复数FFT 的优点是代码短、不用找NTT 模数；缺点是浮点误差。系数绝对值达到109、长度达到106</p>
-<p>时，double 的有效位不足以区分相邻整数，四舍五入可能出错。此时应使用NTT、三模NTT/CRT 或把系</p>
-<p>数拆成低位与高位分别卷积。若题目模数为998244353、系数在模意义下运算，直接用上一节的NTT，既</p>
-<p>精确又快；只有模数不固定、需要实数卷积或教学演示时，才使用复数FFT。</p>
-<p>讲解FFT 与NTT 是同一个DFT 框架的两种实现：FFT 在复数域用e2πi/n，NTT 在有限域用原根</p>
-<p>的幂。FFT 的旋转因子是复数单位根，NTT 要求n | p −1。复数FFT 要注意补零长度、逆变换除n、以</p>
-<p>及浮点误差；NTT 要注意模数、原根和逆元。两者不能混用旋转因子。</p>
-<h3>48.2 形式幂级数：求逆、ln 与exp</h3>
-<p>形式幂级数把多项式看成“无穷次”的对象，只关心前n 项。若A(0)̸=0，则A 有乘法逆元B，满足</p>
-<p>AB≡1 (mod xn)。</p>
-<p>求逆用牛顿迭代1：若已知B 满足AB ≡1 (mod xm)，则</p>
-<p>B ←B(2 −AB)(mod x2m)(48.2)</p>
-<p>把精度从m 翻倍到2m。每轮做两次卷积，总复杂度O(n log n)。</p>
-<p>翻倍效果可直接验证。若旧近似B 满足AB = 1−E 且E ≡0 (mod xm)，则更新后的B′ = B(2−AB)</p>
-<p>满足</p>
-<p>AB′ = AB(2 −AB) = (1 −E)(1 + E) = 1 −E2.</p>
-<p>由于E2 ≡0 (mod x2m)，B′ 在模x2m 下是A 的逆元。对数与指数的牛顿迭代使用同一类“残差平方</p>
-<p>后精度翻倍”的结构，区别只在残差函数由AB −1 换成ln B −A 等形式。</p>
-<p>有了求逆，就可以定义对数与指数。对A(0)=1，</p>
-<p>ln A =</p>
-<p>∫ A′</p>
-<p>A dx,exp A =</p>
-<p>∞∑</p>
-<p>k=0</p>
-<p>Ak</p>
-<p>k! .(48.3)</p>
-<p>ln A 先求导、乘逆元、再积分，复杂度O(n log n)。exp A 用牛顿迭代：若B ≡eA (mod xm)，则</p>
-<p>B ←B(1 −ln B + A) (mod x2m)，每轮一次ln 与一次卷积，总复杂度O(n log n)。</p>
-<p>形式幂级数的运算要求常数项满足条件：求逆要求A(0)̸=0，求ln 要求A(0)=1，求exp 对A(0) 无要</p>
-<p>求但结果常数项为eA(0)。若题目给的生成函数常数项为0，先提取xk 再运算。</p>
-<p>这些模板通常封装为多项式算法库。实现时不必每次重写，先把NTT、求逆、ln、exp 封装成函数，再</p>
-<p>用小数据验证A·A−1 ≡1、exp (ln A)≡A。</p>
-<p>讲解多项式求逆用牛顿迭代：B=2B-AB2。ln 用积分+ 求逆，exp 用牛顿迭代。复杂度O(n log n)。常</p>
-<p>数项必须为1（ln/exp）或可逆（求逆）。</p>
-<p>多项式牛顿迭代与拉格朗日反演见国家集训队论文《浅谈多项式牛顿迭代与拉格朗日反演在OI 中的应</p>
-<p>用》[92]。</p>
-<p>下面的代码基于本节NTT 实现，提供求逆、对数与指数的最小模板。mul 返回卷积的前need 项；</p>
-<p>poly_inv 要求常数项非零；poly_ln 要求常数项为1；poly_exp 要求常数项为0，否则结果常数项为ea0，</p>
-<p>需要额外处理。</p>
+<p class="para">做卷积时把两个序列补零到不小于n + m −1 的2 的幂，分别做FFT，逐点相乘，再做逆FFT；最后对实部四舍五入。长度必须足够，否则高次项会折回低次项，得到循环卷积而不是线性卷积。n = 4 时可以用手算验证：ω = i，点值相乘后逆变换应回到朴素卷积。</p>
+<p class="para">复数FFT 的优点是代码短、不用找NTT 模数；缺点是浮点误差。系数绝对值达到109、长度达到106时，double 的有效位不足以区分相邻整数，四舍五入可能出错。此时应使用NTT、三模NTT/CRT 或把系数拆成低位与高位分别卷积。若题目模数为998244353、系数在模意义下运算，直接用上一节的NTT，既精确又快；只有模数不固定、需要实数卷积或教学演示时，才使用复数FFT。</p>
+<p class="commentary">讲解FFT 与NTT 是同一个DFT 框架的两种实现：FFT 在复数域用e2πi/n，NTT 在有限域用原根的幂。FFT 的旋转因子是复数单位根，NTT 要求n | p −1。复数FFT 要注意补零长度、逆变换除n、以及浮点误差；NTT 要注意模数、原根和逆元。两者不能混用旋转因子。</p>
+<h3 class="section-title">48.2 形式幂级数：求逆、ln 与exp</h3>
+<p class="para">形式幂级数把多项式看成“无穷次”的对象，只关心前n 项。若A(0)̸=0，则A 有乘法逆元B，满足AB≡1 (mod xn)。</p>
+<p class="para">求逆用牛顿迭代1：若已知B 满足AB ≡1 (mod xm)，则</p>
+<div class="formula-block">
+<p class="formula-line">B ←B(2 −AB)(mod x2m)(48.2)</p>
+</div>
+<p class="para">把精度从m 翻倍到2m。每轮做两次卷积，总复杂度O(n log n)。</p>
+<p class="para">翻倍效果可直接验证。若旧近似B 满足AB = 1−E 且E ≡0 (mod xm)，则更新后的B′ = B(2−AB)满足AB′ = AB(2 −AB) = (1 −E)(1 + E) = 1 −E2.</p>
+<p class="para">由于E2 ≡0 (mod x2m)，B′ 在模x2m 下是A 的逆元。对数与指数的牛顿迭代使用同一类“残差平方后精度翻倍”的结构，区别只在残差函数由AB −1 换成ln B −A 等形式。</p>
+<p class="para">有了求逆，就可以定义对数与指数。对A(0)=1，</p>
+<div class="formula-block">
+<p class="formula-line">ln A =</p>
+<p class="formula-line">∫ A′</p>
+<p class="formula-line">A dx,exp A =</p>
+<p class="formula-line">∞∑</p>
+<p class="formula-line">k=0</p>
+<p class="formula-line">Ak</p>
+<p class="formula-line">k! .(48.3)</p>
+</div>
+<p class="para">ln A 先求导、乘逆元、再积分，复杂度O(n log n)。exp A 用牛顿迭代：若B ≡eA (mod xm)，则B ←B(1 −ln B + A) (mod x2m)，每轮一次ln 与一次卷积，总复杂度O(n log n)。</p>
+<p class="para">形式幂级数的运算要求常数项满足条件：求逆要求A(0)̸=0，求ln 要求A(0)=1，求exp 对A(0) 无要求但结果常数项为eA(0)。若题目给的生成函数常数项为0，先提取xk 再运算。</p>
+<p class="para">这些模板通常封装为多项式算法库。实现时不必每次重写，先把NTT、求逆、ln、exp 封装成函数，再用小数据验证A·A−1 ≡1、exp (ln A)≡A。</p>
+<p class="commentary">讲解多项式求逆用牛顿迭代：B=2B-AB2。ln 用积分+ 求逆，exp 用牛顿迭代。复杂度O(n log n)。常数项必须为1（ln/exp）或可逆（求逆）。</p>
+<p class="para">多项式牛顿迭代与拉格朗日反演见国家集训队论文《浅谈多项式牛顿迭代与拉格朗日反演在OI 中的应用》[92]。</p>
+<p class="para">下面的代码基于本节NTT 实现，提供求逆、对数与指数的最小模板。mul 返回卷积的前need 项；poly_inv 要求常数项非零；poly_ln 要求常数项为1；poly_exp 要求常数项为0，否则结果常数项为ea0，需要额外处理。</p>
 <pre><code>vector&lt;int&gt; mul(vector&lt;int&gt; a, vector&lt;int&gt; b, int need) {
     int n = 1;
     while (n &lt; (int)a.size() + (int)b.size() - 1) n &lt;&lt;= 1;
@@ -172,7 +150,7 @@ void fft(vector&lt;cd&gt; &amp;a, bool inv) {
     return a;
 }
 vector&lt;int&gt; poly_inv(vector&lt;int&gt; a, int n) {</code></pre>
-<p>Isaac Newton，英国数学家，牛顿迭代法以其姓氏命名。</p>
+<p class="para">Isaac Newton，英国数学家，牛顿迭代法以其姓氏命名。</p>
 <pre><code>    vector&lt;int&gt; b(1, powmod(a[0], MOD - 2));
     for (int m = 1; m &lt; n; m &lt;&lt;= 1) {
        int sz = min(m &lt;&lt; 1, n);
@@ -213,27 +191,25 @@ vector&lt;int&gt; poly_exp(vector&lt;int&gt; a, int n) {
     b.resize(n);
     return b;
 }</code></pre>
-<p>poly_ln 中的除法用powmod(i,MOD-2)，实际实现可预处理逆元数组把常数降下来；poly_exp 每轮调</p>
-<p>用一次poly_ln 和一次mul，总复杂度O(n log n)。验证模板时取A(x) = 1 + x，求逆后与A 相乘应得到</p>
-<p>常数项1、其余项0；取A(x) = x，exp A 的前几项应为1 + x + x2/2 + x3/6。模数必须支持NTT，且长度</p>
-<p>要小于223；超过时需换更大的模数或使用任意模数NTT。</p>
-<h3>48.3 常系数线性递推与Kitamasa</h3>
-<p>给定初值a0,⋯,ak−1 与递推</p>
-<p>an =</p>
-<p>k∑</p>
-<p>i=1</p>
-<p>cian−i(n ≥k),(48.4)</p>
-<p>求an。直接递推是O(nk)，矩阵快速幂是O(k3log n)。Kitamasa 把复杂度2降到O(k2log n)（配合NTT</p>
-<p>可到O(k log k log n)）。</p>
-<p>Kitamasa 是日本竞赛选手的网名，中文竞赛圈以之称呼这种用多项式取模求递推项的算法。</p>
-<p>设特征多项式P(x) = xk −c1xk−1 −· · · −ck。把xn 对P(x) 取模，得到次数小于k 的多项式R(x) =∑k−1</p>
-<p>i=0 rixi，则</p>
-<p>an =</p>
-<p>k−1∑</p>
-<p>i=0</p>
-<p>riai.(48.5)</p>
-<p>原因是在商环F[x]/(P) 中，xn ≡R(x)，而an 是xn 作用在初值上的线性泛函。计算xnmod P 用快速</p>
-<p>幂+ 多项式取模，每步O(k2)。</p>
+<p class="para">poly_ln 中的除法用powmod(i,MOD-2)，实际实现可预处理逆元数组把常数降下来；poly_exp 每轮调用一次poly_ln 和一次mul，总复杂度O(n log n)。验证模板时取A(x) = 1 + x，求逆后与A 相乘应得到常数项1、其余项0；取A(x) = x，exp A 的前几项应为1 + x + x2/2 + x3/6。模数必须支持NTT，且长度要小于223；超过时需换更大的模数或使用任意模数NTT。</p>
+<h3 class="section-title">48.3 常系数线性递推与Kitamasa</h3>
+<p class="para">给定初值a0,⋯,ak−1 与递推</p>
+<div class="formula-block">
+<p class="formula-line">an =</p>
+<p class="formula-line">k∑</p>
+<p class="formula-line">i=1</p>
+<p class="formula-line">cian−i(n ≥k),(48.4)</p>
+</div>
+<p class="para">求an。直接递推是O(nk)，矩阵快速幂是O(k3log n)。Kitamasa 把复杂度2降到O(k2log n)（配合NTT可到O(k log k log n)）。</p>
+<p class="para">Kitamasa 是日本竞赛选手的网名，中文竞赛圈以之称呼这种用多项式取模求递推项的算法。</p>
+<p class="para">设特征多项式P(x) = xk −c1xk−1 −· · · −ck。把xn 对P(x) 取模，得到次数小于k 的多项式R(x) =∑k−1 i=0 rixi，则</p>
+<div class="formula-block">
+<p class="formula-line">an =</p>
+<p class="formula-line">k−1∑</p>
+<p class="formula-line">i=0</p>
+<p class="formula-line">riai.(48.5)</p>
+</div>
+<p class="para">原因是在商环F[x]/(P) 中，xn ≡R(x)，而an 是xn 作用在初值上的线性泛函。计算xnmod P 用快速幂+ 多项式取模，每步O(k2)。</p>
 <pre><code>vector&lt;int&gt; mod_poly(vector&lt;int&gt; a, const vector&lt;int&gt; &amp;p) {
     int n = a.size(), k = p.size() - 1;
     for (int i = n - 1; i &gt;= k; --i) {
@@ -245,36 +221,26 @@ vector&lt;int&gt; poly_exp(vector&lt;int&gt; a, int n) {
     a.resize(k);
     return a;
 }</code></pre>
-<p>代码假设P 的首项为1，即p[k]=1；若首项不为1，先整体除以首项。取模时从高次到低次消元，a[i-k+j]</p>
-<p>的下标不应写反。结果为负时要加模数。</p>
-<p>Kitamasa 的优势是“只依赖特征多项式”，不依赖初值；因此同一递推、多组n 的询问可以共享预处</p>
-<p>理。若k≤100，O(k2log n) 足够；若k 达到105，需要多项式快速幂与NTT 取模。</p>
-<p>讲解Kitamasa 把an 表示成前k 项的线性组合，用多项式取模做快速幂。复杂度O(k2log n)，NTT 可</p>
-<p>优化到O(k log k log n)。</p>
-<p>两类递推数列的性质与处理见国家集训队论文《两类递推数列的性质和应用》[93]。</p>
-<h3>48.4 Bostan-Mori 与有理生成函数</h3>
-<p>若序列的生成函数是有理函数F(x)=P(x)/Q(x)，求[xn] F(x) 可以用Bostan-Mori 算法3在O(k log k</p>
-<p>log n) 内完成，其中k=deg Q。</p>
-<p>核心恒等式是</p>
-<p>[xn]P (x)</p>
-<p>Q(x) = [xn]P (x)Q(−x)</p>
-<p>Q(x)Q(−x) .(48.6)</p>
-<p>分母Q(x)Q(-x) 是偶函数，只含偶次项；把x2 看成新变量，分子按n 的奇偶取奇次或偶次部分，问题</p>
-<p>规模减半。重复直到n=0，答案就是P(0)/Q(0)。</p>
-<p>以斐波那契为例，F(x)=x/(1-x-x2)。每次把分母变成1-3x2+x4，分子按奇偶取项，n 减半。每轮n 减</p>
-<p>半，约60 轮即可把n 从1018 降到0，比矩阵快速幂快得多。</p>
-<p>Bostan-Mori 要求Q(0)̸=0；若Q(0)=0，先提取x 的幂次。实现时多项式乘法用NTT，截断到当前次</p>
-<p>数即可；小规模（k≤60）用朴素卷积反而更快。</p>
-<p>讲解Bostan-Mori 求有理生成函数第n 项：反复用Q(-x) 乘分子分母，取偶数/奇数项，O(k log k log</p>
-<p>n)。适合k 大、n 大的递推。</p>
-<h3>48.5 多项式求值与秦九韶算法</h3>
-<p>给定n 次多项式f(x) = anxn + an−1xn−1 + · · · + a1x + a0 与一个数x0，求f(x0) 的值。逐项计算时每</p>
-<p>一项都要单独求x0 的幂，复杂度为O(n2)；若先把各次幂依次乘出并保存，复杂度为O(n)，但需要O(n)</p>
-<p>Alin Bostan（法国数学家）与Ryuhei Mori（日本学者），2020 年提出，用于线性递推第n 项的快速求解。</p>
-<p>的额外空间。秦九韶算法4把多项式改写成嵌套形式</p>
-<p>f(x) = (· · · ((anx + an−1)x + an−2)x + · · · + a1)x + a0,</p>
-<p>再自内向外逐层计算：令bn = an，对i = n −1, n −2, . . . , 0 依次令bi = bi+1x0 + ai，最后b0 即为f(x0)。</p>
-<p>全过程恰有n 次乘法与n 次加法，复杂度O(n)，只需一个变量保存中间结果。</p>
+<p class="para">代码假设P 的首项为1，即p[k]=1；若首项不为1，先整体除以首项。取模时从高次到低次消元，a[i-k+j]的下标不应写反。结果为负时要加模数。</p>
+<p class="para">Kitamasa 的优势是“只依赖特征多项式”，不依赖初值；因此同一递推、多组n 的询问可以共享预处理。若k≤100，O(k2log n) 足够；若k 达到105，需要多项式快速幂与NTT 取模。</p>
+<p class="commentary">讲解Kitamasa 把an 表示成前k 项的线性组合，用多项式取模做快速幂。复杂度O(k2log n)，NTT 可优化到O(k log k log n)。</p>
+<p class="para">两类递推数列的性质与处理见国家集训队论文《两类递推数列的性质和应用》[93]。</p>
+<h3 class="section-title">48.4 Bostan-Mori 与有理生成函数</h3>
+<p class="para">若序列的生成函数是有理函数F(x)=P(x)/Q(x)，求[xn] F(x) 可以用Bostan-Mori 算法3在O(k log k log n) 内完成，其中k=deg Q。</p>
+<p class="para">核心恒等式是</p>
+<div class="formula-block">
+<p class="formula-line">[xn]P (x)</p>
+<p class="formula-line">Q(x) = [xn]P (x)Q(−x)</p>
+<p class="formula-line">Q(x)Q(−x) .(48.6)</p>
+</div>
+<p class="para">分母Q(x)Q(-x) 是偶函数，只含偶次项；把x2 看成新变量，分子按n 的奇偶取奇次或偶次部分，问题规模减半。重复直到n=0，答案就是P(0)/Q(0)。</p>
+<p class="para">以斐波那契为例，F(x)=x/(1-x-x2)。每次把分母变成1-3x2+x4，分子按奇偶取项，n 减半。每轮n 减半，约60 轮即可把n 从1018 降到0，比矩阵快速幂快得多。</p>
+<p class="para">Bostan-Mori 要求Q(0)̸=0；若Q(0)=0，先提取x 的幂次。实现时多项式乘法用NTT，截断到当前次数即可；小规模（k≤60）用朴素卷积反而更快。</p>
+<p class="commentary">讲解Bostan-Mori 求有理生成函数第n 项：反复用Q(-x) 乘分子分母，取偶数/奇数项，O(k log k log n)。适合k 大、n 大的递推。</p>
+<h3 class="section-title">48.5 多项式求值与秦九韶算法</h3>
+<p class="para">给定n 次多项式f(x) = anxn + an−1xn−1 + · · · + a1x + a0 与一个数x0，求f(x0) 的值。逐项计算时每一项都要单独求x0 的幂，复杂度为O(n2)；若先把各次幂依次乘出并保存，复杂度为O(n)，但需要O(n)Alin Bostan（法国数学家）与Ryuhei Mori（日本学者），2020 年提出，用于线性递推第n 项的快速求解。</p>
+<p class="para">的额外空间。秦九韶算法4把多项式改写成嵌套形式f(x) = (· · · ((anx + an−1)x + an−2)x + · · · + a1)x + a0,再自内向外逐层计算：令bn = an，对i = n −1, n −2, . . . , 0 依次令bi = bi+1x0 + ai，最后b0 即为f(x0)。</p>
+<p class="para">全过程恰有n 次乘法与n 次加法，复杂度O(n)，只需一个变量保存中间结果。</p>
 <pre><code>// a[0..n]按升幂存放系数，返回f(x) mod p
 long long horner(const vector&lt;long long&gt;&amp; a, long long x, long long p) {
     long long b = 0;
@@ -282,139 +248,104 @@ long long horner(const vector&lt;long long&gt;&amp; a, long long x, long long p)
        b = (b * x + a[i]) % p;
     return b;
 }</code></pre>
-<p>推导对任意交换环都成立，模素数p 下同样适用。代码中的初值0 代替了单独给bn 赋值，第一次迭代</p>
-<p>后b 即为an，与上述递推一致；每步乘积小于p2，p 不超过109 时long long 不会溢出。</p>
-<p>这个嵌套形式有三处直接应用。其一是进制互转：r 进制数(dk · · · d0)r 就是多项式在x = r 处的值，从</p>
-<p>高位到低位逐位做v ←vr + di 即为秦九韶算法（见1.2.4 节）。其二是字符串哈希与进制压缩：把字符串看</p>
-<p>作B 进制数，同样按此递推。其三是多点求值：对m 个点各做一次秦九韶算法需要O(nm)，下一节的乘</p>
-<p>积树与多项式取模用于加速这一朴素做法。</p>
-<p>在实数域上，秦九韶算法所需的乘法次数少，舍入误差的累积也小于“先求幂再加权求和”，数值稳定性</p>
-<p>更好。若还要同时得到f 在x0 处的导数，可在同一递推中再维护一层：令cn = 0，对i = n−1, n−2, . . . , 0</p>
-<p>依次令ci = ci+1x0 + bi+1，最后的c0 即为f ′(x0)。这种同时求出函数值与导数值的写法称为综合除法。</p>
-<p>讲解秦九韶算法把多项式写成嵌套形式，从最高次系数起逐层乘x 再加下一项系数，用O(n) 时间、</p>
-<p>O(1) 空间求出f(x0)。模p 下同样适用，进制转换与字符串哈希都是它的特例；多点求值的O(nm) 朴素算</p>
-<p>法也是对每个点各做一次秦九韶算法。</p>
-<h3>48.6 拉格朗日插值与自然数幂和</h3>
-<p>给定n+1 个点(xi,yi)，存在唯一的次数不超过n 的多项式穿过它们。拉格朗日插值公式5为</p>
-<p>f(x) =</p>
-<p>n∑</p>
-<p>i=0</p>
-<p>yi</p>
-<p>∏</p>
-<p>j̸=i</p>
-<p>x −xj xi −xj</p>
-<p>(48.7)</p>
-<p>直接计算是O(n2)。若xi=0,1,⋯,n，分母可以预处理阶乘，分子用前缀/后缀积，单点求值降到O(n)。</p>
-<p>自然数幂和Sk(n) =(∑n</p>
-<p>i=1 ik 是n 的k + 1 次多项式，因此可以先算出Sk(0), Sk(1), . . . , Sk(k + 1)，再用拉</p>
-<p>格朗日插值求Sk(n)。这是“k 较小、n 很大”的幂和标准解法。</p>
-<p>插值的常见错误是“点坐标有重复”或“模数下分母为0”。若xi 在模p 下互不相同，分母可逆；若有</p>
-<p>两个点同余，插值不唯一，需要换模数或改用其他方法。</p>
-<p>拉格朗日插值也常用于“猜结论”：先暴力算出前几项，插值出多项式，再验证下一项。若验证通过，可</p>
-<p>以提交；若不通过，说明答案不是低次多项式，需要回到推导。</p>
-<p>讲解拉格朗日插值用n+1 个点构造多项式，O(n2)；点连续时可用前缀/后缀积优化到O(n)。自然数幂</p>
-<p>和是k+1 次多项式，插值可求。</p>
-<h3>48.7 多项式多点求值与快速插值</h3>
-<p>给一个次数n 的多项式A(x) 和m 个点x1..xm，求所有A(xi)，朴素是O(nm)。多点求值用“多项式</p>
-<p>取模”把m 个点分到线段树上，做到O(M(n) log n)，其中M(n) 是多项式乘法复杂度。</p>
-<p>秦九韶（约1208–1268），南宋数学家，1247 年著《数书九章》。西方文献把同一方法称为霍纳法则（Horner’s method），由英国</p>
-<p>数学家William George Horner 于1819 年发表。</p>
-<p>Joseph-Louis Lagrange，法国数学家，拉格朗日插值公式以其姓氏命名。</p>
-<p>构造乘积树：每个结点存M节点(x) =(∏</p>
-<p>i∈区间(x −xi)，根是M(x) =∏m</p>
-<p>i=1(x −xi)。对每个结点，先算</p>
-<p>A mod M节点；余式的次数小于区间长度，递归到左右儿子时再对子结点的M 取模。到叶子时余式是常数，</p>
-<p>就是A(xi)。</p>
-<p>快速插值反过来：给定点(xi, yi)，求次数小于m 的多项式A。先构造M(x) =(∏m</p>
-<p>i=1(x−xi)，求M ′(x)；</p>
-<p>在每个xi 处，M ′(xi) =(∏</p>
-<p>j̸=i(xi −xj)。令wi = yi/M ′(xi)，则A(x) =∑m</p>
-<p>i=1 wi · M(x)</p>
-<p>x−xi 。</p>
-<p>用乘积树维护M(x)/(x-xi) 的分子，再合并，复杂度O(M(m) log m)。</p>
-<p>实现要点：多项式取模用“反转+ 求逆”的快速除法；乘积树的乘法用NTT；叶子区间只剩一个点时，</p>
-<p>余式直接取值。插值要求xi 在模意义下互不相同，否则M’(xi)=0，权重不存在。</p>
-<p>例A(x)=x2+1，点1,2,3：A(1)=2,A(2)=5,A(3)=10。乘积树根为(x-1)(x-2)(x-3)，逐层取模到叶子，余</p>
-<p>式就是对应的常数。</p>
-<p>复杂度O(n log2 n)（NTT 下），朴素实现O(n2) 在小数据上反而更快。易错点：多项式次数与区间长</p>
-<p>度差一；取模时余式要截断；插值的分母是M’(xi)，不是M(xi)；模数要支持NTT 且大于次数。</p>
-<p>讲解多点求值用分治+ 多项式取模，O(n log2 n)；快速插值用分治+ 拉格朗日，O(n log2 n)。实现量</p>
-<p>大，先掌握卷积/求逆。</p>
-<h3>48.8 生成函数与组合计数：Catalan、Bell 与分拆</h3>
-<p>生成函数把“序列”变成“形式幂级数”，组合递推就变成代数方程。很多计数题用FPS 求逆、exp、</p>
-<p>sqrt 可以在O(n log n) 内算出前n 项，比O(n2) 的DP 快一个量级。</p>
-<p>Catalan C(x)=1+xC(x)2，解出C(x)=(1-√(1-4x))/(2x)；系数Cn=1/(n+1)·C(2n,n)。</p>
-<p>它计数合法括号、二叉树、不相交路径对等。用FPS 开方可在O(n log n) 内求前n 项。</p>
-<p>闭式解由二次方程得到：</p>
-<p>xC(x)2 −C(x) + 1 = 0,C(x) = 1 ± √1 −4x</p>
-<p>2x.</p>
-<p>加号分支在x = 0 处有非零极点，不符合C(0) = 1；减号分支的分子从2x 阶项开始，形式商为合法幂</p>
-<p>级数。对√1 −4x 作广义二项式展开，可提取出</p>
-<p>[xn]C(x) =1 n + 1</p>
-<p>(2n</p>
-<p>n</p>
-<p>)</p>
-<p>.</p>
-<p>因此递推、生成函数方程与组合闭式描述的是同一数列。</p>
-<p>Bell B(x) = exp(ex −1)，Bn 是n 个元素的集合划分个数。分拆数P(x) =(∏</p>
-<p>k≥1(1 −xk)−1 =</p>
-<p>exp</p>
-<p>(∑</p>
-<p>k≥1</p>
-<p>∑</p>
-<p>j≥1</p>
-<p>xkj</p>
-<p>j</p>
-<p>)</p>
-<p>。两者都用FPS 的exp，前者先算ex −1，后者先算对数导数。</p>
+<p class="para">推导对任意交换环都成立，模素数p 下同样适用。代码中的初值0 代替了单独给bn 赋值，第一次迭代后b 即为an，与上述递推一致；每步乘积小于p2，p 不超过109 时long long 不会溢出。</p>
+<p class="para">这个嵌套形式有三处直接应用。其一是进制互转：r 进制数(dk · · · d0)r 就是多项式在x = r 处的值，从高位到低位逐位做v ←vr + di 即为秦九韶算法（见1.2.4 节）。其二是字符串哈希与进制压缩：把字符串看作B 进制数，同样按此递推。其三是多点求值：对m 个点各做一次秦九韶算法需要O(nm)，下一节的乘积树与多项式取模用于加速这一朴素做法。</p>
+<p class="para">在实数域上，秦九韶算法所需的乘法次数少，舍入误差的累积也小于“先求幂再加权求和”，数值稳定性更好。若还要同时得到f 在x0 处的导数，可在同一递推中再维护一层：令cn = 0，对i = n−1, n−2, . . . , 0依次令ci = ci+1x0 + bi+1，最后的c0 即为f ′(x0)。这种同时求出函数值与导数值的写法称为综合除法。</p>
+<p class="commentary">讲解秦九韶算法把多项式写成嵌套形式，从最高次系数起逐层乘x 再加下一项系数，用O(n) 时间、O(1) 空间求出f(x0)。模p 下同样适用，进制转换与字符串哈希都是它的特例；多点求值的O(nm) 朴素算法也是对每个点各做一次秦九韶算法。</p>
+<h3 class="section-title">48.6 拉格朗日插值与自然数幂和</h3>
+<p class="para">给定n+1 个点(xi,yi)，存在唯一的次数不超过n 的多项式穿过它们。拉格朗日插值公式5为</p>
+<div class="formula-block">
+<p class="formula-line">f(x) =</p>
+<p class="formula-line">n∑</p>
+<p class="formula-line">i=0</p>
+<p class="formula-line">yi</p>
+<p class="formula-line">∏</p>
+<p class="formula-line">j̸=i</p>
+<p class="formula-line">x −xj xi −xj</p>
+<p class="formula-line">(48.7)</p>
+</div>
+<p class="para">直接计算是O(n2)。若xi=0,1,⋯,n，分母可以预处理阶乘，分子用前缀/后缀积，单点求值降到O(n)。</p>
+<p class="para">自然数幂和Sk(n) =(∑n i=1 ik 是n 的k + 1 次多项式，因此可以先算出Sk(0), Sk(1), . . . , Sk(k + 1)，再用拉格朗日插值求Sk(n)。这是“k 较小、n 很大”的幂和标准解法。</p>
+<p class="para">插值的常见错误是“点坐标有重复”或“模数下分母为0”。若xi 在模p 下互不相同，分母可逆；若有两个点同余，插值不唯一，需要换模数或改用其他方法。</p>
+<p class="para">拉格朗日插值也常用于“猜结论”：先暴力算出前几项，插值出多项式，再验证下一项。若验证通过，可以提交；若不通过，说明答案不是低次多项式，需要回到推导。</p>
+<p class="commentary">讲解拉格朗日插值用n+1 个点构造多项式，O(n2)；点连续时可用前缀/后缀积优化到O(n)。自然数幂和是k+1 次多项式，插值可求。</p>
+<h3 class="section-title">48.7 多项式多点求值与快速插值</h3>
+<p class="para">给一个次数n 的多项式A(x) 和m 个点x1..xm，求所有A(xi)，朴素是O(nm)。多点求值用“多项式取模”把m 个点分到线段树上，做到O(M(n) log n)，其中M(n) 是多项式乘法复杂度。</p>
+<p class="para">秦九韶（约1208–1268），南宋数学家，1247 年著《数书九章》。西方文献把同一方法称为霍纳法则（Horner’s method），由英国数学家William George Horner 于1819 年发表。</p>
+<p class="para">Joseph-Louis Lagrange，法国数学家，拉格朗日插值公式以其姓氏命名。</p>
+<p class="para">构造乘积树：每个结点存M节点(x) =(∏i∈区间(x −xi)，根是M(x) =∏m i=1(x −xi)。对每个结点，先算A mod M节点；余式的次数小于区间长度，递归到左右儿子时再对子结点的M 取模。到叶子时余式是常数，就是A(xi)。</p>
+<p class="para">快速插值反过来：给定点(xi, yi)，求次数小于m 的多项式A。先构造M(x) =(∏m i=1(x−xi)，求M ′(x)；在每个xi 处，M ′(xi) =(∏j̸=i(xi −xj)。令wi = yi/M ′(xi)，则A(x) =∑m i=1 wi · M(x)x−xi 。</p>
+<p class="para">用乘积树维护M(x)/(x-xi) 的分子，再合并，复杂度O(M(m) log m)。</p>
+<p class="para">实现要点：多项式取模用“反转+ 求逆”的快速除法；乘积树的乘法用NTT；叶子区间只剩一个点时，余式直接取值。插值要求xi 在模意义下互不相同，否则M’(xi)=0，权重不存在。</p>
+<p class="para">例A(x)=x2+1，点1,2,3：A(1)=2,A(2)=5,A(3)=10。乘积树根为(x-1)(x-2)(x-3)，逐层取模到叶子，余式就是对应的常数。</p>
+<p class="para">复杂度O(n log2 n)（NTT 下），朴素实现O(n2) 在小数据上反而更快。易错点：多项式次数与区间长度差一；取模时余式要截断；插值的分母是M’(xi)，不是M(xi)；模数要支持NTT 且大于次数。</p>
+<p class="commentary">讲解多点求值用分治+ 多项式取模，O(n log2 n)；快速插值用分治+ 拉格朗日，O(n log2 n)。实现量大，先掌握卷积/求逆。</p>
+<h3 class="section-title">48.8 生成函数与组合计数：Catalan、Bell 与分拆</h3>
+<p class="para">生成函数把“序列”变成“形式幂级数”，组合递推就变成代数方程。很多计数题用FPS 求逆、exp、sqrt 可以在O(n log n) 内算出前n 项，比O(n2) 的DP 快一个量级。</p>
+<p class="para">Catalan C(x)=1+xC(x)2，解出C(x)=(1-√(1-4x))/(2x)；系数Cn=1/(n+1)·C(2n,n)。</p>
+<p class="para">它计数合法括号、二叉树、不相交路径对等。用FPS 开方可在O(n log n) 内求前n 项。</p>
+<p class="para">闭式解由二次方程得到：</p>
+<div class="formula-block">
+<p class="formula-line">xC(x)2 −C(x) + 1 = 0,C(x) = 1 ± √1 −4x</p>
+<p class="formula-line">2x.</p>
+</div>
+<p class="para">加号分支在x = 0 处有非零极点，不符合C(0) = 1；减号分支的分子从2x 阶项开始，形式商为合法幂级数。对√1 −4x 作广义二项式展开，可提取出</p>
+<div class="formula-block">
+<p class="formula-line">[xn]C(x) =1 n + 1</p>
+<p class="formula-line">(2n</p>
+<p class="formula-line">n</p>
+</div>
+<p class="para">).</p>
+<p class="para">因此递推、生成函数方程与组合闭式描述的是同一数列。</p>
+<p class="para">Bell B(x) = exp(ex −1)，Bn 是n 个元素的集合划分个数。分拆数P(x) =(∏</p>
+<div class="formula-block">
+<p class="formula-line">k≥1(1 −xk)−1 =</p>
+<p class="formula-line">exp</p>
+<p class="formula-line">(∑</p>
+<p class="formula-line">k≥1</p>
+<p class="formula-line">∑</p>
+<p class="formula-line">j≥1</p>
+<p class="formula-line">xkj</p>
+<p class="formula-line">j</p>
+</div>
+<p class="para">)。两者都用FPS 的exp，前者先算ex −1，后者先算对数导数。</p>
 <pre><code>// Catalan 前n 项（模素数）
 fact[0] = 1;
 for (int i = 1; i &lt;= 2 * n; ++i) fact[i] = 1LL * fact[i-1] * i % MOD;
 for (int i = 0; i &lt;= n; ++i)
     cat[i] = 1LL * fact[2*i] * inv(fact[i]) % MOD
           * inv(fact[i]) % MOD * inv(i + 1) % MOD;</code></pre>
-<p>FPS 的基本操作：求逆用牛顿迭代，ln=integral(A’/A)，exp 用牛顿迭代，sqrt 用exp(ln/2) 或牛顿。</p>
-<p>每一项都要截断到n；模数要大于n 且支持NTT（如998244353）。</p>
-<p>例Catalan 前五项1,1,2,5,14；Bell 前五项1,1,2,5,15；分拆数p(0..4)=1,1,2,3,5。三者都能由FPS 的</p>
-<p>sqrt/exp 在O(n log n) 内算出。</p>
-<p>易错点：Catalan 的生成函数解有分母x，x=0 时要取极限；Bell 的ex 是形式幂级数，不是数值exp；</p>
-<p>分拆数的乘积不能直接乘到n（会O(n2)），要用exp 和对数导数；所有除法都要模逆元。</p>
-<p>讲解Catalan 的生成函数满足C=1+xC2，解出(1 −√1 −4x)/(2x)。Bell 数的EGF 是exp(ex −1)。</p>
-<p>分拆数的生成函数是∏</p>
-<p>k≥1 1/(1 −xk)。</p>
-<p>母函数的性质与组合计数见国家集训队论文《母函数的性质及应用》[94]。</p>
-<h3>48.9 例题精解</h3>
-<p>例48.1（卷积与补零长度）设A(x) = 1+2x，B(x) = 3+4x。朴素卷积为3+(4+6)x+8x2 = 3+10x+8x2，</p>
-<p>长度3。用NTT 时需补零到不小于2 + 2 −1 = 3 的2 的幂，即长度4：A = (1, 2, 0, 0)，B = (3, 4, 0, 0)，变</p>
-<p>换、逐点相乘、逆变换后取前3 项。若长度只取2，则x2 项会折回到常数项，得到循环卷积11 + 10x，与</p>
-<p>真实卷积不同；这是NTT 最常见的错误。验算可用A(1)B(1) = 3 · 7 = 21，结果各项和3 + 10 + 8 = 21。</p>
-<p>例48.2（Kitamasa 求Fibonacci 项）斐波那契a0 = 0, a1 = 1, an = an−1 + an−2，特征多项</p>
-<p>式P(x) = x2 −x −1。求a5：在模P 下x2 = x + 1，故x4 = (x + 1)2 = x2 + 2x + 1 = 3x + 2，</p>
-<p>x5 = x(3x + 2) = 3x2 + 2x = 5x + 3。因此a5 = 5a1 + 3a0 = 5。若用矩阵快速幂，复杂度O(k3 log n)；</p>
-<p>Kitamasa 把xn 对P 取模，每次多项式乘法O(k2)，总O(k2 log n)；配合NTT 可到O(k log k log n)。多</p>
-<p>项式取模要保证余式次数小于k，且系数模数一致。</p>
-<p>1. 对A = 1 + x + x2，B = 1 −x，分别用朴素卷积与长度8 的NTT 计算，并验证结果。</p>
-<p>2. 用Kitamasa 求a6，并与直接递推结果对照。</p>
-<h3>48.10 习题</h3>
-<p>1. 用NTT 计算(1+x+x2)(1+2x)，写出补零长度与每层蝶形。</p>
-<p>2. 证明牛顿迭代B←B(2-AB) 的精度每轮翻倍。</p>
-<p>3. 用形式幂级数求ln(1 + x) 的前5 项，并与泰勒展开对照。</p>
-<p>4. 用Kitamasa 求斐波那契第1018 项，写出特征多项式与取模过程。</p>
-<p>5. 用Bostan-Mori 求[xn]1/(1 −x −x2)，说明每轮分子怎样取奇偶项。</p>
-<p>6. 用拉格朗日插值求∑n i=1 i3，并与公式[n(n + 1)/2]2 对照。</p>
-<p>7. 说明NTT 模数必须满足什么条件，举一个不能用的素数。</p>
-<p>8. 比较矩阵快速幂、Kitamasa、Bostan-Mori 求线性递推的复杂度与适用场景。</p>
-<p>讲解先练NTT、多项式求逆、Kitamasa，再练Bostan-Mori、多点求值。每道题先写暴力递推。</p>
-<h4>补充题（简单、中等、困难乱序）</h4>
-<p>以下6 题为OJ 题或编者自拟，难度为编者估计，顺序故意打乱；OJ 题只概述考点，细节以原题面为</p>
-<p>准。</p>
-<p>1.（中等）洛谷P1919 【模板】高精度乘法/ A*B Problem 升级版：用FFT/NTT 计算两个大整数</p>
-<p>乘积。说明如何处理进位与负进位。</p>
-<p>2.（简单）自拟：NTT 模数必须满足什么条件？举一个不能用的素数，并说明原根的作用。</p>
-<p>3.（困难）自拟：写出多项式求逆、ln、exp 的Newton 迭代；说明每轮精度翻倍与总复杂度。</p>
-<p>4.（简单）自拟：Kitamasa 与Bostan–Mori 求线性递推第n 项；比较复杂度与适用场景。</p>
-<p>5.（困难）自拟：多项式多点求值与快速插值：说明乘积树与余式树的构造，以及复杂度。</p>
-<p>6.（中等）自拟：用拉格朗日插值求∑n i=1 i3，并与公式[n(n + 1)/2]2 对照。</p>
+<p class="para">FPS 的基本操作：求逆用牛顿迭代，ln=integral(A’/A)，exp 用牛顿迭代，sqrt 用exp(ln/2) 或牛顿。</p>
+<p class="para">每一项都要截断到n；模数要大于n 且支持NTT（如998244353）。</p>
+<p class="para">例Catalan 前五项1,1,2,5,14；Bell 前五项1,1,2,5,15；分拆数p(0..4)=1,1,2,3,5。三者都能由FPS 的sqrt/exp 在O(n log n) 内算出。</p>
+<p class="para">易错点：Catalan 的生成函数解有分母x，x=0 时要取极限；Bell 的ex 是形式幂级数，不是数值exp；分拆数的乘积不能直接乘到n（会O(n2)），要用exp 和对数导数；所有除法都要模逆元。</p>
+<p class="commentary">讲解Catalan 的生成函数满足C=1+xC2，解出(1 −√1 −4x)/(2x)。Bell 数的EGF 是exp(ex −1)。</p>
+<p class="para">分拆数的生成函数是∏k≥1 1/(1 −xk)。</p>
+<p class="para">母函数的性质与组合计数见国家集训队论文《母函数的性质及应用》[94]。</p>
+<h3 class="section-title">48.9 例题精解</h3>
+<p class="example">例48.1（卷积与补零长度）设A(x) = 1+2x，B(x) = 3+4x。朴素卷积为3+(4+6)x+8x2 = 3+10x+8x2，长度3。用NTT 时需补零到不小于2 + 2 −1 = 3 的2 的幂，即长度4：A = (1, 2, 0, 0)，B = (3, 4, 0, 0)，变换、逐点相乘、逆变换后取前3 项。若长度只取2，则x2 项会折回到常数项，得到循环卷积11 + 10x，与真实卷积不同；这是NTT 最常见的错误。验算可用A(1)B(1) = 3 · 7 = 21，结果各项和3 + 10 + 8 = 21。</p>
+<p class="example">例48.2（Kitamasa 求Fibonacci 项）斐波那契a0 = 0, a1 = 1, an = an−1 + an−2，特征多项式P(x) = x2 −x −1。求a5：在模P 下x2 = x + 1，故x4 = (x + 1)2 = x2 + 2x + 1 = 3x + 2，x5 = x(3x + 2) = 3x2 + 2x = 5x + 3。因此a5 = 5a1 + 3a0 = 5。若用矩阵快速幂，复杂度O(k3 log n)；Kitamasa 把xn 对P 取模，每次多项式乘法O(k2)，总O(k2 log n)；配合NTT 可到O(k log k log n)。多项式取模要保证余式次数小于k，且系数模数一致。</p>
+<p class="list-item">1. 对A = 1 + x + x2，B = 1 −x，分别用朴素卷积与长度8 的NTT 计算，并验证结果。</p>
+<p class="list-item">2. 用Kitamasa 求a6，并与直接递推结果对照。</p>
+<h3 class="section-title">48.10 习题</h3>
+<p class="list-item">1. 用NTT 计算(1+x+x2)(1+2x)，写出补零长度与每层蝶形。</p>
+<p class="list-item">2. 证明牛顿迭代B←B(2-AB) 的精度每轮翻倍。</p>
+<p class="list-item">3. 用形式幂级数求ln(1 + x) 的前5 项，并与泰勒展开对照。</p>
+<p class="list-item">4. 用Kitamasa 求斐波那契第1018 项，写出特征多项式与取模过程。</p>
+<p class="list-item">5. 用Bostan-Mori 求[xn]1/(1 −x −x2)，说明每轮分子怎样取奇偶项。</p>
+<p class="list-item">6. 用拉格朗日插值求∑n i=1 i3，并与公式[n(n + 1)/2]2 对照。</p>
+<p class="list-item">7. 说明NTT 模数必须满足什么条件，举一个不能用的素数。</p>
+<p class="list-item">8. 比较矩阵快速幂、Kitamasa、Bostan-Mori 求线性递推的复杂度与适用场景。</p>
+<p class="commentary">讲解先练NTT、多项式求逆、Kitamasa，再练Bostan-Mori、多点求值。每道题先写暴力递推。</p>
+<h4 class="subsection-title">补充题（简单、中等、困难乱序）</h4>
+<p class="para">以下6 题为OJ 题或编者自拟，难度为编者估计，顺序故意打乱；OJ 题只概述考点，细节以原题面为准。</p>
+<p class="list-item">1.（中等）洛谷P1919 【模板】高精度乘法/ A*B Problem 升级版：用FFT/NTT 计算两个大整数乘积。说明如何处理进位与负进位。</p>
+<p class="list-item">2.（简单）自拟：NTT 模数必须满足什么条件？举一个不能用的素数，并说明原根的作用。</p>
+<p class="list-item">3.（困难）自拟：写出多项式求逆、ln、exp 的Newton 迭代；说明每轮精度翻倍与总复杂度。</p>
+<p class="list-item">4.（简单）自拟：Kitamasa 与Bostan–Mori 求线性递推第n 项；比较复杂度与适用场景。</p>
+<p class="list-item">5.（困难）自拟：多项式多点求值与快速插值：说明乘积树与余式树的构造，以及复杂度。</p>
+<p class="list-item">6.（中等）自拟：用拉格朗日插值求∑n i=1 i3，并与公式[n(n + 1)/2]2 对照。</p>
+</div>
   </div>
   </div>
   <div id="footer">
@@ -425,11 +356,13 @@ for (int i = 0; i &lt;= n; ++i)
   <script>
     window.MathJax = {
       tex: {
-        inlineMath: [['\\(', '\\)']],
-        displayMath: [['\\[', '\\]']]
+        inlineMath: [['\\(', '\\)'], ['$', '$']],
+        displayMath: [['\\[', '\\]']],
+        processEscapes: true
       },
       options: {
-        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+        ignoreHtmlClass: 'mathjax-ignore'
       }
     };
   </script>

@@ -920,3 +920,267 @@ td.p-todo { color: #777777; }
     margin-top: 12px;
   }
 }
+
+/* ======================================================================
+   Site-wide media and article typography
+   ====================================================================== */
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* ----------------------------------------------------------------------
+   Informatics column: readable book-style layout
+   ---------------------------------------------------------------------- */
+
+#content.col-informatics {
+  max-width: 920px;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 8px 34px 30px 34px;
+}
+
+#content.col-informatics > p.note {
+  margin: 10px 0 4px 0;
+  font-size: 12px;
+}
+
+#content.col-informatics > h2 {
+  margin: 8px 0 20px 0;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #d6e2cc;
+  font-size: 27px;
+  line-height: 1.35;
+}
+
+.col-informatics .post-body {
+  color: #242424;
+  font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", sans-serif;
+  font-size: 15px;
+  line-height: 1.9;
+  overflow-wrap: break-word;
+}
+
+.col-informatics .post-body p {
+  margin: 0 0 0.85em 0;
+}
+
+.col-informatics .post-body p.para {
+  text-align: justify;
+  text-indent: 2em;
+  text-justify: inter-ideograph;
+}
+
+.col-informatics .post-body p.lead {
+  margin: 14px 0 20px 0;
+  padding: 10px 14px;
+  background: #f3f8ee;
+  border-left: 4px solid #81B953;
+  border-radius: 0 4px 4px 0;
+  color: #2f3f25;
+  line-height: 1.85;
+  text-align: justify;
+}
+
+.col-informatics .post-body p.commentary {
+  margin: 14px 0 18px 0;
+  padding: 8px 13px 8px 14px;
+  background: #f8faf6;
+  border-left: 3px solid #81B953;
+  color: #34402c;
+  font-size: 14px;
+  line-height: 1.85;
+  text-align: justify;
+}
+
+.col-informatics .post-body p.example {
+  margin: 12px 0 14px 0;
+  padding: 8px 13px;
+  background: #fbfcf8;
+  border-left: 3px solid #3B5526;
+  line-height: 1.85;
+  text-align: justify;
+}
+
+.col-informatics .post-body p.list-item {
+  margin: 0 0 0.42em 0;
+  padding-left: 2.2em;
+  text-indent: -2.2em;
+  text-align: justify;
+}
+
+.col-informatics .post-body h3,
+.col-informatics .post-body h4 {
+  font-family: Georgia, "Times New Roman", "Microsoft YaHei", "PingFang SC", serif;
+  line-height: 1.45;
+  text-indent: 0;
+}
+
+.col-informatics .post-body h3.part-title {
+  margin: 30px 0 20px 0;
+  padding: 10px 8px;
+  background: #f6faf2;
+  border-top: 2px solid #81B953;
+  border-bottom: 1px solid #d6e2cc;
+  color: #2F4A1F;
+  font-size: 21px;
+  text-align: center;
+  letter-spacing: 0.04em;
+}
+
+.col-informatics .post-body h3.appendix-title {
+  margin: 34px 0 16px 0;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #81B953;
+  color: #2F4A1F;
+  font-size: 23px;
+}
+
+.col-informatics .post-body h3.section-title {
+  margin: 28px 0 11px 0;
+  padding-left: 10px;
+  border-left: 4px solid #81B953;
+  color: #2F4A1F;
+  font-size: 18px;
+}
+
+.col-informatics .post-body h4.subsection-title {
+  margin: 20px 0 8px 0;
+  color: #3B5526;
+  font-size: 15.5px;
+}
+
+.col-informatics .post-body h4.answer-chapter {
+  margin: 24px 0 9px 0;
+  padding: 5px 10px;
+  background: #eef4e9;
+  border-left: 3px solid #3B5526;
+  color: #2F4A1F;
+  font-size: 14.5px;
+}
+
+.col-informatics .post-body pre {
+  margin: 12px 0 16px 0;
+  padding: 12px 14px;
+  background: #f7f8f5;
+  border: 1px solid #d9dfd4;
+  border-left: 4px solid #3B5526;
+  border-radius: 4px;
+  overflow-x: auto;
+  tab-size: 4;
+  font-family: "Cascadia Mono", Consolas, "SFMono-Regular", Menlo, "Microsoft YaHei", monospace;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.col-informatics .post-body pre code {
+  padding: 0;
+  background: none;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.col-informatics .post-body .formula-block {
+  margin: 14px 0 16px 0;
+  padding: 10px 14px;
+  background: #fbfcf9;
+  border: 1px dashed #c8d8bb;
+  border-radius: 5px;
+  overflow-x: auto;
+  text-align: center;
+  font-family: "Cambria Math", "STIX Two Math", "Times New Roman", "Microsoft YaHei", serif;
+  font-size: 15.5px;
+  line-height: 1.7;
+}
+
+.col-informatics .post-body .formula-block p.formula-line {
+  margin: 0.08em 0;
+  text-align: center;
+  text-indent: 0;
+  white-space: pre-wrap;
+}
+
+.col-informatics .post-body .table-block {
+  margin: 14px 0 18px 0;
+  padding: 10px 12px;
+  background: #f8faf6;
+  border: 1px solid #d2dfc7;
+  border-radius: 5px;
+  overflow-x: auto;
+  color: #2b2b2b;
+  font-size: 13px;
+  line-height: 1.65;
+  font-variant-numeric: tabular-nums;
+}
+
+.col-informatics .post-body .table-block p.table-caption {
+  margin: 0 0 6px 0;
+  color: #2F4A1F;
+  font-size: 13.5px;
+  font-weight: bold;
+  text-align: center;
+  text-indent: 0;
+}
+
+.col-informatics .post-body .table-block p.table-row {
+  margin: 0;
+  padding: 1px 0;
+  color: #333333;
+  font-family: "Cascadia Mono", Consolas, "Microsoft YaHei", monospace;
+  font-size: 12px;
+  line-height: 1.65;
+  text-align: left;
+  text-indent: 0;
+  white-space: pre-wrap;
+}
+
+.col-informatics .post-body figure.post-figure {
+  margin: 18px auto 20px auto;
+  text-align: center;
+}
+
+.col-informatics .post-body figure.post-figure img {
+  display: block;
+  margin: 0 auto;
+  padding: 4px;
+  background: #ffffff;
+  border: 1px solid #d6e2cc;
+  border-radius: 3px;
+}
+
+.col-informatics .post-body figure.post-figure figcaption {
+  margin-top: 8px;
+  color: #556644;
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.col-informatics .post-body a {
+  color: #2F5E1E;
+}
+
+@media screen and (max-width: 760px) {
+  #content.col-informatics {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .col-informatics .post-body {
+    font-size: 14.5px;
+    line-height: 1.85;
+  }
+  .col-informatics .post-body h3.appendix-title {
+    font-size: 20px;
+  }
+  .col-informatics .post-body h3.section-title {
+    font-size: 16.5px;
+  }
+  .col-informatics .post-body .table-block p.table-row {
+    font-size: 11.5px;
+  }
+  .col-informatics .post-body .formula-block {
+    font-size: 14.5px;
+  }
+}

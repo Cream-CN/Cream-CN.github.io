@@ -24,11 +24,13 @@ POST_ID_RE = re.compile(r"^0x[0-9a-fA-F]{8}$")
 MATHJAX_HTML = r"""  <script>
     window.MathJax = {
       tex: {
-        inlineMath: [['\\(', '\\)']],
-        displayMath: [['\\[', '\\]']]
+        inlineMath: [['\\(', '\\)'], ['$', '$']],
+        displayMath: [['\\[', '\\]']],
+        processEscapes: true
       },
       options: {
-        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+        ignoreHtmlClass: 'mathjax-ignore'
       }
     };
   </script>
@@ -283,14 +285,15 @@ def sidebar_html(lang, tr):
 
 
 def page_html(lang, tr, active_page, rel_path, body, title, langs,
-              wide=False, mathjax=False):
+              wide=False, mathjax=False, content_class=""):
     root = page_root(lang, rel_path)
     home_href = root + out_prefix(lang) + "index.html"
     site = tr["site_name"]
 
     sidebar = sidebar_html(lang, tr)
+    content_cls = "wide" + ((" " + content_class) if content_class else "")
     if wide or not sidebar:
-        main_inner = '  <div id="content" class="wide">\n%s\n  </div>' % body
+        main_inner = '  <div id="content" class="%s">\n%s\n  </div>' % (content_cls, body)
     else:
         main_inner = '  <div id="content">\n%s\n  </div>\n%s' % (body, sidebar)
 
@@ -403,10 +406,12 @@ def build_post_body(lang, tr, col, post, body, rel_path):
         escape(txt.get("back", "← 返回专栏")),
         " · ".join(bits),
         escape(post_title))
-    return header + "\n" + body
+    ignore = " mathjax-ignore" if "$" in body else ""
+    return '%s\n<div class="post-body col-%s%s">\n%s\n</div>' % (
+        header, escape(col["id"], quote=True), ignore, body)
 
 
-def notfound_html(langs, data):
+def notfound_html(langs, data, mathjax=False):
     primary_code = "zh-CN" if "zh-CN" in data else langs[0]["code"]
     primary = data[primary_code]
     site = primary["site_name"]
@@ -427,6 +432,14 @@ def notfound_html(langs, data):
     title = primary["titles"]["notfound"].replace("{site}", site)
     footer = primary.get("footer", {})
     credit = str(footer.get("credit", "")).replace("{site}", escape(site))
+    mathjax_head = ""
+    mathjax_block = ""
+    if mathjax:
+        mathjax_head = """
+  <style>
+    mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
+  </style>"""
+        mathjax_block = "\n" + MATHJAX_HTML
 
     return """<!DOCTYPE html>
 <html lang="{html_lang}">
@@ -442,14 +455,14 @@ def notfound_html(langs, data):
     h2 {{ color: #3B5526; font-family: Georgia, "Times New Roman", serif; font-size: 19px; border-bottom: 1px solid #d6e2cc; padding-bottom: 4px; margin-top: 18px; }}
     a {{ color: #2F5E1E; }}
     .tag {{ color: #556644; font-family: Georgia, "Times New Roman", serif; font-style: italic; margin-left: 10px; font-size: 13px; }}
-  </style>
+  </style>{mathjax_head}
 </head>
 <body>
 <div id="box">
   <h1><a href="{home}">{site}</a><span class="tag">{tagline}</span></h1>
   {bodies}
   <p style="color:#3B5526;font-size:12px;margin-top:14px;">{credit}</p>
-</div>
+</div>{mathjax_block}
 </body>
 </html>
 """.format(
@@ -459,6 +472,8 @@ def notfound_html(langs, data):
         site=escape(site),
         tagline=escape(primary.get("tagline", "")),
         bodies=joined,
+        mathjax_head=mathjax_head,
+        mathjax_block=mathjax_block,
         credit=credit)
 
 
@@ -504,7 +519,7 @@ def main():
                 raise SystemExit("i18n/%s.json: missing titles.%s" % (code, pid))
             title = titles[pid].replace("{site}", tr["site_name"])
             html = page_html(lang, tr, pid, rel_path, body, title, langs,
-                             wide=page["wide"], mathjax=False)
+                             wide=page["wide"], mathjax=site["mathjax"])
             path = os.path.join(outdir, *rel_path.split("/"))
             write_file(path, html)
             print("wrote", os.path.relpath(path, ROOT).replace(os.sep, "/"))
@@ -518,14 +533,16 @@ def main():
                 post_title = pick_loc(post["title"], code)
                 title = "%s - %s" % (post_title, tr["site_name"])
                 html = page_html(lang, tr, None, rel_path, body, title, langs,
-                                 wide=True, mathjax=site["mathjax"])
+                                 wide=True, mathjax=site["mathjax"],
+                                 content_class="post-page col-" + col["id"])
                 path = os.path.join(outdir, *rel_path.split("/"))
                 write_file(path, html)
                 print("wrote", os.path.relpath(path, ROOT).replace(os.sep, "/"))
 
     for lang in langs:
         data[lang["code"]]["notfound_body"] = read_fragment(lang["code"], "404")
-    write_file(os.path.join(ROOT, "404.html"), notfound_html(langs, data))
+    write_file(os.path.join(ROOT, "404.html"), notfound_html(
+        langs, data, mathjax=site["mathjax"]))
     print("wrote 404.html")
     print("done: %d pages per language, %d languages, %d columns, %d posts" % (
         len(site["pages"]), len(langs), len(cols),

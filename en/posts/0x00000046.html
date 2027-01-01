@@ -24,34 +24,30 @@
     </ul>
   </div>
   <div id="main">
-  <div id="content" class="wide">
+  <div id="content" class="wide post-page col-informatics">
 <p class="note"><a href="../../en/columns.html">← Back to columns</a> · Informatics Column · <code>0x00000046</code> · 2027-01-01</p>
 <h2>附录 H BAT与Bash的使用</h2>
-<p>命令行脚本是把“重复动作”变成“一条命令”的工具。编译、跑样例、对拍、批量改名、比较输出，</p>
-<p>这些操作重复十次便会降低效率，写成脚本一次就够。Windows 的批处理叫BAT，Linux、macOS 与WSL</p>
-<p>的脚本叫Bash；两者语法不同，但要做的事一一对应。</p>
-<h3>H.1</h3>
-<h3>两种shell 的分工</h3>
-<p>先看一张对照表。不需要背，写脚本时回来查即可；真正要记住的是“变量怎么取、条件怎么写、循环</p>
-<p>怎么套、退出码怎么读”这四件事。</p>
-<p>表H.1 BAT 与Bash 常用语法对照</p>
-<p>项目 BAT（Windows） Bash（Linux/macOS/WSL）</p>
-<p>文件后缀.bat/.cmd.sh</p>
-<p>注释 REM 或::#</p>
-<p>变量 set x=1，用%x% 取 x=1，用$x 或${x} 取</p>
-<p>条件 if... (...)if [[...]]; then... fi</p>
-<p>循环 for%%i in (...) do...for i in...; do... done</p>
-<p>路径分隔\/</p>
-<p>可执行 sol.exe./sol</p>
-<p>退出码%ERRORLEVEL%$?</p>
-<p>比较文件 fc diff</p>
-<p>删除/复制 del/copy rm/cp</p>
-<p>Windows 上可以装Git Bash 或WSL，直接用Bash；Linux 上不能原生跑BAT。给评测机、服务器、</p>
-<p>CI 写脚本，优先Bash；给本机Windows 写双击就能跑的脚本，用BAT。两边都写一遍并不亏，逻辑是同</p>
-<p>一套。</p>
-<h3>H.2</h3>
-<h3>BAT：编译与批量测试</h3>
-<p>下面这份test.bat 做三件事：切到脚本所在目录、编译sol.cpp、遍历所有.in 跑一遍。</p>
+<div class="post-body col-informatics mathjax-ignore">
+<p class="para">命令行脚本是把“重复动作”变成“一条命令”的工具。编译、跑样例、对拍、批量改名、比较输出，这些操作重复十次便会降低效率，写成脚本一次就够。Windows 的批处理叫BAT，Linux、macOS 与WSL的脚本叫Bash；两者语法不同，但要做的事一一对应。</p>
+<h3 class="section-title">H.1 两种shell 的分工</h3>
+<p class="para">先看一张对照表。不需要背，写脚本时回来查即可；真正要记住的是“变量怎么取、条件怎么写、循环怎么套、退出码怎么读”这四件事。</p>
+<div class="table-block" role="group" aria-label="表H.1 BAT 与Bash 常用语法对照">
+<p class="table-caption">表H.1 BAT 与Bash 常用语法对照</p>
+<p class="table-row">项目 BAT（Windows） Bash（Linux/macOS/WSL）</p>
+<p class="table-row">文件后缀.bat/.cmd.sh</p>
+<p class="table-row">注释 REM 或::#</p>
+<p class="table-row">变量 set x=1，用%x% 取 x=1，用$x 或${x} 取</p>
+<p class="table-row">条件 if... (...)if [[...]]; then... fi</p>
+<p class="table-row">循环 for%%i in (...) do...for i in...; do... done</p>
+<p class="table-row">路径分隔\/</p>
+<p class="table-row">可执行 sol.exe./sol</p>
+<p class="table-row">退出码%ERRORLEVEL%$?</p>
+<p class="table-row">比较文件 fc diff</p>
+<p class="table-row">删除/复制 del/copy rm/cp</p>
+</div>
+<p class="para">Windows 上可以装Git Bash 或WSL，直接用Bash；Linux 上不能原生跑BAT。给评测机、服务器、CI 写脚本，优先Bash；给本机Windows 写双击就能跑的脚本，用BAT。两边都写一遍并不亏，逻辑是同一套。</p>
+<h3 class="section-title">H.2 BAT：编译与批量测试</h3>
+<p class="para">下面这份test.bat 做三件事：切到脚本所在目录、编译sol.cpp、遍历所有.in 跑一遍。</p>
 <pre><code>@echo off
 setlocal enabledelayedexpansion
 cd /d "%~dp0"
@@ -69,19 +65,13 @@ for %%f in (*.in) do (
        echo [OK] %%f
     )
 )</code></pre>
-<p>@echo off 关闭命令回显；setlocal enabledelayedexpansion 打开延迟展开，括号里的!name! 才会取到本</p>
-<p>轮的值。cd /d "%~dp0" 切到脚本所在目录，/d 不能省，否则跨盘符时cd 不生效。if errorlevel 1 的意思</p>
-<p>是“退出码大于等于1”，可检测编译失败与运行异常。</p>
-<p>for %%f in (*.in) 是文件循环，%%~nf 取不含扩展名的文件名。重定向&lt; 喂输入、&gt; 写输出，路径</p>
-<p>两边的引号要保留，文件名里有空格才不出错。想和标准答案比较，在循环里加一行：</p>
+<p class="para">@echo off 关闭命令回显；setlocal enabledelayedexpansion 打开延迟展开，括号里的!name! 才会取到本轮的值。cd /d "%~dp0" 切到脚本所在目录，/d 不能省，否则跨盘符时cd 不生效。if errorlevel 1 的意思是“退出码大于等于1”，可检测编译失败与运行异常。</p>
+<p class="para">for %%f in (*.in) 是文件循环，%%~nf 取不含扩展名的文件名。重定向&lt; 喂输入、&gt; 写输出，路径两边的引号要保留，文件名里有空格才不出错。想和标准答案比较，在循环里加一行：</p>
 <pre><code>fc /b "!name!.out" "%%~dpnf.ans" &gt;nul
 if errorlevel 1 echo [WA] %%f</code></pre>
-<p>%%~dpnf 是“盘符+ 路径+ 文件名（不含扩展名）”，后面再接.ans，正好是同名答案文件。fc/b 按</p>
-<p>字节比较，&gt;nul 丢掉“文件相同”的提示；if errorlevel 1 接住“不同”。如果目录里一个.in 都没有，for 可</p>
-<p>能把*.in 当成字面量跑一次，循环开头加if not exist "%%f" goto :eof 即可。</p>
-<h3>H.3</h3>
-<h3>Bash：编译与批量测试</h3>
-<p>同样的逻辑，Bash 版更短。把下面存成test.sh，chmod+x test.sh 后运行./test.sh。</p>
+<p class="para">%%~dpnf 是“盘符+ 路径+ 文件名（不含扩展名）”，后面再接.ans，正好是同名答案文件。fc/b 按字节比较，&gt;nul 丢掉“文件相同”的提示；if errorlevel 1 接住“不同”。如果目录里一个.in 都没有，for 可能把*.in 当成字面量跑一次，循环开头加if not exist "%%f" goto :eof 即可。</p>
+<h3 class="section-title">H.3 Bash：编译与批量测试</h3>
+<p class="para">同样的逻辑，Bash 版更短。把下面存成test.sh，chmod+x test.sh 后运行./test.sh。</p>
 <pre><code>#!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -96,16 +86,10 @@ for f in *.in; do
        echo "[WA] $f"
     fi
 done</code></pre>
-<p>set -euo pipefail 是三件事：出错就退出（-e）、引用未定义变量就退出（-u）、管道中任一环失败就</p>
-<p>算失败（pipefail）。cd "$(dirname "$0")" 让脚本无论在哪个目录被调用，都切到自己所在目录。[[ -e</p>
-<p>"$f" ]] || continue 处理“一个.in 都没有”的情况，否则通配符会原样留在变量里。</p>
-<p>"${f%.in}" 去掉后缀.in，得到输出文件名。diff -q 只报“是否不同”，不打印差异；它在if 条件里，</p>
-<p>set -e 不会因为“不同”而退出。要打印差异，把-q 去掉，或改用diff -u "$name.ans" "$name.out" |</p>
-<p>head。</p>
-<h3>H.4</h3>
-<h3>对拍：两版脚本</h3>
-<p>对拍的逻辑与Python 版相同：生成、跑正解、跑暴力、比较。Bash 版适合Linux 与WSL，BAT 版</p>
-<p>适合Windows 本机。</p>
+<p class="para">set -euo pipefail 是三件事：出错就退出（-e）、引用未定义变量就退出（-u）、管道中任一环失败就算失败（pipefail）。cd "$(dirname "$0")" 让脚本无论在哪个目录被调用，都切到自己所在目录。[[ -e"$f" ]] || continue 处理“一个.in 都没有”的情况，否则通配符会原样留在变量里。</p>
+<p class="para">"${f%.in}" 去掉后缀.in，得到输出文件名。diff -q 只报“是否不同”，不打印差异；它在if 条件里，set -e 不会因为“不同”而退出。要打印差异，把-q 去掉，或改用diff -u "$name.ans" "$name.out" |head。</p>
+<h3 class="section-title">H.4 对拍：两版脚本</h3>
+<p class="para">对拍的逻辑与Python 版相同：生成、跑正解、跑暴力、比较。Bash 版适合Linux 与WSL，BAT 版适合Windows 本机。</p>
 <pre><code>#!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -121,8 +105,7 @@ for ((seed = 1; ; ++seed)); do
 <pre><code>       echo "tested $seed"
     fi
 done</code></pre>
-<p>for ((seed=1;;++seed)) 是无限循环，靠break 退出；每100 轮打印一次进度，避免屏幕刷得太快。bad.in</p>
-<p>每轮都被覆盖，发现不同时它正好是反例，直接./sol&lt;bad.in 就能复现。</p>
+<p class="para">for ((seed=1;;++seed)) 是无限循环，靠break 退出；每100 轮打印一次进度，避免屏幕刷得太快。bad.in每轮都被覆盖，发现不同时它正好是反例，直接./sol&lt;bad.in 就能复现。</p>
 <pre><code>@echo off
 setlocal enabledelayedexpansion
 cd /d "%~dp0"
@@ -137,14 +120,10 @@ for /l %%s in (1,1,10000) do (
     )
 )
 :end</code></pre>
-<p>for /l %%s in (1,1,10000) do (...) 从1 数到10000，步长1；goto :end 跳出循环。python 可</p>
-<p>能是py-3，按本机安装改。BAT 没有“命令超时”的内置写法，正解死循环时脚本会一直卡着；需要超时</p>
-<p>就用Python 的subprocess 包一层，或在Git Bash 里用timeout 5s ./sol。</p>
-<p>fc/b 按字节比较。若两个程序一个输出CRLF、一个输出LF，字节比较会误报；这时改用fc（文本模</p>
-<p>式），或在Python 里统一strip 后再比。对拍脚本本身要尽量简单，别在“比较”这一步引入新变量。</p>
-<h3>H.5</h3>
-<h3>批量文件操作</h3>
-<p>批量改名、复制、归档是脚本的高频用途。Bash 版用printf 补零，BAT 版用字符串截取补零。</p>
+<p class="para">for /l %%s in (1,1,10000) do (...) 从1 数到10000，步长1；goto :end 跳出循环。python 可能是py-3，按本机安装改。BAT 没有“命令超时”的内置写法，正解死循环时脚本会一直卡着；需要超时就用Python 的subprocess 包一层，或在Git Bash 里用timeout 5s ./sol。</p>
+<p class="para">fc/b 按字节比较。若两个程序一个输出CRLF、一个输出LF，字节比较会误报；这时改用fc（文本模式），或在Python 里统一strip 后再比。对拍脚本本身要尽量简单，别在“比较”这一步引入新变量。</p>
+<h3 class="section-title">H.5 批量文件操作</h3>
+<p class="para">批量改名、复制、归档是脚本的高频用途。Bash 版用printf 补零，BAT 版用字符串截取补零。</p>
 <pre><code>mkdir -p data
 i=1
 for f in *.in; do
@@ -153,8 +132,7 @@ for f in *.in; do
     cp "$f" "data/$name"
     ((++i))
 done</code></pre>
-<p>printf-v 把格式化结果写进变量name；%03d 表示至少三位、不足补零。((++i)) 是算术自增。cp 保留</p>
-<p>原文件，改名用mv；先复制再确认，避免改名改乱。</p>
+<p class="para">printf-v 把格式化结果写进变量name；%03d 表示至少三位、不足补零。((++i)) 是算术自增。cp 保留原文件，改名用mv；先复制再确认，避免改名改乱。</p>
 <pre><code>@echo off
 setlocal enabledelayedexpansion
 md data 2&gt;nul
@@ -165,109 +143,86 @@ for %%f in (*.in) do (
     set "name=!name:~-3!"
     copy "%%f" "data\!name!.in" &gt;nul
 )</code></pre>
-<p>set "name=00!i!" 先补两个零，!name:~-3! 取最后三位：i=1 得001，i=10 得010，i=100 得100。</p>
-<p>超过999 会取后三位而丢高位，1000 会变成000，发生重名；数据量更大时把00 加到三位、取后四位。md</p>
-<p>data 2&gt;nul 在目录已存在时不报错。</p>
-<p>表H.2 BAT 与Bash 常用命令对照</p>
-<p>功能 BAT Bash</p>
-<p>列出文件 dir ls</p>
-<p>复制 copy cp</p>
-<p>移动/改名 move mv</p>
-<p>删除 del rm</p>
-<p>查看文本 type cat</p>
-<p>查找文本 findstr grep</p>
-<p>比较文件 fc diff</p>
-<p>改属性/权限 attrib（只读/隐藏）chmod</p>
-<p>查找程序 where which</p>
-<p>当前目录 cd pwd</p>
-<p>建目录 md mkdir-p</p>
-<p>命令名不同，语义相近，但选项与通配符不一样，别硬套。比如del 默认不删只读文件，rm 默认直接</p>
-<p>删；copy 与cp 对目录的处理也不同。不能确定时先–help 或/?，不应凭印象。</p>
-<h3>H.6</h3>
-<h3>路径、环境变量与编码</h3>
-<p>脚本第一件事通常是“切到脚本所在目录”，第二件事是“让编译器能被找到”。两边写法不同，但目的</p>
-<p>相同。</p>
+<p class="para">set "name=00!i!" 先补两个零，!name:~-3! 取最后三位：i=1 得001，i=10 得010，i=100 得100。</p>
+<p class="para">超过999 会取后三位而丢高位，1000 会变成000，发生重名；数据量更大时把00 加到三位、取后四位。md data 2&gt;nul 在目录已存在时不报错。</p>
+<div class="table-block" role="group" aria-label="表H.2 BAT 与Bash 常用命令对照">
+<p class="table-caption">表H.2 BAT 与Bash 常用命令对照</p>
+<p class="table-row">功能 BAT Bash</p>
+<p class="table-row">列出文件 dir ls</p>
+<p class="table-row">复制 copy cp</p>
+<p class="table-row">移动/改名 move mv</p>
+<p class="table-row">删除 del rm</p>
+<p class="table-row">查看文本 type cat</p>
+<p class="table-row">查找文本 findstr grep</p>
+<p class="table-row">比较文件 fc diff</p>
+<p class="table-row">改属性/权限 attrib（只读/隐藏）chmod</p>
+<p class="table-row">查找程序 where which</p>
+<p class="table-row">当前目录 cd pwd</p>
+<p class="table-row">建目录 md mkdir-p</p>
+</div>
+<p class="para">命令名不同，语义相近，但选项与通配符不一样，别硬套。比如del 默认不删只读文件，rm 默认直接删；copy 与cp 对目录的处理也不同。不能确定时先–help 或/?，不应凭印象。</p>
+<h3 class="section-title">H.6 路径、环境变量与编码</h3>
+<p class="para">脚本第一件事通常是“切到脚本所在目录”，第二件事是“让编译器能被找到”。两边写法不同，但目的相同。</p>
 <pre><code>echo %~dp0
 set PATH=%PATH%;C:\msys64\mingw64\bin
 where g++
 chcp 65001</code></pre>
-<p>%~dp0 是脚本所在盘符与路径，末尾带反斜杠；cd /d "%~dp0" 直接用它。set PATH=... 只改当前窗</p>
-<p>口的环境变量，关掉就失效；要永久生效得改系统设置。where g++ 确认编译器在PATH 里；chcp 65001</p>
-<p>把控制台切到UTF-8，减少中文乱码。</p>
+<p class="para">%~dp0 是脚本所在盘符与路径，末尾带反斜杠；cd /d "%~dp0" 直接用它。set PATH=... 只改当前窗口的环境变量，关掉就失效；要永久生效得改系统设置。where g++ 确认编译器在PATH 里；chcp 65001把控制台切到UTF-8，减少中文乱码。</p>
 <pre><code>echo "$(cd "$(dirname "$0")" &amp;&amp; pwd)"
 export PATH="$PATH:$HOME/bin"
 which g++
 export LANG=en_US.UTF-8</code></pre>
-<p>$(cd "$(dirname "$0")" &amp;&amp; pwd) 先取脚本目录，再cd 进去并打印绝对路径。export PATH=... 只对</p>
-<p>当前shell 及其子进程有效；要永久生效，写进~/.bashrc 或~/.zshrc。which g++ 确认编译器位置；LANG</p>
-<p>控制语言与编码，中文环境可设zh_CN.UTF-8。</p>
-<p>CRLF 是跨平台脚本的常见问题。Windows 保存的.sh 每行末尾是\r\n，Linux 的bash 会把\r 当成命</p>
-<p>令的一部分，报bad interpreter: /usr/bin/env bash^M。用dos2unix test.sh，或sed -i "s/\r$//"</p>
-<p>test.sh 修掉；Git 用户可设core.autocrlf=input。</p>
-<h3>H.7</h3>
-<h3>重定向、管道与退出码</h3>
-<p>脚本的“控制流”不只靠if 和for，还靠重定向、管道和退出码。下面这张表把常用写法并排放；记不</p>
-<p>住就查。</p>
-<p>if errorlevel 1 判断的是“大于等于1”，不是“等于1”；要精确判断用if %ERRORLEVEL% equ 1（括号</p>
-<p>块内用!ERRORLEVEL!）。Bash 的set -e 在if、&amp;&amp;、|| 条件里不会触发退出，这是刻意设计；管道要配合</p>
-<p>set -o pipefail 才能接住中间环节的失败。</p>
-<p>&gt;file 2&gt;&amp;1 与2&gt;&amp;1&gt;file 的顺序不能反：前者把stderr 接到stdout 当前指向的文件，后者先把stderr</p>
-<p>表H.3 重定向、管道与退出码</p>
-<p>操作 BAT Bash</p>
-<p>标准输出覆盖&gt;file&gt;file</p>
-<p>标准输出追加&gt;&gt;file&gt;&gt;file</p>
-<p>标准错误 2&gt;file 2&gt;file</p>
-<p>合并stdout/stderr&gt;file 2&gt;&amp;1&gt;file 2&gt;&amp;1</p>
-<p>管道 cmd1|cmd2 cmd1|cmd2</p>
-<p>成功才执行 cmd1&amp;&amp;cmd2 cmd1&amp;&amp;cmd2</p>
-<p>失败才执行 cmd1||cmd2 cmd1||cmd2</p>
-<p>退出码%ERRORLEVEL%$?</p>
-<p>接到终端、再把stdout 接到文件，stderr 仍留在屏幕。Linux 下timeout 5s ./sol 可以在5 秒后杀掉程</p>
-<p>序；Windows 的timeout/t 5 是“暂停5 秒”，不是命令超时，别混。</p>
-<h3>H.8</h3>
-<h3>常见陷阱清单</h3>
-<p>BAT 的问题多半在变量展开与括号；Bash 的问题多半在引号与通配符。以下清单可作为实现时的检查</p>
-<p>项。</p>
-<p>1. BAT：set x=1 等号两边不能有空格；set x=1 会创建名为“x”的变量，值是“1”。</p>
-<p>2. BAT：%var% 在括号块解析时就展开；块内要取最新值，用setlocal enabledelayedexpansion 和!</p>
-<p>var!。</p>
-<p>3. BAT：echo 里的括号要转义，写成^(^)；路径有空格就加引号。</p>
-<p>4. BAT：cd 跨盘符要加/d；del、rmdir 删除前先dir 看清目标。</p>
-<p>5. Bash：变量一律加引号，”$f” 不是$f；文件名有空格或通配符时，不加引号会被拆开。</p>
-<p>6. Bash：[$x=1] 在x 为空时会变成[=1] 而报错，条件判断优先用[[]]; 通配符没有匹配时</p>
-<p>用shopt-s nullglob 或[[-e”$f”]] 兜底。</p>
-<p>7. Bash：set-e 不是万能的；管道中间失败要pipefail，if/&amp;&amp;/|| 里的失败本来就不触发退出；cd 等</p>
-<p>关键步骤建议显式||exit 1。</p>
-<p>8. 跨平台：python、python3、py-3 不是一回事；g++ 可能不在PATH；Linux 用./sol，Windows 用</p>
-<p>sol.exe；输出中文注意UTF-8 与GBK。</p>
-<p>最后一条，也是最重要的一条：rm-rf 与del/s/q 之前，先把变量打印出来，确认它非空、路径没写错。</p>
-<p>脚本写错可以重跑，文件删错不一定能恢复。</p>
-<h3>H.9</h3>
-<h3>习题</h3>
+<p class="para">$(cd "$(dirname "$0")" &amp;&amp; pwd) 先取脚本目录，再cd 进去并打印绝对路径。export PATH=... 只对当前shell 及其子进程有效；要永久生效，写进~/.bashrc 或~/.zshrc。which g++ 确认编译器位置；LANG控制语言与编码，中文环境可设zh_CN.UTF-8。</p>
+<p class="para">CRLF 是跨平台脚本的常见问题。Windows 保存的.sh 每行末尾是\r\n，Linux 的bash 会把\r 当成命令的一部分，报bad interpreter: /usr/bin/env bash^M。用dos2unix test.sh，或sed -i "s/\r$//"test.sh 修掉；Git 用户可设core.autocrlf=input。</p>
+<h3 class="section-title">H.7 重定向、管道与退出码</h3>
+<p class="para">脚本的“控制流”不只靠if 和for，还靠重定向、管道和退出码。下面这张表把常用写法并排放；记不住就查。</p>
+<p class="para">if errorlevel 1 判断的是“大于等于1”，不是“等于1”；要精确判断用if %ERRORLEVEL% equ 1（括号块内用!ERRORLEVEL!）。Bash 的set -e 在if、&amp;&amp;、|| 条件里不会触发退出，这是刻意设计；管道要配合set -o pipefail 才能接住中间环节的失败。</p>
+<p class="para">&gt;file 2&gt;&amp;1 与2&gt;&amp;1&gt;file 的顺序不能反：前者把stderr 接到stdout 当前指向的文件，后者先把stderr</p>
+<div class="table-block" role="group" aria-label="表H.3 重定向、管道与退出码">
+<p class="table-caption">表H.3 重定向、管道与退出码</p>
+<p class="table-row">操作 BAT Bash</p>
+<p class="table-row">标准输出覆盖&gt;file&gt;file</p>
+<p class="table-row">标准输出追加&gt;&gt;file&gt;&gt;file</p>
+<p class="table-row">标准错误 2&gt;file 2&gt;file</p>
+<p class="table-row">合并stdout/stderr&gt;file 2&gt;&amp;1&gt;file 2&gt;&amp;1</p>
+<p class="table-row">管道 cmd1|cmd2 cmd1|cmd2</p>
+<p class="table-row">成功才执行 cmd1&amp;&amp;cmd2 cmd1&amp;&amp;cmd2</p>
+<p class="table-row">失败才执行 cmd1||cmd2 cmd1||cmd2</p>
+<p class="table-row">退出码%ERRORLEVEL%$?</p>
+</div>
+<p class="para">接到终端、再把stdout 接到文件，stderr 仍留在屏幕。Linux 下timeout 5s ./sol 可以在5 秒后杀掉程序；Windows 的timeout/t 5 是“暂停5 秒”，不是命令超时，别混。</p>
+<h3 class="section-title">H.8 常见陷阱清单</h3>
+<p class="para">BAT 的问题多半在变量展开与括号；Bash 的问题多半在引号与通配符。以下清单可作为实现时的检查项。</p>
+<p class="list-item">1. BAT：set x=1 等号两边不能有空格；set x=1 会创建名为“x”的变量，值是“1”。</p>
+<p class="list-item">2. BAT：%var% 在括号块解析时就展开；块内要取最新值，用setlocal enabledelayedexpansion 和!</p>
+<p class="para">var!。</p>
+<p class="list-item">3. BAT：echo 里的括号要转义，写成^(^)；路径有空格就加引号。</p>
+<p class="list-item">4. BAT：cd 跨盘符要加/d；del、rmdir 删除前先dir 看清目标。</p>
+<p class="list-item">5. Bash：变量一律加引号，”$f” 不是$f；文件名有空格或通配符时，不加引号会被拆开。</p>
+<p class="list-item">6. Bash：[$x=1] 在x 为空时会变成[=1] 而报错，条件判断优先用[[]]; 通配符没有匹配时用shopt-s nullglob 或[[-e”$f”]] 兜底。</p>
+<p class="list-item">7. Bash：set-e 不是万能的；管道中间失败要pipefail，if/&amp;&amp;/|| 里的失败本来就不触发退出；cd 等关键步骤建议显式||exit 1。</p>
+<p class="list-item">8. 跨平台：python、python3、py-3 不是一回事；g++ 可能不在PATH；Linux 用./sol，Windows 用sol.exe；输出中文注意UTF-8 与GBK。</p>
+<p class="para">最后一条，也是最重要的一条：rm-rf 与del/s/q 之前，先把变量打印出来，确认它非空、路径没写错。</p>
+<p class="para">脚本写错可以重跑，文件删错不一定能恢复。</p>
+<h3 class="section-title">H.9 习题</h3>
 <pre><code>1. 写test.bat 与test.sh：编译sol.cpp，跑所有.in，与同名.ans 比较，打印PASS/FAIL；编译</code></pre>
-<p>失败时只打印错误，不继续跑。</p>
-<p>2. 写对拍脚本：第一次发现不同就保存bad.in、打印种子并退出；连续1000 组相同则打印All ok。</p>
-<p>3. 把1.in、2.in、⋯、10.in 批量改名为001.in、002.in、⋯、010.in，BAT 与Bash 各写一版。</p>
-<p>4. 统计当前目录所有.cpp 的总行数；没有.cpp 时打印0，不应报错。</p>
-<p>5. 运行sol，2 秒超时则打印TLE；Linux 用timeout，Windows 可使用Python 的subprocess 包封装超</p>
-<p>时控制。</p>
-<p>6. 比较两个目录下的同名输出文件，列出内容不同的文件名；只比较两边都存在的文件。</p>
-<h4>补充题（简单、中等、困难乱序）</h4>
-<p>以下6 题为OJ 题或编者自拟，难度为编者估计，顺序故意打乱；OJ 题只概述考点，细节以原题面为</p>
-<p>准。</p>
-<p>1.（中等）自拟：写一个BAT 与Bash 脚本分别完成“编译并运行”；说明如何检查退出码。</p>
-<p>2.（简单）自拟：路径含空格、环境变量、中文编码分别会出什么问题？给出正确加引号与设置编码的写</p>
-<p>法。</p>
-<p>3.（困难）自拟：在Windows 与Linux 下实现“运行2 秒超时则判TLE”；比较timeout 与subprocess</p>
-<p>方案。</p>
-<p>4.（简单）自拟：重定向、管道与退出码：为什么管道中最后一个命令的退出码不能代表前面命令？</p>
-<p>5.（困难）自拟：批量比较两个目录下的同名输出文件，列出不同项；说明只比较两边都存在文件的边界。</p>
-<p>6.（中等）自拟：列出脚本常见陷阱：删除目录、通配符、空格、变量未加引号、覆盖文件；各给一个防</p>
-<p>护写法。</p>
-<h3>H.10</h3>
-<h3>三句话</h3>
-<p>路径要加引号；退出码要检查；删除命令要先看清目录。把这三句话做到，脚本就不会闯大祸。剩下的</p>
-<p>语法，用到再查。</p>
+<p class="para">失败时只打印错误，不继续跑。</p>
+<p class="list-item">2. 写对拍脚本：第一次发现不同就保存bad.in、打印种子并退出；连续1000 组相同则打印All ok。</p>
+<p class="list-item">3. 把1.in、2.in、⋯、10.in 批量改名为001.in、002.in、⋯、010.in，BAT 与Bash 各写一版。</p>
+<p class="list-item">4. 统计当前目录所有.cpp 的总行数；没有.cpp 时打印0，不应报错。</p>
+<p class="list-item">5. 运行sol，2 秒超时则打印TLE；Linux 用timeout，Windows 可使用Python 的subprocess 包封装超时控制。</p>
+<p class="list-item">6. 比较两个目录下的同名输出文件，列出内容不同的文件名；只比较两边都存在的文件。</p>
+<h4 class="subsection-title">补充题（简单、中等、困难乱序）</h4>
+<p class="para">以下6 题为OJ 题或编者自拟，难度为编者估计，顺序故意打乱；OJ 题只概述考点，细节以原题面为准。</p>
+<p class="list-item">1.（中等）自拟：写一个BAT 与Bash 脚本分别完成“编译并运行”；说明如何检查退出码。</p>
+<p class="list-item">2.（简单）自拟：路径含空格、环境变量、中文编码分别会出什么问题？给出正确加引号与设置编码的写法。</p>
+<p class="list-item">3.（困难）自拟：在Windows 与Linux 下实现“运行2 秒超时则判TLE”；比较timeout 与subprocess方案。</p>
+<p class="list-item">4.（简单）自拟：重定向、管道与退出码：为什么管道中最后一个命令的退出码不能代表前面命令？</p>
+<p class="list-item">5.（困难）自拟：批量比较两个目录下的同名输出文件，列出不同项；说明只比较两边都存在文件的边界。</p>
+<p class="list-item">6.（中等）自拟：列出脚本常见陷阱：删除目录、通配符、空格、变量未加引号、覆盖文件；各给一个防护写法。</p>
+<h3 class="section-title">H.10 三句话</h3>
+<p class="para">路径要加引号；退出码要检查；删除命令要先看清目录。把这三句话做到，脚本就不会闯大祸。剩下的语法，用到再查。</p>
+</div>
   </div>
   </div>
   <div id="footer">
@@ -278,11 +233,13 @@ export LANG=en_US.UTF-8</code></pre>
   <script>
     window.MathJax = {
       tex: {
-        inlineMath: [['\\(', '\\)']],
-        displayMath: [['\\[', '\\]']]
+        inlineMath: [['\\(', '\\)'], ['$', '$']],
+        displayMath: [['\\[', '\\]']],
+        processEscapes: true
       },
       options: {
-        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+        ignoreHtmlClass: 'mathjax-ignore'
       }
     };
   </script>

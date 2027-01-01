@@ -24,9 +24,10 @@
     </ul>
   </div>
   <div id="main">
-  <div id="content" class="wide">
+  <div id="content" class="wide post-page col-test">
 <p class="note"><a href="../columns.html">← 返回专栏</a> · 测试专栏 · <code>0x00000001</code> · 2027-01-01</p>
 <h2>测试帖子</h2>
+<div class="post-body col-test">
 <div class="intro">
   <h2>MathJax 与 CSS 效果</h2>
   <p>这是编号 <code>0x00000001</code> 的测试帖子，用来展示 MathJax 公式渲染与页面样式效果。</p>
@@ -158,6 +159,7 @@ def fib(n):
 </svg>
 </div>
 <p class="note">依赖图使用内联 SVG 和 <code>.dag</code> 样式，窄屏下可以横向滚动查看。</p>
+</div>
   </div>
   </div>
   <div id="footer">
@@ -168,11 +170,13 @@ def fib(n):
   <script>
     window.MathJax = {
       tex: {
-        inlineMath: [['\\(', '\\)']],
-        displayMath: [['\\[', '\\]']]
+        inlineMath: [['\\(', '\\)'], ['$', '$']],
+        displayMath: [['\\[', '\\]']],
+        processEscapes: true
       },
       options: {
-        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+        ignoreHtmlClass: 'mathjax-ignore'
       }
     };
   </script>

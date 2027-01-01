@@ -8,7 +8,7 @@
 - **顶部导航完全自定义**：`i18n/<语言>.json` 的 `nav` 是一个数组，可任意增删、改名、排序，支持站内页面和任意链接（包括外链和锚点）。
 - **页面自由增删**：`site.json` 的 `pages` 列表决定生成哪些静态页面（内置 `index`、`columns`、`projects`），支持普通两栏和 `wide` 宽栏（无侧栏）两种布局。
 - **专栏与帖子**：`columns.json` 描述专栏和帖子列表，帖子编号是 `0x` 加 8 位十六进制数（如 `0x00000001`）；帖子正文放在 `content/<语言>/posts/<编号>.html`，自动生成 `posts/<编号>.html` 页面。
-- **MathJax 支持**：`site.json` 里开启 `"mathjax": true` 后，所有帖子页都会加载 MathJax，支持行内公式 `\(...\)` 和块级公式 `\[...\]`。
+- **MathJax 支持**：`site.json` 里开启 `"mathjax": true` 后，全站所有页面都会内联加载 MathJax，支持行内公式 `\(...\)`、`$...$` 和块级公式 `\[...\]`。
 - **侧栏自由配置**：`sidebar` 数组里每张卡片都是 `{ "title", "html" }`，可以增删改，也可以清空隐藏侧栏。
 - **多语言自由扩展**：`languages` 列表配置语言代码、显示名称和输出目录，相对路径自动计算；缺失的帖子译文会自动回退到默认语言。
 - **零第三方依赖**：`tools/build.py` 只用 Python 3 标准库（MathJax 脚本从 CDN 加载，可按需关闭）。
@@ -48,6 +48,7 @@
 | `content/zh-CN/`、`content/en/` | 各页正文片段（`index.html`、`columns.html`、`projects.html`、`404.html`） |
 | `content/<语言>/posts/<编号>.html` | 帖子正文片段，文件名就是帖子编号，例如 `0x00000001.html` |
 | `tools/build.py` | 静态站点生成脚本，只用 Python 3 标准库 |
+| `tools/reflow_informatics.py` | 信息学专栏正文重排工具：按句读合段、合并标题编号、整理表格/公式区块与图注 |
 | `site.css` | 全站公共样式（配色、排版、响应式布局） |
 | `index.html`、`columns.html`、`projects.html`、`posts/`、`en/` | 构建产物（已提交，克隆后可直接预览） |
 | `404.html` | 中英双语 404 页（构建产物） |
@@ -134,12 +135,12 @@
 
 ### MathJax
 
-`site.json` 里的 `"mathjax": true` 会让所有帖子页面在 `</body>` 前加载 MathJax 3（来自 jsDelivr CDN）；`false` 则不加载。正文里可以写：
+`site.json` 里的 `"mathjax": true` 会让全站所有生成页面（中英文首页、专栏、项目、所有帖子以及 404 页）在 `</body>` 前内联写入 MathJax 3 配置并加载 jsDelivr CDN 脚本；`false` 则全部不加载。正文里可以写：
 
-- 行内公式：`\(E_{k+1}<E_k\)`
+- 行内公式：`\(E_{k+1}<E_k\)` 或 `$E_{k+1}<E_k$`
 - 块级公式：`\[ ... \]`
 
-生成页面时不需要额外处理，MathJax 会在浏览器里自动渲染。`<pre>`、`<code>`、`<script>` 等标签内的内容不会被渲染。
+生成页面时不需要额外处理，MathJax 会在浏览器里自动渲染。`<pre>`、`<code>`、`<script>`、`<textarea>` 等标签内的内容不会被渲染。正文中若含大量字面 `$`（例如 Bash 变量），给该内容容器加 `mathjax-ignore` 类即可跳过解析；构建器也会自动为含 `$` 的帖子正文加上该类。
 
 ### 侧栏卡片
 
@@ -196,7 +197,7 @@ A dependency-free, bilingual static site template. Built in: a **Home** page, a 
 6. Run `python3 tools/build.py`, preview `index.html` / `columns.html` (or `en/`), then commit and push.
 7. Set **Settings → Pages → Source** to **GitHub Actions** to publish. This repository is deployed at the user-site root `https://cream-cn.github.io/`, so `notfound.home_href` / `notfound.en_href` are pre-filled with `/` and `/en/`; for a project page set them to `/<repo>/` and `/<repo>/en/`.
 8. To add a language, append `{ "code": "<code>", "name": "<display name>", "out": "<dir, or empty for root>" }` to `site.json`, add `i18n/<code>.json` and copy `content/zh-CN/` to `content/<code>/`.
-9. Set `"mathjax": false` in `site.json` to disable the MathJax CDN script on post pages.
+9. Set `"mathjax": false` in `site.json` to disable MathJax on every generated page, including the 404 page.
 
 ## License
 

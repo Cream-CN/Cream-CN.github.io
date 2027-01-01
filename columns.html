@@ -6,6 +6,7 @@
   <title>专栏 - Cream-CN&#x27;BLOG</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="site.css" type="text/css">
+  <style>mjx-container { max-width: 100%; overflow-x: auto; overflow-y: hidden; }</style>
 </head>
 <body>
 <div id="container">
@@ -31,11 +32,13 @@
 <table>
 <tr><th style="width:150px">帖子编号</th><th>标题</th><th style="width:110px">日期</th></tr>
 <tr><td><code>0x00000001</code></td><td><a href="posts/0x00000001.html">测试帖子</a><br><span class="note">展示 MathJax 与 CSS 效果。</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x00000002</code></td><td><a href="posts/0x00000002.html">FOS的良定义性证明</a><br><span class="note">转载自知乎专栏：FOS 良定义的正式稿与证明。</span></td><td>2027-01-01</td></tr>
 </table>
 <h3 id="col-googology">googology专栏</h3>
 <p>大数（googology）相关文章。</p>
-<p class="note">暂无帖子。</p>
+<table>
+<tr><th style="width:150px">帖子编号</th><th>标题</th><th style="width:110px">日期</th></tr>
+<tr><td><code>0x00000002</code></td><td><a href="posts/0x00000002.html">FOS的良定义性证明</a><br><span class="note">转载自知乎专栏：FOS 良定义的正式稿与证明。</span></td><td>2027-01-01</td></tr>
+</table>
 <h3 id="col-informatics">信息学专栏</h3>
 <p>Cream-CN、Cream-CNtw、YLC114514《信息学竞赛讲义》全文转写。</p>
 <table>
@@ -132,5 +135,19 @@
     <p class="credit">托管于 GitHub Pages</p>
   </div>
 </div>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['\\(', '\\)'], ['$', '$']],
+        displayMath: [['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+        ignoreHtmlClass: 'mathjax-ignore'
+      }
+    };
+  </script>
+  <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 </body>
 </html>

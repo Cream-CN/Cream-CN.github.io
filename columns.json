@@ -22,7 +22,20 @@
             "en": "Shows MathJax and CSS effects."
           },
           "date": "2027-01-01"
-        },
+        }
+      ]
+    },
+    {
+      "id": "googology",
+      "title": {
+        "zh-CN": "googology专栏",
+        "en": "Googology Column"
+      },
+      "description": {
+        "zh-CN": "大数（googology）相关文章。",
+        "en": "Posts about googology."
+      },
+      "posts": [
         {
           "id": "0x00000002",
           "title": {
@@ -37,18 +50,6 @@
           "source": "https://zhuanlan.zhihu.com/p/2122097994296193929"
         }
       ]
-    },
-    {
-      "id": "googology",
-      "title": {
-        "zh-CN": "googology专栏",
-        "en": "Googology Column"
-      },
-      "description": {
-        "zh-CN": "大数（googology）相关文章。",
-        "en": "Posts about googology."
-      },
-      "posts": []
     },
     {
       "id": "informatics",

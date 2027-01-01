@@ -13,6 +13,9 @@
     a { color: #2F5E1E; }
     .tag { color: #556644; font-family: Georgia, "Times New Roman", serif; font-style: italic; margin-left: 10px; font-size: 13px; }
   </style>
+  <style>
+    mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
+  </style>
 </head>
 <body>
 <div id="box">
@@ -26,5 +29,19 @@
 <p lang="en">Go back to the <a href="/">home page</a>, or open the <a href="/en/">English home page</a>.</p>
   <p style="color:#3B5526;font-size:12px;margin-top:14px;">托管于 GitHub Pages</p>
 </div>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['\\(', '\\)'], ['$', '$']],
+        displayMath: [['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+        ignoreHtmlClass: 'mathjax-ignore'
+      }
+    };
+  </script>
+  <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 </body>
 </html>

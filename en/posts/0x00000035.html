@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第50章 多项式与组合补遗 - Cream-CN&#x27;BLOG</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../../site.css" type="text/css">
+  <style>mjx-container { max-width: 100%; overflow-x: auto; overflow-y: hidden; }</style>
+</head>
+<body>
+<div id="container">
+  <div id="masthead">
+    <h1><a href="../../en/index.html">Cream-CN&#x27;BLOG</a></h1>
+    <span class="tagline">元旦快乐 on 27/1/1</span>
+    <div id="langbar">Language: <a href="../../posts/0x00000035.html">中文</a> | <strong>English</strong></div>
+    <p class="desc">Cream-CN&#x27;s personal blog</p>
+  </div>
+  <div id="mainnav">
+    <ul>
+    <li><a href="../../en/index.html">Home</a></li>
+    <li><a href="../../en/columns.html">Columns</a></li>
+    <li><a href="../../en/projects.html">Projects</a></li>
+    </ul>
+  </div>
+  <div id="main">
+  <div id="content" class="wide">
+<p class="note"><a href="../../en/columns.html">← Back to columns</a> · Informatics Column · <code>0x00000035</code> · 2027-01-01</p>
+<h2>第50章 多项式与组合补遗</h2>
+<p>本章导引本章是多项式与组合补遗：Berlekamp–Massey、任意模数NTT、多项式复合与复合逆、Min-</p>
+<p>Max 容斥、斯特林数与单位根反演、Hirschberg 与线性空间LCS。应先分析模数与多项式次数。</p>
+<h3>50.1 Berlekamp–Massey 与线性递推</h3>
+<p>给定序列a[0],a[1],⋯,a[n-1]，若存在长度L 与系数c[1]..c[L]，使a[i]=Σ(j=1..L) c[j] a[i-j] 对所有i≥L</p>
+<p>成立，则称序列满足L 阶线性递推。Berlekamp–Massey 在1O(n2) 时间内求出最短的递推式；它把当前拟</p>
+<p>合误差看成“偏差”，用上一次修正多项式去消去偏差，类似高斯消元在多项式环上的版本。</p>
+<p>算法维护当前递推多项式C、上一次的B、当前阶数L 与偏移m。每读入一个a[n]，计算偏差</p>
+<p>d=a[n]+Σ(i=1..L) C[i] a[n-i]；若d=0 则继续；否则用coef=d/b 把B 平移m 位后减去，若2L≤n 则更新</p>
+<p>L=n+1-L，并把旧的C 存为B。最终C[0]=1，递推为a[n]=-Σ(i=1..L) C[i] a[n-i]。</p>
+<pre><code>vector&lt;long long&gt; BM(vector&lt;long long&gt; s) {
+    vector&lt;long long&gt; C(1, 1), B(1, 1);
+    int L = 0, m = 1;
+    long long b = 1;
+    for (int n = 0; n &lt; (int)s.size(); ++n) {
+       long long d = s[n];
+       for (int i = 1; i &lt;= L; ++i)
+           d = (d + C[i] * s[n - i]) % MOD;
+       if (d == 0) { ++m; continue; }
+       vector&lt;long long&gt; T = C;
+       long long coef = d * inv(b) % MOD;
+       if (C.size() &lt; B.size() + m)
+           C.resize(B.size() + m);
+       for (int i = 0; i &lt; (int)B.size(); ++i)
+           C[i + m] = (C[i + m] - coef * B[i]) % MOD;
+       if (2 * L &lt;= n) {
+           L = n + 1 - L; B = T; b = d; m = 1;
+       } else ++m;
+    }
+    C.resize(L + 1);
+    for (auto &amp;x : C) x = (x % MOD + MOD) % MOD;
+    return C;
+}</code></pre>
+<p>BM 常用于从有限项序列猜测线性递推：先暴力算出前2k 项，丢进BM，若所得阶数远小于已知项数，</p>
+<p>可将其作为候选递推；再用Kitamasa 或矩阵快速幂求第n 项。它也可以优化一类“答案只依赖前若干项”</p>
+<p>的计数DP，把O(n) 的转移压到O(k2log n)。</p>
+<p>讲解BM 要求运算在域上进行，模数必须是质数；若模数不质，inv(b) 可能不存在。求出的递推只在</p>
+<p>“足够多”的项上成立，竞赛中通常多算一倍项并交叉验证。C 的符号容易写反：代码里的递推是a[n]=-ΣC[i]</p>
+<p>a[n-i]，不是加号。</p>
+<h3>50.2 任意模数NTT 与MTT</h3>
+<p>NTT 要求模数p 满足p=c· 2k+1，且存在原根。常用的这类模数有998244353、1004535809、469762049，</p>
+<p>分别支持到223、221、226 的长度；但题目若要求对109+7 或任意模数取模，就不能直接套NTT。</p>
+<p>Elwyn R. Berlekamp 与James L. Massey，美国数学家，从数列恢复最短线性递推的Berlekamp–Massey 算法以其二人姓氏命</p>
+<p>名。</p>
+<p>三种做法最常用。第一，若系数绝对值很小，用三个NTT 模数分别卷积，再用中国剩余定理还原整数</p>
+<p>系数；三个模数的乘积约为4.7×1026，足够容纳长度105、系数109 的卷积结果。第二，把系数拆成高低两</p>
+<p>半（例如15 位），用复数FFT 做三次卷积，再合并。第三，用long double 的FFT 直接算，精度足够时最</p>
+<p>快，但要注意误差。</p>
+<pre><code>using i128 = __int128_t;
+long long crt3(long long a1, long long a2, long long a3) {
+    const long long p1 = 998244353;
+    const long long p2 = 1004535809;
+    const long long p3 = 469762049;
+    i128 x = a1;
+    i128 t = (a2 - x) % p2;
+    t = (t + p2) % p2;
+    t = t * modInv(p1 % p2, p2) % p2;
+    x += t * p1;
+    i128 p12 = (i128)p1 * p2;
+    t = (a3 - x) % p3;
+    t = (t + p3) % p3;
+    t = t * modInv((long long)(p12 % p3), p3) % p3;
+    x += t * p12;
+    return (long long)(x % MOD);
+}</code></pre>
+<p>CRT 合并时不应在中间对p1p2 取模后再算第三个同余式，否则会丢失信息；应先用__int128 保存完</p>
+<p>整余数，最后再对目标模数取模。若目标模数本身是NTT 模数，直接做一次NTT 即可，不必绕三模。</p>
+<p>讲解MTT 的瓶颈通常在常数，不是复杂度：三次NTT 的长度都要开到2n，实际耗时是普通NTT 的</p>
+<p>三倍以上。能拆系数就用拆系数，能用一个NTT 模数且答案不超过模数就用一个。CRT 的逆元要预计算，</p>
+<p>循环里不应反复跑exgcd。</p>
+<h3>50.3 多项式复合与复合逆</h3>
+<p>多项式复合要计算f(g(x)) mod xn。朴素做法逐项展开，O(n2)；当g 的次数较低时，可以用“按g 的</p>
+<p>幂次分组+ 快速幂”做到O(n√n)；一般情形的Brent–Kung 算法利用分块与Taylor 平移，做到O(n√n)；</p>
+<p>更快的O(n log n) 算法需要复杂的多点求值与转置原理，竞赛中很少要求实现。</p>
+<p>复合逆用牛顿迭代求解：令h = f(g) −x，更新g ←g −h/f ′(g)，每轮精度翻倍，配合多项式求逆与</p>
+<p>乘法做到O(n log n)。拉格朗日反演给出闭式：若g 是f 的复合逆，则[xn]g(x)=1/n·[xn−1](x/f(x))n。</p>
+<p>这两类运算主要用于生成函数：卡特兰数、树的计数、地图计数、置换群计数都常写成“复合逆”的形</p>
+<p>式。实际比赛中，若只需要前几项，直接O(n2) 递推往往比写全套多项式模板更稳。</p>
+<p>讲解复合逆的存在需要f(0)=0 且一次项非零；否则逆可能不存在，或者只能求到有限精度。牛顿迭代</p>
+<p>的每轮都要重新计算f(g)，不是只算f 的逆；把f 固定、g 变化，这是与“多项式求逆”最大的区别。</p>
+<h3>50.4 Min-Max 容斥与二项式反演</h3>
+<p>Min-Max 容斥把一个集合的最大值写成最小值之和：</p>
+<p>max(S) =</p>
+<p>∑</p>
+<p>T ⊆S, T̸ =∅</p>
+<p>(−1)|T |+1 min(T).</p>
+<p>对随机变量取期望，等式仍然成立：</p>
+<p>E[max(S)] =</p>
+<p>∑</p>
+<p>T̸ =∅</p>
+<p>(−1)|T |+1E[min(T)].</p>
+<p>它的威力在于“最大值难算、最小值好算”：例如收集齐n 种卡片的期望时间，最大值是“最后一张出</p>
+<p>现的时间”，最小值是“某个子集里第一张出现的时间”，后者容易用几何分布求。</p>
+<p>二项式反演处理“恰好”与“至少/至多”的转换。若</p>
+<p>f(n) =</p>
+<p>n∑</p>
+<p>k=0</p>
+<p>(n</p>
+<p>k</p>
+<p>)</p>
+<p>g(k),</p>
+<p>g(n) =</p>
+<p>n∑</p>
+<p>k=0</p>
+<p>(−1)n−k</p>
+<p>(n</p>
+<p>k</p>
+<p>)</p>
+<p>f(k),</p>
+<p>则典型用法是“恰好k 个”与“钦定k 个”的互换：先算钦定集合的方案数，再反演出恰好。</p>
+<p>这两条工具经常一起出现：先用Min-Max 把“全部完成”的期望拆成子集“至少一个完成”的期望，再</p>
+<p>用二项式反演把“至少”变成“恰好”。写式子时先明确集合与随机变量，再决定用哪一层容斥，不应直接</p>
+<p>套公式。</p>
+<p>讲解Min-Max 容斥的符号只与子集大小有关，与元素本身无关；若随机变量不独立，E[min(T)] 不能</p>
+<p>由边缘分布按乘积直接拆开，必须按联合分布单独求。二项式反演的C(n,k) 是组合数，不是排列数；若题</p>
+<p>目带标号，先固定标号再乘阶乘。</p>
+<h3>50.5 斯特林数、贝尔数与单位根反演</h3>
+<p>第二类斯特林数S(n,k) 表示把n 个有标号元素分成k 个非空无序集合的方案数，递推为S(n,k)=S(n-</p>
+<p>1,k-1)+k·S(n-1,k)。第一类斯特林数c(n,k) 表示n 个元素的排列中恰有k 个轮换的方案数，递推为</p>
+<p>c(n,k)=c(n-1,k-1)+(n-1)c(n-1,k)。贝尔数B[n]=Σ(k=0..n)S(n,k) 表示n 个元素的划分个数。</p>
+<p>单位根反演利用“对k 次单位根求和”筛出下标为k 的倍数的项：(1/k)Σ(j=0..k-1)ωj(t−n)=1 当且仅</p>
+<p>当k|(t-n)，否则为0。它可以把“只取某些系数”变成“做k 次多项式求值”，常用于统计模k 余数、构造</p>
+<p>循环卷积、求子集和。第二类斯特林数还可由容斥写成显式公式</p>
+<p>S(n, k) = 1</p>
+<p>k!</p>
+<p>k∑</p>
+<p>i=0</p>
+<p>(−1)k−i</p>
+<p>(k</p>
+<p>i</p>
+<p>)</p>
+<p>in.</p>
+<p>将幂in 按卷积形式组织后可进一步加速；当n ≤5000 时，直接使用O(n2) 递推实现更短，也不易出现下</p>
+<p>标错误。</p>
+<p>讲解斯特林数的两类容易混淆：第二类分“集合”，第一类分“轮换”。贝尔数是第二类斯特林数的行和，</p>
+<p>不是第一类。单位根反演要求ω 是k 次本原单位根；模数必须含足够的2 的幂，否则需要扩域或换模数。</p>
+<h3>50.6 Hirschberg 与线性空间LCS</h3>
+<p>最长公共子序列的经典DP 需要O(nm) 空间；当n,m 达到105、内存只有几十MB 时，必须把空间压</p>
+<p>到O(min(n,m))（实现时先交换两串，让短的那个进入DP 数组）。Hirschberg 用分治：把a 从中间切成两</p>
+<p>半，分别计算“前半a 与b 的前缀”的LCS 长度L[j]，以及“后半a 与b 的后缀”的LCS 长度R[j]；找</p>
+<p>到使L[j]+R[m-j] 最大的切点j，递归求两段。</p>
+<p>因为每次只保留两行DP 数组，空间是O(m)；时间仍是O(nm)，但常数约为普通DP 的两倍。它不仅</p>
+<p>能求长度，还能在O(n+m) 空间内重构出具体的LCS，是diff、序列比对与内存受限环境中的标准做法。</p>
+<pre><code>vector&lt;int&gt; rowLCS(const string&amp; a, const string&amp; b) {
+    int m = b.size();
+    vector&lt;int&gt; f(m + 1), g(m + 1);
+    for (char ca : a) {
+       for (int j = 1; j &lt;= m; ++j) {
+           if (ca == b[j - 1]) g[j] = f[j - 1] + 1;
+           else g[j] = max(f[j], g[j - 1]);
+       }</code></pre>
+<pre><code>       f.swap(g);
+    }
+    return f;
+}
+string lcs(const string&amp; a, const string&amp; b) {
+    int n = a.size(), m = b.size();
+    if (n == 0 || m == 0) return "";
+    if (n == 1) {
+       for (char c : b) if (c == a[0]) return string(1, c);
+       return "";
+    }
+    int mid = n / 2;
+    vector&lt;int&gt; L = rowLCS(a.substr(0, mid), b);
+    string ra = a.substr(mid), rb = b;
+    reverse(ra.begin(), ra.end());
+    reverse(rb.begin(), rb.end());
+    vector&lt;int&gt; R = rowLCS(ra, rb);
+    int best = 0, cut = 0;
+    for (int j = 0; j &lt;= m; ++j)
+       if (L[j] + R[m - j] &gt; best) {
+           best = L[j] + R[m - j]; cut = j;
+       }
+    return lcs(a.substr(0, mid), b.substr(0, cut))
+        + lcs(a.substr(mid), b.substr(cut));
+}</code></pre>
+<p>上面的rowLCS 只保留两行，g 的0 号元素始终为0；每轮结束交换f 与g，下一轮会覆盖g 的所有位</p>
+<p>置。Hirschberg 的切点可能不唯一，任取一个最优切点都能得到一组LCS。若只需要长度，直接用两行滚动</p>
+<p>即可，不必分治。</p>
+<p>讲解Hirschberg 最容易写错的是“后缀”的方向：后半段必须把两个串都反转后再算前缀LCS，反转不</p>
+<p>改变LCS 长度。递归的base case 要处理n==1 与m==0，否则会无限切分。空间是O(m)，不是O(n+m)；</p>
+<p>若n&lt;m，先交换两个串，让较短的在内存里。</p>
+<h3>50.7 例题精解</h3>
+<p>例50.1（Berlekamp–Massey 求Fibonacci 递推）序列1, 1, 2, 3, 5, 8, . . .。BM 算法在加入前两项后</p>
+<p>得到C(x) = 1 −x −x2，即an = an−1 + an−2；该递推能生成后续所有项，且阶数2 最小。若给的是有限</p>
+<p>前缀，BM 只能保证在该前缀上成立；要用它预测后续，需确认序列确实由低阶线性递推生成，否则应保留</p>
+<p>更多项或检查残差。实现中多项式用模数运算，比较“当前残差是否为0”，并用逆元更新；模数不素数时</p>
+<p>逆元可能不存在，需要换模数或用整除版本。</p>
+<p>例50.2（单位根反演筛选下标）求∑</p>
+<p>i≡0 (mod 2)</p>
+<p>(3</p>
+<p>i</p>
+<p>)</p>
+<p>。取k = 2，ω = −1，由单位根反演</p>
+<p>∑</p>
+<p>i≡0(mod 2)</p>
+<p>(3</p>
+<p>i</p>
+<p>)</p>
+<p>= 1</p>
+<p>2(</p>
+<p>(1 + 1)3 + (1 −1)3)</p>
+<p>= 4.</p>
+<p>直接枚举i = 0, 2 也得</p>
+<p>(3</p>
+<p>0)</p>
+<p>+</p>
+<p>(3</p>
+<p>2)</p>
+<p>= 1 + 3 = 4。一般地，∑</p>
+<p>i≡r (mod k)</p>
+<p>(n</p>
+<p>i</p>
+<p>)</p>
+<p>= 1</p>
+<p>k</p>
+<p>∑k−1</p>
+<p>j=0 ω−rj(1 + ωj)n；当k 与</p>
+<p>模数不互素时，k−1 可能不存在，应换模数或用整数倍数的原式。该技巧用于“下标同余”的计数、生成函</p>
+<p>数取某些余数项，以及单位根反演公式的推导。</p>
+<p>1. 对序列1, 3, 5, 7, 9，判断它是否满足二阶线性递推；若满足，写出递推式。</p>
+<p>2. 用单位根反演求∑</p>
+<p>i≡1 (mod 3)</p>
+<p>(4</p>
+<p>i</p>
+<p>)</p>
+<p>，并与直接枚举对照。</p>
+<h3>50.8 习题</h3>
+<p>1. 用BM 求一个序列的最短递推式，并用Kitamasa 求第1018 项。</p>
+<p>2. 用三个NTT 模数实现任意模数卷积，与暴力对拍n≤2000 的随机数据。</p>
+<p>3. 求f(x)=x-x2 的复合逆的前10 项，并与拉格朗日反演的结果比较。</p>
+<p>4. 用Min-Max 容斥求“收集齐n 种卡片”的期望时间。</p>
+<p>5. 用单位根反演求Σ(i≡r mod k)C(n,i)。</p>
+<p>6. 实现Hirschberg，输出一组LCS，并与普通DP 的长度对拍。</p>
+<p>讲解这一组题分别对应“猜递推、任意模卷积、复合逆、期望容斥、单位根筛选、线性空间重构”。这</p>
+<p>些问题不能直接套用单一模板，应先手算小数据，再通过代码验证。</p>
+<h4>补充题（简单、中等、困难乱序）</h4>
+<p>以下6 题为OJ 题或编者自拟，难度为编者估计，顺序故意打乱；OJ 题只概述考点，细节以原题面为</p>
+<p>准。</p>
+<p>1.（中等）洛谷P4245 【模板】任意模数多项式乘法：用三个NTT 模数做CRT 计算任意模卷积。说明</p>
+<p>系数范围估算与CRT 溢出处理。</p>
+<p>2.（简单）洛谷P4091 [HEOI2016/TJOI2016] 求和：用第二类斯特林数与卷积加速求和，写出整理后</p>
+<p>的卷积式。</p>
+<p>3.（困难）自拟：多项式复合与复合逆：用拉格朗日反演求f(x) = x −x2 的复合逆前10 项。</p>
+<p>4.（简单）自拟：Min–Max 容斥：求收集齐n 种卡片的期望时间，写出容斥式。</p>
+<p>5.（困难）自拟：单位根反演：求∑</p>
+<p>i≡r (mod k)</p>
+<p>(n</p>
+<p>i</p>
+<p>)</p>
+<p>，说明滤波与卷积的关系。</p>
+<p>6.（中等）自拟：Hirschberg 算法求LCS：为什么能把空间降到O(n)？说明分治点与路径恢复。</p>
+  </div>
+  </div>
+  <div id="footer">
+    <p>Copyright &copy; Cream-CN&#x27;BLOG contributors.</p>
+    <p class="credit">Hosted on GitHub Pages</p>
+  </div>
+</div>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['\\(', '\\)']],
+        displayMath: [['\\[', '\\]']]
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      }
+    };
+  </script>
+  <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</body>
+</html>

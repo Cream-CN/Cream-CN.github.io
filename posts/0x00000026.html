@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第35章 自动机与后缀结构 - Cream-CN&#x27;BLOG</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../site.css" type="text/css">
+  <style>mjx-container { max-width: 100%; overflow-x: auto; overflow-y: hidden; }</style>
+</head>
+<body>
+<div id="container">
+  <div id="masthead">
+    <h1><a href="../index.html">Cream-CN&#x27;BLOG</a></h1>
+    <span class="tagline">元旦快乐 on 27/1/1</span>
+    <div id="langbar">语言：<strong>中文</strong> | <a href="../en/posts/0x00000026.html">English</a></div>
+    <p class="desc">Cream-CN 的个人博客</p>
+  </div>
+  <div id="mainnav">
+    <ul>
+    <li><a href="../index.html">首页</a></li>
+    <li><a href="../columns.html">专栏</a></li>
+    <li><a href="../projects.html">项目</a></li>
+    </ul>
+  </div>
+  <div id="main">
+  <div id="content" class="wide">
+<p class="note"><a href="../columns.html">← 返回专栏</a> · 信息学专栏 · <code>0x00000026</code> · 2027-01-01</p>
+<h2>第35章 自动机与后缀结构</h2>
+<h3>第八部分 字符串进阶</h3>
+<p>本部分对应大纲3.3.2。第35 章讲AC 自动机、后缀数组与SA-IS、后缀自动机、广义后缀自动机与后</p>
+<p>缀树、回文自动机、最小表示法与Lyndon 分解。扩展KMP 已在第5 章的Z 函数一节给出，两处写法一</p>
+<p>致，跨章阅读时不必重复推导。</p>
+<p>本章导引自动机与后缀结构包括AC 自动机、后缀数组、后缀自动机、回文自动机、最小表示法与</p>
+<p>Lyndon 分解。学习每个结构时均应明确状态与转移的含义。</p>
+<p>本章处理多模式串匹配、所有后缀的排序、子串的等价类与回文结构。AC 自动机是Trie+fail 指针；后</p>
+<p>缀数组把所有后缀按字典序排序；后缀自动机把子串按endpos 集合分类；回文自动机把回文串按最长回文</p>
+<p>后缀链接。它们的共同点是“把O(n2) 个子串压成O(n) 个状态”。</p>
+<h3>35.1 AC 自动机</h3>
+<p>AC 自动机把多个模式串1建成Trie，再用BFS 求fail 指针：fail[u] 指向“u 代表的串的最长真后缀，它</p>
+<p>同时是某个模式串的前缀”。匹配时沿Trie 走，失配就跳fail；每个节点还可以沿fail 链累加出现次数。</p>
+<pre><code>struct AC {
+    static const int N = 200005, C = 26;
+    int ch[N][C], fail[N], cnt[N], tot = 0;
+    void insert(const string&amp; s) {
+       int u = 0;
+       for (char c : s) {
+           int v = c - 'a';
+           if (!ch[u][v]) ch[u][v] = ++tot;
+           u = ch[u][v];
+       }
+       ++cnt[u];
+    }
+    void build() {
+       queue&lt;int&gt; q;
+       for (int c = 0; c &lt; C; ++c)
+           if (ch[0][c]) q.push(ch[0][c]);
+       while (!q.empty()) {
+           int u = q.front(); q.pop();
+           for (int c = 0; c &lt; C; ++c) {
+              int v = ch[u][c];
+              if (v) { fail[v] = ch[fail[u]][c]; q.push(v); }
+              else ch[u][c] = ch[fail[u]][c];
+           }
+       }
+    }
+    int query(const string&amp; t) {
+       int u = 0, ans = 0;
+       for (char c : t) {
+           u = ch[u][c - 'a'];
+           for (int v = u; v &amp;&amp; cnt[v] != -1; v = fail[v]) {
+              ans += cnt[v]; cnt[v] = -1;
+           }
+       }
+       return ans;
+    }
+};</code></pre>
+<p>AC 自动机的常见用法：统计每个模式串出现次数（建fail 树后做子树和）、求长度为n 且不含任何模</p>
+<p>式串的字符串数（在自动机上DP，禁止进入终止节点）、多模式串的最长公共子串（结合二分/哈希）。fail</p>
+<p>Alfred V. Aho 与Margaret J. Corasick 于1975 年提出的多模式串自动机匹配算法。</p>
+<p>树是一棵以0 为根的树，节点u 的子树就是“以u 代表的串为后缀”的所有状态。</p>
+<p>讲解AC 自动机的build 中，若某个儿子不存在，直接把它指向fail 的对应儿子，这样匹配时不用while</p>
+<p>跳fail。查询时如果每个点都沿fail 链暴力跳，最坏O(n× 模式串长度)；正确做法是建fail 树后一次子树</p>
+<p>求和。</p>
+<p>Trie 图的构建、匹配与改进见国家集训队论文《Trie 图的构建、活用与改进》[66]。</p>
+<h3>35.2 后缀数组SA</h3>
+<p>后缀数组sa[i] 表示按字典序排第i 的后缀的起始位置；rank[i] 是后缀i 的排名。倍增法把每个后缀的</p>
+<p>长度1,2,4,⋯的排名作为二元组排序；用比较排序是O(n log2 n)，用基数排序才是O(n log n)。height[i] 表</p>
+<p>示sa[i] 与sa[i-1] 的最长公共前缀，利用“height[rank[i]]≥height[rank[i-1]]-1”线性求出。</p>
+<pre><code>vector&lt;int&gt; build_sa(const string&amp; s) {
+    int n = s.size();
+    vector&lt;int&gt; sa(n), rk(n), tmp(n);
+    iota(sa.begin(), sa.end(), 0);
+    sort(sa.begin(), sa.end(),
+        [&amp;](int a, int b){ return s[a] &lt; s[b]; });
+    for (int i = 0; i &lt; n; ++i) {
+       if (i == 0 || s[sa[i]] != s[sa[i-1]]) rk[sa[i]] = i;
+       else rk[sa[i]] = rk[sa[i-1]];
+    }
+    for (int k = 1; k &lt; n; k &lt;&lt;= 1) {
+       auto cmp = [&amp;](int a, int b) {
+           if (rk[a] != rk[b]) return rk[a] &lt; rk[b];
+           int ra = a + k &lt; n ? rk[a + k] : -1;
+           int rb = b + k &lt; n ? rk[b + k] : -1;
+           return ra &lt; rb;
+       };
+       sort(sa.begin(), sa.end(), cmp);
+       tmp[sa[0]] = 0;
+       for (int i = 1; i &lt; n; ++i)
+           tmp[sa[i]] = tmp[sa[i-1]] + cmp(sa[i-1], sa[i]);
+       rk = tmp;
+    }
+    return sa;
+}
+vector&lt;int&gt; build_height(const string&amp; s, const vector&lt;int&gt;&amp; sa) {
+    int n = s.size();
+    vector&lt;int&gt; rk(n), h(n, 0);
+    for (int i = 0; i &lt; n; ++i) rk[sa[i]] = i;
+    for (int i = 0, k = 0; i &lt; n; ++i) {
+       if (rk[i] == 0) continue;
+       int j = sa[rk[i] - 1];
+       while (i + k &lt; n &amp;&amp; j + k &lt; n &amp;&amp; s[i + k] == s[j + k]) ++k;
+       h[rk[i]] = k;
+       if (k) --k;
+    }
+    return h;
+}</code></pre>
+<p>后缀数组的核心应用：两个后缀的LCP 等于height 数组在它们排名之间的最小值（RMQ）；不同子串</p>
+<p>个数为n(n+1)/2-Σheight；最长重复子串是height 的最大值；每次询问一个模式串出现次数，可以二分sa</p>
+<p>的区间。把多个串拼起来、中间加分隔符，还能求多串的最长公共子串。</p>
+<p>LCE 与确定性若只需判断两个子串是否相等，滚动哈希是概率算法，可能被构造数据卡掉；若要求严</p>
+<p>格确定性，就在后缀数组与height 数组上建RMQ：两个后缀排名之间的height 最小值就是它们的LCP，</p>
+<p>即LCE。预处理用稀疏表是O(n log n)，查询O(1)；也可以用参考文献[118] 的线性预处理、O(1) 查询的</p>
+<p>LCA/RMQ 方案。竞赛中若空间允许，稀疏表已足够；关键是不要把“哈希几乎不碰撞”写成“哈希是确定</p>
+<p>性的”。</p>
+<p>讲解SA 的倍增排序若用sort 是O(n log2 n)，用基数排序可到O(n log n)。height 的线性递推容易写</p>
+<p>错：当rk[i]==0 时不能继续用k，必须跳过；否则会越界或得到错误答案。</p>
+<p>后缀数组的构造、height 数组与常见应用见国家集训队论文《后缀数组——处理字符串的有力工具》[67]。</p>
+<h3>35.3 SA-IS：线性时间的后缀数组</h3>
+<p>倍增法求后缀数组是O(n log n)，n = 106 时约两千万次操作，还要双关键字基数排序，常数不小。SA-IS</p>
+<p>（Suﬀix Array Induced Sorting）用“诱导排序”把复杂度降到O(n)，是竞赛库中最常用的线性做法，AtCoder</p>
+<p>Library 的suffix_array 用的就是它。</p>
+<p>先把概念摆清楚。给字符串末尾补一个比所有字符都小的哨兵，保证最后一个后缀最小。</p>
+<p>• S 型后缀：s[i..] &lt; s[i + 1..]；L 型后缀反之。若s[i] = s[i + 1]，则i 的类型与i + 1 相同。哨兵所在的</p>
+<p>末位规定为S 型。</p>
+<p>• LMS 位置：i &gt; 0，s[i] 是S 型，且s[i −1] 是L 型。</p>
+<p>• LMS 子串：从某个LMS 位置到下一个LMS 位置（不含）的一段。</p>
+<p>算法分三步：</p>
+<p>1. 把所有LMS 位置按“LMS 子串”排序。先按首字符粗排（计数排序），再递归：把每个LMS 子串的</p>
+<p>排名当成新字符，长度约为原来的一半，递归调用SA-IS 得到LMS 的精确顺序。</p>
+<p>2. 用排好序的LMS 做种子，诱导出所有L 型后缀：从左往右扫已排好的数组，遇到一个L 型后缀，就</p>
+<p>把它前一位（一定是L 型）放进对应字符桶的头部。</p>
+<p>3. 再反向扫描，诱导出所有S 型后缀：从右往左扫，遇到S 型后缀，把它前一位（一定是S 型）放进对</p>
+<p>应桶的尾部。</p>
+<p>递归深度是O(log n)，每层线性，总时间O(n)，空间O(n)。下面是可以直接使用的模板，已在随机数</p>
+<p>据上与暴力对拍验证。</p>
+<pre><code>vector&lt;int&gt; sa_is(const vector&lt;int&gt;&amp; s, int upper) {
+    int n = (int)s.size();
+    if (n == 0) return {};
+    if (n == 1) return {0};
+    if (n == 2) return s[0] &lt; s[1] ? vector&lt;int&gt;{0, 1} : vector&lt;int&gt;{1, 0};
+    vector&lt;int&gt; sa(n), ls(n);
+    for (int i = n - 2; i &gt;= 0; i--)
+       ls[i] = (s[i] == s[i + 1]) ? ls[i + 1] : (s[i] &lt; s[i + 1]);
+    vector&lt;int&gt; sum_l(upper + 1), sum_s(upper + 1);
+    for (int i = 0; i &lt; n; i++) {
+       if (!ls[i]) sum_s[s[i]]++;
+       else sum_l[s[i] + 1]++;
+    }
+    for (int i = 0; i &lt;= upper; i++) {
+       sum_s[i] += sum_l[i];
+       if (i &lt; upper) sum_l[i + 1] += sum_s[i];
+    }
+    auto induce = [&amp;](const vector&lt;int&gt;&amp; lms) {
+       fill(sa.begin(), sa.end(), -1);
+       vector&lt;int&gt; buf(upper + 1);
+       copy(sum_s.begin(), sum_s.end(), buf.begin());
+       for (auto d : lms) { if (d == n) continue; sa[buf[s[d]]++] = d; }
+       copy(sum_l.begin(), sum_l.end(), buf.begin());</code></pre>
+<pre><code>       sa[buf[s[n - 1]]++] = n - 1;
+       for (int i = 0; i &lt; n; i++) {
+           int v = sa[i];
+           if (v &gt;= 1 &amp;&amp; !ls[v - 1]) sa[buf[s[v - 1]]++] = v - 1;
+       }
+       copy(sum_l.begin(), sum_l.end(), buf.begin());
+       for (int i = n - 1; i &gt;= 0; i--) {
+           int v = sa[i];
+           if (v &gt;= 1 &amp;&amp; ls[v - 1]) sa[--buf[s[v - 1] + 1]] = v - 1;
+       }
+    };
+    vector&lt;int&gt; lms_map(n + 1, -1);
+    int m = 0;
+    for (int i = 1; i &lt; n; i++)
+       if (!ls[i - 1] &amp;&amp; ls[i]) lms_map[i] = m++;
+    vector&lt;int&gt; lms;
+    lms.reserve(m);
+    for (int i = 1; i &lt; n; i++)
+       if (!ls[i - 1] &amp;&amp; ls[i]) lms.push_back(i);
+    induce(lms);
+    if (m) {
+       vector&lt;int&gt; sorted_lms;
+       sorted_lms.reserve(m);
+       for (int v : sa) if (lms_map[v] != -1) sorted_lms.push_back(v);
+       vector&lt;int&gt; rec_s(m);
+       int rec_upper = 0;
+       rec_s[lms_map[sorted_lms[0]]] = 0;
+       for (int i = 1; i &lt; m; i++) {
+           int l = sorted_lms[i - 1], r = sorted_lms[i];
+           int end_l = (lms_map[l] + 1 &lt; m) ? lms[lms_map[l] + 1] : n;
+           int end_r = (lms_map[r] + 1 &lt; m) ? lms[lms_map[r] + 1] : n;
+           bool same = true;
+           if (end_l - l != end_r - r) same = false;
+           else {
+              while (l &lt; end_l) {
+                  if (s[l] != s[r]) break;
+                  l++; r++;
+              }
+              if (l == n || s[l] != s[r]) same = false;
+           }
+           if (!same) rec_upper++;
+           rec_s[lms_map[sorted_lms[i]]] = rec_upper;
+       }
+       auto rec_sa = sa_is(rec_s, rec_upper);
+       for (int i = 0; i &lt; m; i++) sorted_lms[i] = lms[rec_sa[i]];
+       induce(sorted_lms);
+    }
+    return sa;
+}</code></pre>
+<p>调用方式：把字符串逐字符转成整数（含末尾哨兵0），upper 取最大字符值；返回的sa 含哨兵位。若</p>
+<p>不想处理哨兵，可以在原串后补一个0、其余字符加1，最后把sa 里对应哨兵的那一项删掉。</p>
+<p>与DC3 的比较：两者都是O(n)，DC3 常数更大、代码更难写；SA-IS 在实际数据上通常快2–3 倍。求</p>
+<p>出sa 后照常求rank 与height，再做RMQ 或单调栈，就能处理重复子串、本质不同子串数、最长公共子</p>
+<p>串等问题。</p>
+<p>讲解SA-IS 的易错点集中在类型数组与桶边界：ls[i] 表示“i 是S 型”，相等时必须继承ls[i+1]，</p>
+<p>直接判si &lt; si+1 会错；诱导L 型时从前往后、放进桶头，诱导S 型时从后往前、放进桶尾，方向反了结果</p>
+<p>就错。递归里的upper 是“不同LMS 子串个数减一”，不是原字符集大小，这一处最容易写错。写完先用</p>
+<p>n ≤10 的随机串与暴力对拍，再上106 测时间与空间。</p>
+<h4>习题</h4>
+<p>1. 用sa 与height 写出“本质不同子串个数”的公式，并说明为什么不会重复计数。</p>
+<p>2. 说明si = si+1 时类型必须继承，并给出一个“直接判si &lt; si+1”会算错的例子。</p>
+<p>3. 字符集大小σ = 106 时，桶数组应如何处理才能避免空间超限？</p>
+<h3>35.4 后缀自动机SAM</h3>
+<p>SAM 是一个接受所有后缀的有限自动机，每个状态代表一组endpos 相同的子串。状态有len（该状态</p>
+<p>最长子串长度）和link（后缀链接，指向最长的不在同一endpos 集合的后缀）。从起点出发的每条路径对应</p>
+<p>一个子串，不同路径对应不同子串。</p>
+<pre><code>struct SAM {
+    static const int N = 200005, C = 26;
+    int ch[N][C], link[N], len[N], cnt[N], tot = 1, last = 1;
+    SAM() { link[1] = 0; len[1] = 0; }
+    void extend(int c) {
+       int cur = ++tot; len[cur] = len[last] + 1; cnt[cur] = 1;
+       int p = last;
+       while (p &amp;&amp; !ch[p][c]) { ch[p][c] = cur; p = link[p]; }
+       if (!p) link[cur] = 1;
+       else {
+           int q = ch[p][c];
+           if (len[p] + 1 == len[q]) link[cur] = q;
+           else {
+              int clone = ++tot;
+              len[clone] = len[p] + 1;
+              memcpy(ch[clone], ch[q], sizeof(ch[q]));
+              link[clone] = link[q];
+              while (p &amp;&amp; ch[p][c] == q) {
+                  ch[p][c] = clone; p = link[p];
+              }
+              link[q] = link[cur] = clone;
+           }
+       }
+       last = cur;
+    }
+};</code></pre>
+<p>SAM 的常见应用：不同子串个数=Σ(len[v]-len[link[v]])；每个状态的出现次数= 沿link 树从叶子到根</p>
+<p>累加cnt；最长公共子串用“在SAM 上走，失配跳link”的方法；字典序第k 小子串在DAG 上DP。link</p>
+<p>树是一棵以1 为根的树，子树对应endpos 集合的包含关系。</p>
+<p>克隆时先把q 的转移与link 复制给clone，并令len[clone]=len[p]+1；再沿p 的后缀链把指向q 的转</p>
+<p>移改为指向clone，最后令link[q]=link[cur]=clone。</p>
+<p>后缀自动机的性质与题目中的用法见国家集训队论文《后缀自动机及其应用》[68]。</p>
+<h3>35.5 广义SAM 与后缀树</h3>
+<p>后缀自动机（SAM）处理单个串。多串问题有两种建法：给每个串之间插入一个从未出现的分隔符，然</p>
+<p>后按单串建SAM；或者每读完一个串就把last 重置为根，直接在原SAM 上继续插入。前者会把字符集</p>
+<p>扩大，分隔符还可能参与子串匹配；后者需要处理“转移已存在”的情况，否则会建出错误的状态。下面的</p>
+<p>写法是标准的广义SAM 插入：若当前状态已有该字符的转移，就沿着后缀链接判断能否复用，必要时克隆。</p>
+<pre><code>int ch[N][26], len[N], link[N], tot = 1, last = 1;
+int insert(int last, int c) {
+    if (ch[last][c]) {
+       int p = last, q = ch[p][c];
+       if (len[q] == len[p] + 1) return q;
+       int clone = ++tot; len[clone] = len[p] + 1;
+       memcpy(ch[clone], ch[q], sizeof(ch[q]));
+       link[clone] = link[q];
+       while (p &amp;&amp; ch[p][c] == q) ch[p][c] = clone, p = link[p];
+       link[q] = clone;
+       return clone;
+    }
+    int cur = ++tot; len[cur] = len[last] + 1;
+    int p = last;
+    while (p &amp;&amp; !ch[p][c]) ch[p][c] = cur, p = link[p];
+    if (!p) link[cur] = 1;
+    else {
+       int q = ch[p][c];
+       if (len[q] == len[p] + 1) link[cur] = q;
+       else {
+           int clone = ++tot; len[clone] = len[p] + 1;
+           memcpy(ch[clone], ch[q], sizeof(ch[q]));
+           link[clone] = link[q];
+           while (p &amp;&amp; ch[p][c] == q) ch[p][c] = clone, p = link[p];
+           link[q] = link[cur] = clone;
+       }
+    }
+    return cur;
+}</code></pre>
+<p>广义SAM 的状态数仍是O(∑ |si|)，但常数比单串SAM 大，克隆次数也更多。它最常用的三个量是：</p>
+<p>本质不同子串数∑</p>
+<p>v(lenv −lenlinkv)、每个状态的出现次数（按parent 树自底向上累加）、以及两个串的最</p>
+<p>长公共子串（在SAM 上跑，失配时沿link 跳）。</p>
+<p>后缀树是把所有后缀建成一棵压缩Trie：每个结点代表一组共享前缀的后缀，边上标一段字符串。它和</p>
+<p>SAM 是一体两面：把原串反转后建SAM，其parent 树（把link 当父亲）就是后缀树，每个SAM 状态对</p>
+<p>应后缀树的一个结点，len 对应结点的深度区间。后缀数组的height 数组则对应后缀树上相邻叶子的LCP，</p>
+<p>height 的区间最小值就是两个后缀的LCP，这也解释了“后缀数组+ST 表能O(1) 求LCP”。</p>
+<p>后缀树的价值在于把“子串”变成“树上路径”。多串的公共子串、本质不同子串计数、重复次数至少为</p>
+<p>k 的最长子串，都可以在parent 树上做一次DFS 统计。实际写的时候不必真的建出后缀树，直接在SAM</p>
+<p>的parent 树上按len 从大到小合并即可；需要按后缀顺序处理时，用后缀数组的height 加并查集，效果等</p>
+<p>价。</p>
+<p>例35.1（多串本质不同子串）对每个串重置last 建广义SAM，答案∑</p>
+<p>v(lenv −lenlinkv)，注意克隆</p>
+<p>点也计入，且不应重复统计。</p>
+<p>例35.2（多串最长公共子串）用第一个串建SAM，其余串在SAM 上跑，记录每个状态被当前串匹配</p>
+<p>到的最长长度，最后按parent 树取子树最小值、再对所有状态取最大，复杂度O(∑ |si|)。</p>
+<p>讲解广义SAM 最容易错的地方是“插入时last 没有重置”，导致第二个串的路径接在第一个串的末尾，</p>
+<p>建出的自动机接受了一堆跨串的子串。克隆点的len、link、转移三处要一起复制，漏掉转移会让后续匹配</p>
+<p>走到空状态。第三，统计出现次数时，克隆点的cnt 初始为0，只能由真实前缀点累加过来；把克隆点也置</p>
+<p>1 会重复计数。最后，后缀树与SAM 的对应关系只在“反串”下成立，正串的parent 树不是后缀树，别把</p>
+<p>方向搞反。</p>
+<p>字典树上的广义后缀自动机见国家集训队论文《后缀自动机在字典树上的拓展》[69]；后缀树的构建见</p>
+<p>《后缀树的构建》[70]。</p>
+<h3>35.6 回文自动机PAM</h3>
+<p>PAM 的每个节点代表一个本质不同的回文串，节点有len（回文长度）和fail（最长回文后缀）。初始</p>
+<p>有两个根：len=0 的偶根和len=-1 的奇根。插入字符时，从last 沿fail 找到能扩展的位置，若没有对应儿</p>
+<p>子就新建节点，并求它的fail。</p>
+<pre><code>struct PAM {
+    static const int N = 200005, C = 26;
+    int ch[N][C], fail[N], len[N], cnt[N], tot = 1, last = 0;
+    char s[N];
+    PAM() { len[0] = 0; len[1] = -1; fail[0] = 1; }
+    int getfail(int x, int i) {
+       while (i - len[x] - 1 &lt; 0 ||
+             s[i - len[x] - 1] != s[i]) x = fail[x];
+       return x;
+    }
+    void extend(int i) {
+       int c = s[i] - 'a';
+       int p = getfail(last, i);
+       if (!ch[p][c]) {
+           int cur = ++tot; len[cur] = len[p] + 2;
+           if (len[cur] == 1) fail[cur] = 0;
+           else {
+              int q = getfail(fail[p], i);
+              fail[cur] = ch[q][c];
+           }
+           ch[p][c] = cur;
+       }
+       last = ch[p][c]; ++cnt[last];
+    }
+};</code></pre>
+<p>PAM 的常见应用：本质不同回文串个数=tot-2（tot 为含两个根的节点总数）；每个回文串出现次数=</p>
+<p>沿fail 树累加cnt；最长回文后缀、回文分割DP、双回文串。PAM 的节点数不超过n+2，转移数不超过n，</p>
+<p>空间O(n× 字符集)。</p>
+<p>讲解PAM 的两个根很关键：偶根len=0，奇根len=-1。getfail 时用i-len[x]-1 判断，奇根能让单字符</p>
+<p>回文也成立。新建节点时，若长度是1，fail 指向偶根；否则从fail[p] 继续找。</p>
+<h4>35.6.1 回文划分数与series link</h4>
+<p>长度为n 的串至多有n 个本质不同的非空回文子串（含空串至多n + 1 个）[116]，所以PAM 的节点</p>
+<p>数是O(n)。但若要用PAM 求最小回文划分</p>
+<p>dp[i] =min s[j+1..i]为回文dp[j] + 1,</p>
+<p>在每个位置枚举所有回文后缀，最坏会退化到O(n2)。series link 把后缀链按“相邻回文长度差”分组：对</p>
+<p>节点v 定义</p>
+<p>diff[v] = len[v] −len[fail[v]],</p>
+<p>若diff[v] = diff[fail[v]]，令seriesLink[v] = seriesLink[fail[v]]，否则令seriesLink[v] = fail[v]。建树</p>
+<p>时随新节点一起计算：</p>
+<pre><code>diff[cur] = len[cur] - len[fail[cur]];
+if (diff[cur] == diff[fail[cur]])
+    seriesLink[cur] = seriesLink[fail[cur]];
+else
+    seriesLink[cur] = fail[cur];</code></pre>
+<p>两个根需预先初始化（通常令它们的diff 为0，seriesLink 指向自身）。同一系列内的回文长度构成</p>
+<p>等差数列，沿一条后缀回文链只会经过O(log n) 个系列。利用这一性质，按系列而不是按单个回文维护dp</p>
+<p>的最小值，就能把回文划分与回文划分数DP 降到O(n log n)；若在内层重新逐节点沿fail 跳，复杂度会</p>
+<p>退回O(n2)。</p>
+<p>讲解series link 不是另一个自动机，只是PAM 后缀链上的一层批量优化。做题时先确认“DP 转移只</p>
+<p>依赖回文后缀长度”，再用系列批量取最小值；若只问最长回文后缀、回文出现次数或本质不同回文数，普</p>
+<p>通PAM 已经足够，不必强行加series link。</p>
+<p>回文树的结构与常见应用见国家集训队论文《回文树及其应用》[71]；series link 与回文划分的原始讨</p>
+<p>论见参考文献[117]。</p>
+<h3>35.7 最小表示法与Lyndon 分解</h3>
+<p>最小表示法求一个循环串的字典序最小起点。Booth 算法用两个起点2i,j 和长度k 比较，失配时把较大</p>
+<p>起点跳过k+1，O(n)。Lyndon 分解把字符串3拆成若干Lyndon 串（严格小于所有真后缀的串），Duval 算</p>
+<p>法O(n)。</p>
+<pre><code>int booth(const string&amp; s) {
+    int n = s.size();
+    string t = s + s;
+    int i = 0, j = 1, k = 0;
+    while (i &lt; n &amp;&amp; j &lt; n &amp;&amp; k &lt; n) {
+       char a = t[i + k], b = t[j + k];
+       if (a == b) ++k;
+       else {
+           if (a &gt; b) i = i + k + 1;
+           else j = j + k + 1;
+           if (i == j) ++j;
+           k = 0;
+       }
+    }
+    return min(i, j);
+}</code></pre>
+<p>Duval 算法[113]：维护4当前Lyndon 串的起点i，用j,k 比较；若s[k]==s[j] 继续，若s[k]&lt;s[j] 则周期</p>
+<p>延长，若s[k]&gt;s[j] 则把前面的Lyndon 串输出。Lyndon 分解可用于最小表示、字符串周期、后缀数组的构</p>
+<p>造。</p>
+<pre><code>vector&lt;string&gt; duval(const string&amp; s) {
+    int n = s.size(), i = 0;
+    vector&lt;string&gt; res;
+    while (i &lt; n) {
+       int j = i + 1, k = i;
+       while (j &lt; n &amp;&amp; s[k] &lt;= s[j]) {
+           if (s[k] &lt; s[j]) k = i;
+           else ++k;
+           ++j;
+       }
+       while (i &lt;= k) {
+           res.push_back(s.substr(i, j - k));
+           i += j - k;
+       }
+    }</code></pre>
+<p>Kellogg S. Booth，1980 年提出循环串最小字典序表示算法。</p>
+<p>Roger C. Lyndon，美国数学家，Lyndon 词以其姓氏命名。</p>
+<p>Jean-Pierre Duval，1983 年提出Lyndon 分解算法。</p>
+<pre><code>    return res;
+}</code></pre>
+<p>算法中j −k 是当前Lyndon 串的周期（也是每次输出的长度）。内层比较结束时，若s[k] &gt; s[j]，就把</p>
+<p>已经确定的最长Lyndon 串按周期重复输出，直到起点越过k；i, j 单调右移，因此总时间O(n)、额外空间</p>
+<p>O(1)（不计输出）。这一分解与第35.8 节的Lyndon 树、Runs 定理直接相连：把Lyndon 词按“标准分解”</p>
+<p>递归拆成两个Lyndon 词，得到的二叉树就是Lyndon 树；run 的L-root 正是这棵树上的节点。</p>
+<p>讲解Booth 的返回值是起点下标，不是最小串本身。比较时用t=s+s，长度只看前n 个；失配后跳过</p>
+<p>k+1 个位置，因为这一段不可能是更优起点。</p>
+<p>最小表示法与循环同构见国家集训队论文《浅析“最小表示法”思想在字符串循环同构问题中的应用》</p>
+<p>[72]；Lyndon 分解见《浅谈Lyndon 分解》[73]。</p>
+<h3>35.8 前沿字符串理论：Runs、压缩索引与细粒度复杂性</h3>
+<p>前面各节解决的是“给定一个串，如何在O(n) 或O(n log n) 内建结构并查询”。这一节换一个方向：字</p>
+<p>符串的结构本身能压缩到什么程度？哪些重复是“极大”的？为什么有些平方级算法不能再降？这三问分别</p>
+<p>对应Runs 定理、string attractor 与细粒度复杂性。</p>
+<h4>35.8.1 Runs 定理与Lyndon 根</h4>
+<p>定义35.1（run）一个run 是三元组(l, r, p)，满足p 是子串s[l..r] 的最小周期、长度r −l + 1 ≥2p，</p>
+<p>并且不能向左或向右扩展仍保持周期p。比值(r −l + 1)/p 称为它的指数。例如banana 中anana 是长度5、</p>
+<p>周期2、指数2.5 的run。</p>
+<p>定理35.1（Runs 定理）[115] 对长度为n 的串，run 的个数ρ(n) 与所有run 的指数之和σ(n) 满足</p>
+<p>ρ(n) &lt; n,σ(n) &lt; 3n.</p>
+<p>ρ(n) &lt; n 由Kolpakov 与Kucherov 在1999 年证明并给出O(n) 算法[114]；Bannai 等人在2015 年用</p>
+<p>Lyndon 根给出新证明，并给出不依赖Lempel–Ziv 分解的O(n) runs 枚举算法。</p>
+<p>证明的核心对象是L-root：若run (l, r, p) 的周期为p，它内部一定包含长度恰为p 的Lyndon 子串。</p>
+<p>对每个run，在两种相反的字母序中选定与右边界比较相符的一种；该run 的L-root 恰好是所选字母序下</p>
+<p>某个位置的“最长Lyndon 前缀”，也就是Lyndon 树上的一个节点。把每个run 关联到它的L-root 起始</p>
+<p>位置（去掉最左的一个），不同run 得到的位置集合互不相交，且位置1 不属于任何集合，于是所有集合大</p>
+<p>小之和不超过n −1；而每个run 至少贡献一个位置，故run 的总数小于n。这个证明同时给出线性时间的</p>
+<p>runs 枚举，并支持在O(1) 时间内回答2-period query：给定区间，返回其中不超过区间长度一半的最小周</p>
+<p>期（若存在）[115]。</p>
+<p>竞赛中，runs 是处理所有“重复结构”的统一入口。NOI 2016《优秀的拆分》要数形如AA 的相邻平</p>
+<p>方串拆分：直接枚举起点用哈希是O(n2)，而每个平方串都落在唯一一个最小周期等于自身最小周期的run</p>
+<p>中；先线性枚举所有run，再用LCP/LCS 求每个run 内平方串的起点范围，就能在O(n log n) 时间内完成</p>
+<p>统计。类似的还有重复串计数、回文串组合与后缀结构构造。</p>
+<h4>35.8.2 String attractor 与压缩索引</h4>
+<p>定义35.2（string attractor）对串S[1..n]，位置集合Γ ⊆[1, n] 称为string attractor，若每个不同的</p>
+<p>子串S[i..j] 都存在一次出现S[i′..j′] = S[i..j]，使得某个p ∈Γ 落在[i′, j′] 中。最小可能的|Γ| 记为γ(S)。</p>
+<p>String attractor 把几种常见的“重复性度量”放到同一个坐标里：LZ77 分解的规模z、语法压缩（straight-</p>
+<p>line program）规模g、Burrows–Wheeler 变换的run 数r、macro scheme 规模b，任何一种压缩器的输出都</p>
+<p>可以构造出大小与其输出规模同阶的attractor；反过来，一个大小为γ 的attractor 可以支撑随机访问与压</p>
+<p>缩索引[119][120]。因此γ 可以看作“串的重复性”的统一下界尺度。它的代价是计算困难：求最小attractor</p>
+<p>是NP-hard；即使只要求捕获长度至多k 的所有子串，k ≥3 时判定问题也是NP-complete[119][120]。</p>
+<p>对竞赛的启示不是去实现NP-hard 算法，而是理解压缩结构的来源：后缀树、后缀自动机、LZ、BWT</p>
+<p>与语法压缩都在用不同方式选择“覆盖所有子串的锚点”。遇到“给一个被压缩表示的串，要求定位/计数/随</p>
+<p>机访问”的题，先问压缩表示提供了哪类锚点与哪类查询，而不是把原串展开。</p>
+<h4>35.8.3 细粒度复杂性与SETH</h4>
+<p>前面两节说明有些字符串结构可压到线性，但另一些经典问题似乎必须平方级。细粒度复杂性为这种直</p>
+<p>觉提供条件下界。强指数时间假设（SETH）断言：对任意ε &gt; 0，存在k ≥3，使k-SAT 不存在O((2 −ε)n)</p>
+<p>时间算法。Backurs 与Indyk 在STOC 2015 证明：若SETH 成立，一般编辑距离不能在O(n2−ε) 时间内</p>
+<p>求出[121]；Abboud、Backurs 与Vassilevska Williams 对LCS 给出同类结果[122]。因此，一般字符串的</p>
+<p>编辑距离/LCS 的O(n2) DP 不是“没想到优化”，而是在SETH 下接近最优。</p>
+<p>这带来两条做题准则。第一，遇到大范围字符串编辑距离，若没有小编辑距离、小字母表、重复串或压</p>
+<p>缩表示等额外结构，不要期待多项式降次，应该考虑O(n2) 的常数优化、分块或按题目特殊条件改写。第</p>
+<p>二，条件下界只否定“对所有输入都更快”的算法；利用输入结构（例如runs 少、串是周期串、失配数小）</p>
+<p>仍然可以突破平方级，这也正是Runs 定理与压缩索引的价值。更一般的SETH/OV/APSP 讨论见59.3.8</p>
+<p>节。</p>
+<h4>35.8.4 学习路线</h4>
+<p>建议按以下顺序把字符串前沿串起来：5.1 节的Fine–Wilf 周期引理→35.7 节的Lyndon 分解与Duval</p>
+<p>算法→本节Runs 定理→35.6.1 节的series link 与回文划分→string attractor 与压缩索引→SETH 下</p>
+<p>的编辑距离/LCS 下界。前两步给出“局部周期”的语言，第三步把局部周期压到线性个run，第四步说明</p>
+<p>回文链也能按等差系列压缩，最后两步把“压缩”和“下界”合到一张图里。</p>
+<h3>35.9 习题</h3>
+<p>1. 用AC 自动机统计每个模式串出现次数。</p>
+<p>2. 用后缀数组求不同子串个数与最长重复子串。</p>
+<p>3. 用SAM 求两个串的最长公共子串。</p>
+<p>4. 用PAM 求本质不同回文串个数。</p>
+<p>5. 用Booth 求循环串最小表示。</p>
+<p>6. 用Duval 做Lyndon 分解。</p>
+<p>7. 证明长度为n 的串至多有n 个本质不同的非空回文子串，并说明PAM 的节点数为什么是O(n)。</p>
+<p>8. 对banana 列出所有run，验证其指数之和小于3n。</p>
+<p>9. 说明string attractor 为什么能同时为LZ77 与BWT 提供统一的重复性度量，并解释为什么求最小</p>
+<p>attractor 是NP-hard 不影响它在压缩索引中的使用。</p>
+<p>讲解这组题代码量较大，建议先写暴力对拍，再上模板。SA/SAM 的数组大小要开2n；PAM 的字符</p>
+<p>集大时用map。</p>
+<h4>补充题（简单、中等、困难乱序）</h4>
+<p>以下10 题来自洛谷、AtCoder 与编者自拟，难度为编者估计，顺序故意打乱；OJ 题只概述考点，细节</p>
+<p>以原题面为准。</p>
+<p>1.（中等）洛谷P3804 【模板】后缀自动机（SAM）：求所有出现次数大于1 的子串中“出现次数× 子</p>
+<p>串长度”的最大值。写出SAM 的parent 树，按长度桶排序后自底向上合并endpos 大小。</p>
+<p>2.（简单）洛谷P3808 【模板】AC 自动机（简单版）：给定若干模式串和一个文本串，求有多少个不同</p>
+<p>的模式串在文本串中出现过。用fail 树打标记后沿文本串走一遍，注意同一模式串只计一次。</p>
+<p>3.（困难）洛谷P2178 [NOI2015] 品酒大会：对每个r = 0, 1, . . . , n −1，统计有多少对后缀的LCP 至</p>
+<p>少为r，以及这些后缀对应权值乘积的最大值。用后缀数组与DSU 按LCP 从大到小合并，维护集合</p>
+<p>大小、最大值与最小值。</p>
+<p>4.（简单）洛谷P3809 【模板】后缀排序（SA）：对字符串的所有非空后缀按字典序排序并输出起始位</p>
+<p>置。实现倍增SA 与计数排序，说明为什么每轮按第二关键字排序后第一关键字已经有序。</p>
+<p>5.（中等）洛谷P3649 [APIO2014] 回文串：求所有回文子串中“出现次数× 长度”的最大值。用PAM</p>
+<p>建出所有本质不同回文串，沿fail 链从长到短累加出现次数。</p>
+<p>6.（困难）自拟：string attractor 的构造与下界：对串S = anban 求最小string attractor 大小γ(S)，</p>
+<p>并证明你的答案；再对一般串说明如何由LZ77 短语边界构造大小O(z) 的attractor（z 为LZ77 短语</p>
+<p>数），解释为什么反向不等式一般不成立。</p>
+<p>7.（简单）洛谷P13270【模板】最小表示法：求字符串所有循环同构串中字典序最小的一个。用Booth/-</p>
+<p>Duval 思想在O(n) 内完成，并说明为什么不能对每个起点做O(n) 比较。</p>
+<p>8.（困难）洛谷P1117 [NOI2016] 优秀的拆分：统计一个串的所有子串中能写成AABB（A, B 非空）的</p>
+<p>拆分总数。用后缀数组/LCP 枚举平方串的周期位置，差分统计每个位置作为AA 结尾/开头的方案数；</p>
+<p>说明答案为什么可能超过32 位。</p>
+<p>9.（中等）洛谷P4248 [AHOI2013] 差异：求∑</p>
+<p>1≤i&lt;j≤n(len(Ti) + len(Tj) −2 lcp(Ti, Tj))。前半部分可</p>
+<p>直接求和，后半部分用后缀数组与单调栈计算所有后缀对的LCP 之和。</p>
+<p>10.（困难）AtCoder ABC213 F Common Prefixes：对每个后缀Sk，求它与所有后缀的最长公共前</p>
+<p>缀之和。用后缀数组求出相邻LCP 后，分别向左、向右用单调栈计算每个位置作为最小值的贡献。</p>
+  </div>
+  </div>
+  <div id="footer">
+    <p>Copyright &copy; Cream-CN&#x27;BLOG contributors.</p>
+    <p class="credit">托管于 GitHub Pages</p>
+  </div>
+</div>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['\\(', '\\)']],
+        displayMath: [['\\[', '\\]']]
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      }
+    };
+  </script>
+  <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</body>
+</html>

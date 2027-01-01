@@ -1,0 +1,329 @@
+<h3>第二部分 数据结构</h3>
+<p>本部分对应大纲2.3 的区间结构。第4 章讲树状数组与线段树：懒标记与区间修改、动态开点与权值线</p>
+<p>段树、线段树合并与分裂、树状数组的区间修改与倍增定位、ST 表，以及区间最值操作与历史最值；树套</p>
+<p>树一节属NOI 级，用于二维问题的通用处理。大纲2.3 的其余条目分布在后文：字典树与序列自动机在第</p>
+<p>5 章，并查集在第8 章与第19 章，单调队列在第31 章，平衡树与可持久化结构在第34 章，可合并堆在第</p>
+<p>58 章。</p>
+<p>本章导引本章讲树状数组与线段树：先给出单点修改、区间查询的基本形式，再依次加入懒标记、动</p>
+<p>态开点、权值线段树、线段树合并与分裂、树状数组的区间修改与二维推广、ST 表与树套树。线段树把区</p>
+<p>间拆成O(log n) 个节点，靠懒标记沿树传递修改；树状数组以更小的常数完成同类操作，代价是只能处理</p>
+<p>可减的运算。选用哪种结构取决于所维护信息的合并方式与允许的操作类型，区间形式本身不足以决定。</p>
+<h3>4.1 树状数组与线段树的基本形式</h3>
+<p>两类结构处理同一类问题：在O(log n) 时间内完成单点修改与前缀（区间）查询。在线段树上引入懒</p>
+<p>标记之后，区间修改也可以做到O(log n)，代价是常数与代码量；树状数组的常数更小，但只适用于可减的</p>
+<p>运算。</p>
+<h4>4.1.1 树状数组</h4>
+<p>树状数组把下标i 的信息存放在由i 的最低二进制位决定的区间上：lowbit(i) = i&amp;(−i)，节点i 管辖</p>
+<p>(i −lowbit(i), i]。单点修改沿i ←i + lowbit(i) 向上更新，前缀查询沿i ←i −lowbit(i) 向下累加，两个方</p>
+<p>向都只有O(log n) 步。</p>
+<pre><code>struct BIT {
+    int n; vector&lt;long long&gt; c;
+    BIT(int n): n(n), c(n + 1, 0) {}
+    void add(int i, long long v) {
+       for (; i &lt;= n; i += i &amp; -i) c[i] += v;
+    }
+    long long sum(int i) const {
+                                     // 前缀和[1, i]
+       long long s = 0;
+       for (; i &gt; 0; i -= i &amp; -i) s += c[i];
+       return s;
+    }
+    long long range(int l, int r) const { return l &gt; r ? 0 : sum(r) - sum(l - 1); }
+};</code></pre>
+<p>讲解树状数组要求运算可减：[l, r] 的和由两个前缀和相减得到，区间最大值不能这样求，除非另建结</p>
+<p>构。把树状数组建在差分数组上，得到“区间加、单点查”，写法见4.5 节。</p>
+<h4>4.1.2 线段树</h4>
+<p>线段树把区间递归二分，每个节点对应一段连续下标，根为[1, n]，叶子为单点；节点存该段的和，合</p>
+<p>并信息即两个儿子之和相加。建树O(n)，单点修改与区间查询各O(log n)。</p>
+<pre><code>struct SegTree {
+    int n; vector&lt;long long&gt; sum;
+    SegTree(int n): n(n), sum(4 * n + 4, 0) {}
+    void build(int p, int l, int r, const vector&lt;int&gt;&amp; a) {
+       if (l == r) { sum[p] = a[l]; return; }
+       int mid = (l + r) &gt;&gt; 1;
+       build(p &lt;&lt; 1, l, mid, a); build(p &lt;&lt; 1 | 1, mid + 1, r, a);
+       sum[p] = sum[p &lt;&lt; 1] + sum[p &lt;&lt; 1 | 1];
+    }
+    void update(int p, int l, int r, int x, int v) {
+       if (l == r) { sum[p] = v; return; }
+       int mid = (l + r) &gt;&gt; 1;
+       if (x &lt;= mid) update(p &lt;&lt; 1, l, mid, x, v);</code></pre>
+<pre><code>       else update(p &lt;&lt; 1 | 1, mid + 1, r, x, v);
+       sum[p] = sum[p &lt;&lt; 1] + sum[p &lt;&lt; 1 | 1];
+    }
+    long long query(int p, int l, int r, int ql, int qr) const {
+       if (ql &lt;= l &amp;&amp; r &lt;= qr) return sum[p];
+       int mid = (l + r) &gt;&gt; 1; long long s = 0;
+       if (ql &lt;= mid) s += query(p &lt;&lt; 1, l, mid, ql, qr);
+       if (qr &gt; mid) s += query(p &lt;&lt; 1 | 1, mid + 1, r, ql, qr);
+       return s;
+    }
+};</code></pre>
+<p>讲解递归线段树的常数约为树状数组的两倍，空间为4n。只做单点修改与前缀查询时选树状数组；需</p>
+<p>要区间修改、区间最值，或合并顺序敏感的信息（矩阵、线性基、字符串哈希）时选线段树。以下各节讨论</p>
+<p>懒标记与这些扩展。</p>
+<p>证明单次区间查询访问O(log n) 个结点。线段树的深度为⌈log2 n⌉+ 1。在任意一层，查询区间[ql, qr]</p>
+<p>与结点区间的关系只有三种：完全覆盖、完全不相交、部分相交。完全覆盖的结点被整段返回，不再向下；</p>
+<p>完全不相交的结点被剪掉；部分相交的结点最多有两个（分别越过左、右边界）。因此每层至多递归进入两</p>
+<p>个部分相交结点，并向答案贡献至多两个整段结点，总访问数为O(log n)。单点修改每层只进入一个儿子，</p>
+<p>经过的结点数为深度O(log n)。建树访问每个结点一次，为O(n)。□</p>
+<p>线段树在区间查询、多标记与动态开点上的用法见国家集训队论文《线段树的应用》[29]。</p>
+<h3>4.2 线段树懒标记与区间修改</h3>
+<p>区间加、区间求和是懒标记的入门模型。每个节点维护sum 和lazy：sum 是这段区间的和，lazy 是“已</p>
+<p>经加到整个区间、但还没下传给儿子”的增量。修改时若当前区间被完全覆盖，就打lazy；否则先下传，再</p>
+<p>递归，最后合并。</p>
+<pre><code>struct SegTree {
+    int n;
+    vector&lt;long long&gt; sum, lazy;
+    SegTree(int n): n(n), sum(4*n+4), lazy(4*n+4) {}
+    void build(int p, int l, int r, vector&lt;int&gt;&amp; a) {
+       if (l == r) { sum[p] = a[l]; return; }
+       int mid = (l + r) &gt;&gt; 1;
+       build(p&lt;&lt;1, l, mid, a); build(p&lt;&lt;1|1, mid+1, r, a);
+       sum[p] = sum[p&lt;&lt;1] + sum[p&lt;&lt;1|1];
+    }
+    void apply(int p, int l, int r, long long v) {
+       sum[p] += v * (r - l + 1); lazy[p] += v;
+    }
+    void push(int p, int l, int r) {
+       if (!lazy[p] || l == r) return;
+       int mid = (l + r) &gt;&gt; 1;
+       apply(p&lt;&lt;1, l, mid, lazy[p]);
+       apply(p&lt;&lt;1|1, mid+1, r, lazy[p]);
+       lazy[p] = 0;
+    }
+    void add(int p, int l, int r, int ql, int qr, long long v) {
+       if (ql &lt;= l &amp;&amp; r &lt;= qr) { apply(p, l, r, v); return; }
+       push(p, l, r);
+       int mid = (l + r) &gt;&gt; 1;
+       if (ql &lt;= mid) add(p&lt;&lt;1, l, mid, ql, qr, v);
+       if (qr &gt; mid) add(p&lt;&lt;1|1, mid+1, r, ql, qr, v);
+       sum[p] = sum[p&lt;&lt;1] + sum[p&lt;&lt;1|1];
+    }</code></pre>
+<pre><code>    long long query(int p, int l, int r, int ql, int qr) {
+       if (ql &lt;= l &amp;&amp; r &lt;= qr) return sum[p];
+       push(p, l, r);
+       int mid = (l + r) &gt;&gt; 1; long long ans = 0;
+       if (ql &lt;= mid) ans += query(p&lt;&lt;1, l, mid, ql, qr);
+       if (qr &gt; mid) ans += query(p&lt;&lt;1|1, mid+1, r, ql, qr);
+       return ans;
+    }
+};</code></pre>
+<p>懒标记的难点是“标记的含义”和“下传顺序”。区间加、区间乘混合时，乘的标记会改变加的标记。设</p>
+<p>节点当前维护的变换为x 7→mx + a：整体乘v 时，和、m、a 同时乘v；整体加v 时，区间和增加v · 长度，</p>
+<p>a 增加v。下传给儿子时，应先应用父节点的乘法，再应用加法，顺序颠倒会使加法量被错误放大。区间赋</p>
+<p>值会把此前的加、乘标记清空，需要额外维护“是否存在赋值标记”。写代码前应列出每种操作对区间和与</p>
+<p>全部标记的复合规则，不应在实现过程中临时猜测标记语义。</p>
+<p>讲解懒标记不仅用于暂存修改，还必须支持合并、下传与清空。若一个标记无法在O(1) 内合并到儿子</p>
+<p>的标记上，就不能用普通懒标记，考虑Segment Tree Beats 或暴力重构。</p>
+<h3>4.3 动态开点与权值线段树</h3>
+<p>当值域很大（如109）但实际出现的数不多时，不必建满4n 的线段树，可以动态开点：每个节点只在</p>
+<p>需要时创建，左右儿子用数组下标存。单点修改/区间查询的复杂度仍是O(log V )，空间O(操作数log V)。</p>
+<pre><code>struct Node { int lc = 0, rc = 0; long long sum = 0; };
+vector&lt;Node&gt; tr(1);
+void update(int &amp;p, int l, int r, int pos, long long val) {
+    if (!p) { p = tr.size(); tr.push_back(Node()); }
+    if (l == r) { tr[p].sum += val; return; }
+    int mid = (l + r) &gt;&gt; 1;
+    if (pos &lt;= mid) update(tr[p].lc, l, mid, pos, val);
+    else update(tr[p].rc, mid+1, r, pos, val);
+    tr[p].sum = tr[tr[p].lc].sum + tr[tr[p].rc].sum;
+}
+long long query(int p, int l, int r, int ql, int qr) {
+    if (!p || qr &lt; l || r &lt; ql) return 0;
+    if (ql &lt;= l &amp;&amp; r &lt;= qr) return tr[p].sum;
+    int mid = (l + r) &gt;&gt; 1;
+    return query(tr[p].lc, l, mid, ql, qr)
+        + query(tr[p].rc, mid+1, r, ql, qr);
+}</code></pre>
+<p>权值线段树把“下标”换成“数值”，每个节点维护该数值区间内数的个数/和。查询第k 小时，看左儿</p>
+<p>子的计数是否≥k：是就往左，否则k 减去左计数往右。它常与动态开点、主席树、线段树合并结合。</p>
+<p>讲解动态开点的数组要开到“操作数×log V”，不应只开n。权值线段树查询第k 小时，k 是从1 开始</p>
+<p>的；若数值有负数，先离散化或把值域平移。</p>
+<h3>4.4 线段树合并与分裂</h3>
+<p>线段树合并把两棵动态开点线段树合并成一棵：若一个节点为空，直接返回另一个；否则递归合并左右</p>
+<p>儿子，最后合并信息。总复杂度是“两棵树的重叠节点数”，在树上每个点只合并一次时是O(n log n)。</p>
+<pre><code>int merge(int a, int b, int l, int r) {
+    if (!a || !b) return a + b;
+    if (l == r) { tr[a].sum += tr[b].sum; return a; }
+    int mid = (l + r) &gt;&gt; 1;
+    tr[a].lc = merge(tr[a].lc, tr[b].lc, l, mid);</code></pre>
+<pre><code>    tr[a].rc = merge(tr[a].rc, tr[b].rc, mid+1, r);
+    tr[a].sum = tr[tr[a].lc].sum + tr[tr[a].rc].sum;
+    return a;
+}</code></pre>
+<p>线段树分裂按排名/值域把一棵树拆成两棵，常用于“可持久化序列”“区间排序”等题。分裂时把前k</p>
+<p>个元素留在原树，其余分到新树；若k 落在某个节点中间，要新建节点并递归。</p>
+<p>讲解合并的复杂度是O(重叠节点数)，与O(log V ) 无关。若每次把小树合并到大树，借助启发式合并</p>
+<p>可得到O(n log2 n) 的上界；若在线段树合并树的每个合并位置只处理一次，总复杂度为O(n log V )。</p>
+<h3>4.5 树状数组进阶：区间修改、二维、倍增</h3>
+<p>4.1.1 节的结构BIT 只支持单点加与前缀和，本节的RangeBIT 在它之上再包两层。区间加、区间和需</p>
+<p>要两个树状数组：用差分数组d，区间加变成d[l]+=v,d[r+1]-=v；区间和用Σa[i]=Σd[j]*(i-j+1) 拆成两个</p>
+<p>前缀和。二维树状数组把一维的lowbit 套到另一维，支持单点加、子矩阵和。</p>
+<pre><code>struct RangeBIT {
+    int n; BIT b1, b2;
+    RangeBIT(int n): n(n), b1(n), b2(n) {}
+    void add(int l, int r, long long v) {
+       b1.add(l, v); b1.add(r+1, -v);
+       b2.add(l, v*(l-1)); b2.add(r+1, -v*r);
+    }
+    long long pre(int x) { return b1.sum(x)*x - b2.sum(x); }
+    long long sum(int l, int r) { return pre(r) - pre(l-1); }
+};</code></pre>
+<p>树状数组上倍增可以O(log n) 找“前缀和≤k 的最大下标”，常用于权值树状数组求第k 小。写法是从</p>
+<p>高位到低位试填，维护当前前缀和；若加上t[nxt] 仍≤k 就跳。</p>
+<p>讲解区间修改/区间和的两个BIT 公式容易记混：b1 维护d，b2 维护d*(i-1)。写完用长度为1、2 的</p>
+<p>数组手算一遍，确认前缀和公式。</p>
+<h3>4.6 ST 表与稀疏表推广</h3>
+<p>ST 表用于可重复贡献的区间查询（最大值、最小值、gcd、按位或）。预处理st[k][i] 表示从i 开始、长</p>
+<p>度2k 的区间信息；查询[l,r] 时取k=log2(r-l+1)，答案为merge(st[k][l],st[k][r-2k+1])。</p>
+<pre><code>int lg[N], st[20][N];
+void build(int n, vector&lt;int&gt;&amp; a) {
+    lg[1] = 0;
+    for (int i = 2; i &lt;= n; ++i) lg[i] = lg[i&gt;&gt;1] + 1;
+    for (int i = 1; i &lt;= n; ++i) st[0][i] = a[i];
+    for (int k = 1; (1&lt;&lt;k) &lt;= n; ++k)
+       for (int i = 1; i + (1&lt;&lt;k) - 1 &lt;= n; ++i)
+           st[k][i] = max(st[k-1][i], st[k-1][i + (1&lt;&lt;(k-1))]);
+}
+int query(int l, int r) {
+    int k = lg[r - l + 1];
+    return max(st[k][l], st[k][r - (1&lt;&lt;k) + 1]);
+}</code></pre>
+<p>ST 表不支持修改；若需要修改，用线段树。二维ST 表可以查询子矩阵最值，空间O(nm log n log m)，</p>
+<p>适合n,m 都不大的题。稀疏表也可用于树上LCA（Euler 序+RMQ）。</p>
+<p>讲解ST 表的查询区间可以重叠，所以最大值/gcd 可以直接取两个块；但区间和不能这样查，因为重</p>
+<p>叠部分会被算两次。</p>
+<h3>4.7 树套树：二维问题的通用解法</h3>
+<p>一维结构只能回答一个维度上的偏序。遇到“下标在[l, r] 内、值在[x, y] 内”的计数，或“带修改的区</p>
+<p>间第k 小”，就要把两个一维结构叠起来：外层管下标，内层管值域，这种结构称为树套树。最常用的组合</p>
+<p>是树状数组套权值线段树：外层BIT 的每个结点挂一棵动态开点的权值线段树，表示该BIT 区间内所有数</p>
+<p>的值域分布。</p>
+<p>单点修改时，沿BIT 的lowbit 链走O(log n) 个结点，每个结点在权值线段树上做一次单点加，共</p>
+<p>O(log2 n)。查询前缀[1, p] 中值落在[x, y] 的个数，同样走O(log n) 个结点，每个结点在权值线段树上区间</p>
+<p>求和；区间[l, r] 的答案由两个前缀相减。每个位置会落进O(log n) 棵内层树，每棵内层树只开O(log V ) 个</p>
+<p>结点，因此结点总数是O(n log n log V )，n = 105 时要按两千万个结点预留，必须动态开点，不能按四倍空</p>
+<p>间建满。</p>
+<pre><code>int rt[N], sum[N*200], ls[N*200], rs[N*200], tot;
+void add(int &amp;p, int l, int r, int x, int v) {
+    if (!p) p = ++tot;
+    sum[p] += v;
+    if (l == r) return;
+    int mid = (l + r) &gt;&gt; 1;
+    if (x &lt;= mid) add(ls[p], l, mid, x, v);
+    else add(rs[p], mid + 1, r, x, v);
+}
+int qry(int p, int l, int r, int ql, int qr) {
+    if (!p) return 0;
+    if (ql &lt;= l &amp;&amp; r &lt;= qr) return sum[p];
+    int mid = (l + r) &gt;&gt; 1, res = 0;
+    if (ql &lt;= mid) res += qry(ls[p], l, mid, ql, qr);
+    if (qr &gt; mid) res += qry(rs[p], mid + 1, r, ql, qr);
+    return res;
+}
+void modify(int i, int x, int v) {
+                                       // position i, value x, delta v
+    for (; i &lt;= n; i += i &amp; -i) add(rt[i], 1, m, x, v);
+}
+int prefix(int i, int ql, int qr) {
+                                       // count in [1,i], values in [ql,qr]
+    int res = 0;
+    for (; i &gt; 0; i -= i &amp; -i) res += qry(rt[i], 1, m, ql, qr);
+    return res;
+}</code></pre>
+<p>带修区间第k 小是它的直接应用：二分答案x，统计[l, r] 内不超过x 的个数，不足k 就抬高下界，否</p>
+<p>则压低上界，外层多一个log。更好的写法是在权值线段树上直接二分：把[l, r] 对应的O(log n) 个根同时</p>
+<p>往下走，每次累加左儿子的和，若不足k 就整体走右儿子并把k 减去它，一次询问O(log2 n)。</p>
+<p>另一类组合是线段树套平衡树：外层线段树管下标区间，每个结点挂一棵平衡树管该区间的值，能回答</p>
+<p>区间第k 小、区间前驱后继、区间排名。它比BIT 套线段树更通用，但常数更大，空间同为O(n log n) 级</p>
+<p>别，写起来也更容易错。</p>
+<p>例4.1（动态逆序对，洛谷P3157）按给定顺序删除m 个数，每次输出删除前的逆序对数。删除一个</p>
+<p>数x 时，减少的逆序对是“它前面比它大的”加“它后面比它小的”，两次二维计数即可；用BIT 套权值线</p>
+<p>段树支持删除（单点加−1），O((n + m) log2 n)。</p>
+<p>例4.2（带修区间第k 小，洛谷P2617）单点修改加区间第k 小，就是上面的并行二分；注意修改时</p>
+<p>先把原值减掉、再加新值，不应漏掉对原值的清除。</p>
+<p>讲解树套树的价值是“通用”，代价是“常数”。n = q = 105 时BIT 套权值线段树在常用评测机上大约</p>
+<p>一到两秒；n = 106 就不应写了，改用离线做法。能在离线条件下用CDQ 分治或整体二分解决的问题（三</p>
+<p>维偏序、带修区间第k 小），优先用离线：同样的渐进复杂度，常数小一个量级，代码也短。树套树真正不</p>
+<p>可替代的场合是“强制在线+ 二维偏序+ 带修”，这时才值得付出这个常数。另外，多测时要把tot 清零</p>
+<p>并重置rt 数组，否则上一组数据的结点会被下一组复用，答案随机出错。</p>
+<h3>4.8 区间最值操作与历史最值</h3>
+<p>普通的懒标记只能处理加法、赋值、乘法这类能整体作用、能复合的修改。区间chmin（把区间内所有</p>
+<p>大于x 的数改成x）不属于这一类：它对每个元素的作用取决于元素当前的值，无法用一个统一标记表示。</p>
+<p>Segment Tree Beats（区间最值操作）用“只修改最大值”的方式处理这一问题。</p>
+<p>每个结点维护四个量：最大值mx、严格次大值se、最大值个数cnt、区间和sum。对区间chmin(x)：若</p>
+<p>x ≥mx，整个区间不受影响，直接返回；若se &lt; x &lt; mx，只有最大值会被改，于是sum 减去(mx−x)·cnt，</p>
+<p>mx 改成x；若x ≤se，无法只改最大值，递归两个儿子。均摊复杂度是O((n + q) log n)，证明用势能分析：</p>
+<p>把每个结点“不同取值个数”之和看作势能，每次成功下压都会让势能下降，而每次递归至少消耗一个势能。</p>
+<pre><code>int mx[N], se[N], cnt[N]; long long sum[N];
+void pushup(int p) {
+    int a = p &lt;&lt; 1, b = p &lt;&lt; 1 | 1;
+    sum[p] = sum[a] + sum[b];
+    mx[p] = max(mx[a], mx[b]);
+    if (mx[a] == mx[b]) {
+       cnt[p] = cnt[a] + cnt[b];
+       se[p] = max(se[a], se[b]);
+    } else if (mx[a] &gt; mx[b]) {
+       cnt[p] = cnt[a];
+       se[p] = max(se[a], mx[b]);
+    } else {
+       cnt[p] = cnt[b];
+       se[p] = max(mx[a], se[b]);
+    }
+}
+void apply(int p, int x) {
+                                // require se[p] &lt; x &lt; mx[p]
+    sum[p] -= 1LL * (mx[p] - x) * cnt[p];
+    mx[p] = x;
+}
+void pushdown(int p) {
+    if (mx[p &lt;&lt; 1] &gt; mx[p]) apply(p &lt;&lt; 1, mx[p]);
+    if (mx[p &lt;&lt; 1 | 1] &gt; mx[p]) apply(p &lt;&lt; 1 | 1, mx[p]);
+}
+void chmin(int p, int l, int r, int ql, int qr, int x) {
+    if (qr &lt; l || r &lt; ql || x &gt;= mx[p]) return;
+    if (ql &lt;= l &amp;&amp; r &lt;= qr &amp;&amp; se[p] &lt; x) { apply(p, x); return; }
+    pushdown(p);
+    int mid = (l + r) &gt;&gt; 1;
+    chmin(p &lt;&lt; 1, l, mid, ql, qr, x);
+    chmin(p &lt;&lt; 1 | 1, mid + 1, r, ql, qr, x);
+    pushup(p);
+}</code></pre>
+<p>历史最值是同一套框架的加强版：除了当前最大值mx，再维护历史最大值hmx；除了“对最大值减”</p>
+<p>的标记，再维护这个标记在历史上减得最狠的一次。合并标记时当前标记相加，历史标记取“历史最狠”与</p>
+<p>“当前标记加儿子历史最狠”的较大者。区间加与chmin 混用时，还要再维护一个加法标记，并规定下传顺</p>
+<p>序（先加后取min），否则标记会互相覆盖。</p>
+<p>例4.3（区间最值操作，洛谷P6242）区间加、区间chmin、区间求和、区间最大值、区间历史最大值，</p>
+<p>是这一套的模板题，五个操作正好把mx, se, cnt, sum, hmx 与两类标记全部用到。</p>
+<p>例4.4（CPU 监控，洛谷P4314）区间加、区间赋值、询问当前最大值与历史最大值。赋值标记把区</p>
+<p>间内所有值统一改为x，不能当作chmin 的特例处理；历史赋值标记要单独记录“历史最大赋值”，不能与</p>
+<p>加法标记混为一谈。</p>
+<p>讲解三个易错点。其一，次大值的初值必须是−∞，叶子的cnt 为1、se 为−∞，pushup 合并时若左右</p>
+<p>最大值相等要把cnt 相加、次大值取两边次大值的较大者。其二，只有se &lt; x &lt; mx 时才打标记，x = se 时</p>
+<p>不能打，否则次大值会被错误地当成最大值，后续查询全部偏大。其三，历史最值的标记不能在pushdown</p>
+<p>后清成0，它记录的是“从上一次下传至今最狠的一次”，清早了历史信息就丢了。多测时mx, se, hmx, sum</p>
+<p>与所有标记数组都要重置。最后，sum 必须用long long，105 个数各109，int 会溢出。</p>
+<p>区间最值操作与历史最值问题的势能分析及标记合并见国家集训队论文《区间最值操作与历史最值问</p>
+<p>题》[30]，可与本节对照阅读。</p>
+<h3>4.9 习题</h3>
+<p>1. 区间加、区间和。</p>
+<p>2. 区间乘、区间加、区间和。</p>
+<p>3. 动态开点权值线段树求第k 小。</p>
+<p>4. 线段树合并求每个子树的颜色数。</p>
+<p>5. 二维树状数组求子矩阵和。</p>
+<p>6. ST 表求区间最大值与区间gcd。</p>
+<p>讲解每道题先写暴力，再换数据结构；对拍时重点测边界：l=r、整个区间、多个操作叠加。</p>
+<h4>补充题（简单、中等、困难乱序）</h4>
+<p>以下6 题为OJ 题或编者自拟，难度为编者估计，顺序故意打乱；OJ 题只概述考点，细节以原题面为</p>
+<p>准。</p>
+<p>1.（中等）洛谷P3374 【模板】树状数组1：实现单点加、区间和。解释lowbit 的含义，并说明为什么</p>
+<p>查询与修改都是O(log n)。</p>
+<p>2.（简单）洛谷P3372 【模板】线段树1：实现区间加、区间和。写出懒标记的下传顺序，说明为什么修</p>
+<p>改子区间前必须pushdown。</p>
+<p>3.（困难）自拟：线段树维护区间最大子段和，合并左右儿子时维护和、前缀最大值、后缀最大值与最大</p>
+<p>子段和；证明合并信息足够。</p>
+<p>4.（简单）自拟：用树状数组求逆序对，说明离散化、按值插入与按位置查询的对应关系。</p>
+<p>5.（困难）自拟：动态开点权值线段树求区间第k 小；估计n 次插入的结点数上界，并说明为何不能开满</p>
+<p>4n。</p>
+<p>6.（中等）自拟：用ST 表维护区间gcd，证明gcd 的“可重复贡献性”使O(1) 查询成立，并说明为什么</p>
+<p>不能对区间和这样做。</p>

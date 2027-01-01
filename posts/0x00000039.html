@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第54章 平面几何基础 - Cream-CN&#x27;BLOG</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../site.css" type="text/css">
+  <style>mjx-container { max-width: 100%; overflow-x: auto; overflow-y: hidden; }</style>
+</head>
+<body>
+<div id="container">
+  <div id="masthead">
+    <h1><a href="../index.html">Cream-CN&#x27;BLOG</a></h1>
+    <span class="tagline">元旦快乐 on 27/1/1</span>
+    <div id="langbar">语言：<strong>中文</strong> | <a href="../en/posts/0x00000039.html">English</a></div>
+    <p class="desc">Cream-CN 的个人博客</p>
+  </div>
+  <div id="mainnav">
+    <ul>
+    <li><a href="../index.html">首页</a></li>
+    <li><a href="../columns.html">专栏</a></li>
+    <li><a href="../projects.html">项目</a></li>
+    </ul>
+  </div>
+  <div id="main">
+  <div id="content" class="wide">
+<p class="note"><a href="../columns.html">← 返回专栏</a> · 信息学专栏 · <code>0x00000039</code> · 2027-01-01</p>
+<h2>第54章 平面几何基础</h2>
+<h3>第十三部分 计算几何</h3>
+<p>本部分对应大纲3.4.8。第54 章讲向量、点积、叉积与旋转、线段相交、点在多边形内、凸包、旋转卡</p>
+<p>壳、多边形面积与Pick 定理；第55 章讲最近点对、平面扫描线、半平面交、最小圆覆盖、圆与多边形的面</p>
+<p>积并、闵可夫斯基和。两章的代码统一用双精度与整数叉积，浮点比较给出统一的误差界。</p>
+<p>本章导引平面几何基础从向量、点积叉积、旋转讲到线段相交、点在多边形内、凸包、旋转卡壳、面积</p>
+<p>重心与Pick 定理。应先确定精度处理与方向判断，再实现几何判定。</p>
+<p>本章的对象是点、向量、线段、多边形。核心工具只有两个：点积判断夹角/投影，叉积判断方向/面</p>
+<p>积/左右关系。把这两个工具用熟，大多数平面几何题都能拆成“转向+ 距离+ 面积”。</p>
+<h3>54.1 向量、点积、叉积与旋转</h3>
+<p>向量a=(x,y)。点积a·b=|a||b|cosθ，且a·b=x1x2+y1y2，叉积a×b=x1y2-y1x2=|a||b|sinθ。叉积的符</p>
+<p>号表示b 在a 的左侧还是右侧；绝对值是以a,b 为邻边的平行四边形面积。</p>
+<pre><code>struct P {
+    double x, y;
+    P operator+(P b) const { return {x+b.x, y+b.y}; }
+    P operator-(P b) const { return {x-b.x, y-b.y}; }
+    P operator*(double k) const { return {x*k, y*k}; }
+    double operator*(P b) const { return x*b.x + y*b.y; } // dot
+    double operator^(P b) const { return x*b.y - y*b.x; } // cross
+};
+double len(P a) { return sqrt(a*a); }
+double dist(P a, P b) { return len(a-b); }
+P rotate(P a, double t) {
+    return {a.x*cos(t)-a.y*sin(t), a.x*sin(t)+a.y*cos(t)};
+}
+int sgn(double x) { return (x &gt; 1e-9) - (x &lt; -1e-9); }</code></pre>
+<p>常用结论：a·b=0 垂直，a×b=0 共线；a×b&gt;0 表示b 在a 的逆时针一侧。点到直线AB 的距离是</p>
+<p>|(B −A) × (P −A)|</p>
+<p>|B −A|.</p>
+<p>点到线段AB 的距离要先判断投影参数</p>
+<p>λ = (P −A) · (B −A)</p>
+<p>|B −A|2</p>
+<p>是否落在[0, 1]：落在区间内时垂足在线段上，使用直线距离；否则取到两个端点距离的较小值。涉及整数</p>
+<p>坐标且只比较方向、面积时，应保留整数叉积与点积，不提前开平方或转浮点。</p>
+<p>讲解叉积的符号依赖坐标系方向。本书使用标准的x 向右、y 向上；若题目y 向下，左右关系会反过</p>
+<p>来。浮点判零用sgn，不应直接==0。</p>
+<h3>54.2 线段相交与点在多边形内</h3>
+<p>线段AB 与CD 相交，分两步：先看两线段所在直线的叉积是否异号（规范相交），再特判端点落在另</p>
+<p>一条线段上（非规范相交）。点在多边形内用射线法：从点向右引一条水平射线，统计与多边形边的交点个</p>
+<p>数，奇数为内、偶数为外。</p>
+<pre><code>bool onSeg(P a, P b, P p) {
+    return sgn((b-a)^(p-a)) == 0 &amp;&amp;
+          min(a.x,b.x) &lt;= p.x &amp;&amp; p.x &lt;= max(a.x,b.x) &amp;&amp;
+          min(a.y,b.y) &lt;= p.y &amp;&amp; p.y &lt;= max(a.y,b.y);
+}
+bool intersect(P a, P b, P c, P d) {</code></pre>
+<pre><code>    double c1 = (b-a)^(c-a), c2 = (b-a)^(d-a);
+    double c3 = (d-c)^(a-c), c4 = (d-c)^(b-c);
+    if (sgn(c1)*sgn(c2) &lt; 0 &amp;&amp; sgn(c3)*sgn(c4) &lt; 0) return true;
+    return onSeg(a,b,c) || onSeg(a,b,d) ||
+          onSeg(c,d,a) || onSeg(c,d,b);
+}
+bool pointInPoly(const vector&lt;P&gt;&amp; p, P q) {
+    int n = p.size(), cnt = 0;
+    for (int i = 0; i &lt; n; ++i) {
+       P a = p[i], b = p[(i+1)%n];
+       if (onSeg(a,b,q)) return true;
+       if ((a.y &gt; q.y) != (b.y &gt; q.y)) {
+           double x = a.x + (b.x-a.x)*(q.y-a.y)/(b.y-a.y);
+           if (x &gt; q.x) cnt ^= 1;
+       }
+    }
+    return cnt;
+}</code></pre>
+<p>射线法的正确性来自交点奇偶性：从多边形内部走向无穷远，每穿过一次边界，内外状态翻转一次；简</p>
+<p>单多边形的闭合边界与射线的有效交点数为奇数时，查询点在内部。射线穿过顶点时，若两条邻边位于射线</p>
+<p>同侧，应计0 或2 个交点；位于异侧时计1 个。用(a.y &gt; q.y)̸ = (b.y &gt; q.y) 作为跨立条件，恰好只统计后</p>
+<p>一种情况，同时排除了水平边。</p>
+<p>上面的写法先用onSeg 判断点是否在边上，再做奇偶计数；若题目要求“严格内部”，边上的点应返回</p>
+<p>false。对于凸多边形，还可以依次检查查询点相对每条有向边的叉积是否同号，全部同号时在内部，复杂度</p>
+<p>同为O(n) 且没有射线交点的端点歧义。</p>
+<p>讲解线段相交先判“规范相交”，再判四个端点；只判叉积异号会漏掉T 形相交和共线重叠。点在多边</p>
+<p>形内优先用射线法，凸多边形可以用“所有叉积同号”更快。</p>
+<h3>54.3 凸包：Andrew 与Graham</h3>
+<p>凸包是包含所有点的最小凸多边形。Andrew 算法按x 排序，先求下凸壳、再求上凸壳；每次加入点时，</p>
+<p>若最后两个点与当前点构成右转（叉积≤0），就弹出栈顶。总O(n log n)，代码比Graham 短。</p>
+<pre><code>vector&lt;P&gt; convexHull(vector&lt;P&gt; p) {
+    sort(p.begin(), p.end(), [](P a, P b) {
+       return a.x != b.x ? a.x &lt; b.x : a.y &lt; b.y;
+    });
+    p.erase(unique(p.begin(), p.end(), [](P a, P b) {
+       return sgn(a.x-b.x)==0 &amp;&amp; sgn(a.y-b.y)==0;
+    }), p.end());
+    int n = p.size();
+    if (n &lt;= 1) return p;
+    vector&lt;P&gt; h;
+    for (int i = 0; i &lt; n; ++i) {
+       while (h.size() &gt;= 2 &amp;&amp;
+             sgn((h.back()-h[h.size()-2])^(p[i]-h.back())) &lt;= 0)
+           h.pop_back();
+       h.push_back(p[i]);
+    }
+    int lower = h.size();
+    for (int i = n-2; i &gt;= 0; --i) {
+       while ((int)h.size() &gt; lower &amp;&amp;
+             sgn((h.back()-h[h.size()-2])^(p[i]-h.back())) &lt;= 0)
+           h.pop_back();
+       h.push_back(p[i]);</code></pre>
+<pre><code>    }
+    h.pop_back();
+    return h;
+}</code></pre>
+<p>Andrew 算法的正确性来自下凸壳的转向不变量：栈中相邻三点必须保持严格左转（逆时针）。若新点</p>
+<p>使最后一次转向为右转或共线，栈顶点位于相邻两点连线的上方或线上，不可能成为下凸壳顶点，弹出后不</p>
+<p>会丢失答案。每个点至多入栈、出栈一次，扫描部分为O(n)；总时间由排序决定，为O(n log n)。</p>
+<p>若要求保留共线点，把叉积判断的≤0 改成&lt; 0；若只求凸包面积或周长，直接对h 做多边形面积或</p>
+<p>距离和。极角序版本（Graham）需要选基准点并按极角排序，处理共线情况更繁琐；一般优先Andrew。</p>
+<p>讲解Andrew 的下凸壳弹出条件是“右转或共线”，上凸壳的循环从n-2 开始，并且用lower 限制不应</p>
+<p>弹掉下凸壳的点。最后要pop_back 去掉重复的起点。</p>
+<h3>54.4 旋转卡壳与直径/宽度</h3>
+<p>旋转卡壳利用“凸包上最远点随边单调移动”的性质，在O(n) 内求凸包直径、宽度、最小外接矩形。</p>
+<p>以直径为：枚举边i→i+1，维护离这条边最远的点j，答案取四个端点距离的最大值。</p>
+<pre><code>double diameter2(const vector&lt;P&gt;&amp; p) {
+    int n = p.size();
+    if (n == 1) return 0;
+    if (n == 2) return (p[0]-p[1])*(p[0]-p[1]);
+    int j = 1;
+    double ans = 0;
+    for (int i = 0; i &lt; n; ++i) {
+       int ni = (i+1)%n;
+       while (((p[ni]-p[i])^(p[(j+1)%n]-p[i])) &gt;
+             ((p[ni]-p[i])^(p[j]-p[i]))) j = (j+1)%n;
+       ans = max(ans, max((p[i]-p[j])*(p[i]-p[j]),
+                        (p[ni]-p[j])*(p[ni]-p[j])));
+    }
+    return ans;
+}</code></pre>
+<p>旋转卡壳的“卡”是叉积面积，不是距离；因为三角形面积等于底乘高除以二，底固定时面积最大等价</p>
+<p>于高最大。凸多边形上，随当前边按边界顺序移动，最远支撑点的位置也单调移动，因此指针j 只前进不回</p>
+<p>退，总比较次数为O(n)。宽度取“边与最远点的距离”的最小值；最小外接矩形还要在每条边的方向及其</p>
+<p>垂直方向上计算投影，用最大、最小点积确定四个边界。</p>
+<p>讲解旋转卡壳要求凸包按逆时针/顺时针有序，且不能有重复点。j 的循环用(j+1)%n，比较时用严格</p>
+<p>大于；共线时停住即可。</p>
+<h3>54.5 多边形面积、重心与Pick 定理</h3>
+<p>多边形面积用鞋带公式：</p>
+<p>S = 1</p>
+<p>2</p>
+<p>∑</p>
+<p>i</p>
+<p>cross(pi, pi+1)</p>
+<p>.</p>
+<p>重心（按面积加权）为</p>
+<p>C = 1</p>
+<p>6S</p>
+<p>∑</p>
+<p>i</p>
+<p>(pi + pi+1) cross(pi, pi+1).</p>
+<p>Pick 定理：对顶点为整点的简单多边形，S = I + B/2 −1，其中I 是内部整点数，B 是边界整点数。</p>
+<pre><code>double area(const vector&lt;P&gt;&amp; p) {
+    double s = 0;
+    for (int i = 0; i &lt; (int)p.size(); ++i)
+       s += p[i] ^ p[(i+1)%p.size()];
+    return fabs(s) / 2;
+}
+P centroid(const vector&lt;P&gt;&amp; p) {
+    double s = 0; P c{0,0};
+    for (int i = 0; i &lt; (int)p.size(); ++i) {
+       double w = p[i] ^ p[(i+1)%p.size()];
+       s += w; c = c + (p[i] + p[(i+1)%p.size()]) * w;
+    }
+    return c * (1.0 / (3.0 * s));
+}</code></pre>
+<p>Pick 定理的边界整点数为</p>
+<p>B =</p>
+<p>∑</p>
+<p>i</p>
+<p>gcd(|xi+1 −xi|, |yi+1 −yi|),</p>
+<p>因为一条端点为整点的线段内部整点数等于横纵坐标差最大公约数减一，再加上各顶点后得到上式。求内部</p>
+<p>整点数时I = S −B/2 + 1。Pick 定理只适用于顶点均为整点的简单多边形；多边形自交或带洞时不能直接</p>
+<p>套用。面积题注意顶点顺序：有向面积在顺时针时为负，最后取绝对值。</p>
+<p>讲解鞋带公式的叉积是“原点到边的三角形面积的两倍”，所以最后除以2。重心公式的分母是6S（因</p>
+<p>为每个三角形重心权重是叉积/2，再乘1/3）。</p>
+<h3>54.6 例题精解</h3>
+<p>例54.1（Andrew 凸包）点集(0, 0), (2, 0), (1, 1), (2, 2), (0, 2)。按x 再按y 排序后，下凸包为(0, 0) →</p>
+<p>(2, 0) →(2, 2)，上凸包为(2, 2) →(0, 2) →(0, 0)；合并后凸包顶点为(0, 0), (2, 0), (2, 2), (0, 2)，点(1, 1) 在</p>
+<p>内部。判断内部可用叉积：点在凸包内当且仅当它对每条有向边都在同一侧（全非负或全非正），且不越界。</p>
+<p>Andrew 算法在扫描时维护栈，若最后三点构成右转就弹出中间点；共线时按题目要求保留或删除端点。</p>
+<p>例54.2（点在多边形内）正方形顶点(0, 0), (4, 0), (4, 4), (0, 4)，判断点(2, 2) 与(5, 2)。从点向右作水</p>
+<p>平射线，(2, 2) 与边(4, 0) →(4, 4) 相交一次，交点在边的内部，故在内部；(5, 2) 在右侧，与任何边不相交，</p>
+<p>故在外部。射线经过顶点时，应统一规则（如“顶点只算一次”或“半开区间”），否则会重复计数；点在边</p>
+<p>上时直接返回“在边界上”，不要依赖射线法。</p>
+<p>1. 对点集(0, 0), (1, 0), (2, 1), (1, 2), (0, 1) 求凸包，并指出哪些点共线。</p>
+<p>2. 判断点(1, 1) 与(4, 4) 是否在例54.2 的正方形内，说明边界点的处理。</p>
+<h3>54.7 习题</h3>
+<p>1. 求凸包并输出顶点。</p>
+<p>2. 求凸包直径。</p>
+<p>3. 判断线段相交。</p>
+<p>4. 判断点在多边形内。</p>
+<p>5. 求多边形面积与重心。</p>
+<p>6. 用Pick 定理求内部整点数。</p>
+<p>讲解几何题先画图，再写代码；每道题至少测共线、重合、端点、凹多边形四类边界。</p>
+<h4>补充题（简单、中等、困难乱序）</h4>
+<p>以下6 题为OJ 题或编者自拟，难度为编者估计，顺序故意打乱；OJ 题只概述考点，细节以原题面为</p>
+<p>准。</p>
+<p>1.（中等）洛谷P2742 【模板】二维凸包/ [USACO5.1] 圈奶牛：用Andrew 算法求凸包周长。说明共</p>
+<p>线点与重复点的处理。</p>
+<p>2.（简单）洛谷P1452 [USACO03FALL] Beauty Contest G：求凸包直径。用旋转卡壳，说明为什</p>
+<p>么卡壳指针单调移动。</p>
+<p>3.（困难）自拟：判断线段相交：处理端点在线段上、共线与重合；写出叉积符号与边界判断。</p>
+<p>4.（简单）自拟：判断点在多边形内：射线法与叉积同侧法；说明边界点的约定。</p>
+<p>5.（困难）自拟：用三角剖分求多边形面积与重心，并用Pick 定理求内部整点数；给出证明。</p>
+<p>6.（中等）自拟：向量叉积与旋转：为什么叉积能判方向？写出绕原点旋转θ 的矩阵。</p>
+  </div>
+  </div>
+  <div id="footer">
+    <p>Copyright &copy; Cream-CN&#x27;BLOG contributors.</p>
+    <p class="credit">托管于 GitHub Pages</p>
+  </div>
+</div>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['\\(', '\\)']],
+        displayMath: [['\\[', '\\]']]
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      }
+    };
+  </script>
+  <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</body>
+</html>

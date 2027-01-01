@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>附录 G Python的使用 - Cream-CN&#x27;BLOG</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../site.css" type="text/css">
+  <style>mjx-container { max-width: 100%; overflow-x: auto; overflow-y: hidden; }</style>
+</head>
+<body>
+<div id="container">
+  <div id="masthead">
+    <h1><a href="../index.html">Cream-CN&#x27;BLOG</a></h1>
+    <span class="tagline">元旦快乐 on 27/1/1</span>
+    <div id="langbar">语言：<strong>中文</strong> | <a href="../en/posts/0x00000045.html">English</a></div>
+    <p class="desc">Cream-CN 的个人博客</p>
+  </div>
+  <div id="mainnav">
+    <ul>
+    <li><a href="../index.html">首页</a></li>
+    <li><a href="../columns.html">专栏</a></li>
+    <li><a href="../projects.html">项目</a></li>
+    </ul>
+  </div>
+  <div id="main">
+  <div id="content" class="wide">
+<p class="note"><a href="../columns.html">← 返回专栏</a> · 信息学专栏 · <code>0x00000045</code> · 2027-01-01</p>
+<h2>附录 G Python的使用</h2>
+<p>Python 在本书中不是主角，真正上场比赛仍是C++。但CCF NOI Linux 同时装了Python 2.7 与3.8，</p>
+<p>工具脚本必须明确跑在哪一版上：2.7 是旧环境，3.8 是现在写工具的主力。这一章按这两个版本讲，不写</p>
+<p>“通用Python”的空话；同一段代码，先看解释器，再看语法。</p>
+<h3>G.1</h3>
+<h3>先摆正位置</h3>
+<p>先把版本摆正。NOI Linux 里python2.7 明确调2.7，python3.8 明确调3.8；python3 通常指向3.8，</p>
+<p>python 可能指向2.7。脚本开头不应把python 当默认，也不应把3.8 的代码直接丢给2.7 跑。</p>
+<p>表G.1 Python2.7 与3.8 的关键差异</p>
+<p>项目 Python 2.7 Python 3.8</p>
+<p>解释器 python2.7 python3.8（python3 通常指</p>
+<p>向它）</p>
+<p>print 语句：print x（默认）函数：print(x)</p>
+<p>除法两个整数/仍得整数/是真除法；//才是整除</p>
+<p>输入 raw_input()；input() 会eval input() 返回字符串</p>
+<p>range/map 返回列表；xrange 才惰性返回惰性对象，需要list() 才下</p>
+<p>标</p>
+<p>分工不变：正解、大规模数据处理与常数优化仍使用C++；Python 适合造数据、对拍、验算、批量运</p>
+<p>行和画图。默认用3.8；仅当题目、评测脚本或旧代码依赖Python 2.7 时，才切换版本。</p>
+<p>分工可以记成：正解C++，工具3.8，兼容旧环境再写2.7。</p>
+<h3>G.2</h3>
+<h3>环境与最小语法</h3>
+<p>先确认版本：python2.7 --version、python3.8 --version。下面两段代码做同一件事，读n 和n 个</p>
+<p>整数，求和；写法不同，正好用来看两版的输入与print。</p>
+<p>Python2.7：开头写# -*- coding: utf-8 -*-，并加from __future__ import print_function。</p>
+<pre><code># -*- coding: utf-8 -*-
+from __future__ import print_function
+import sys
+data = sys.stdin.read().split()
+n = int(data[0])
+a = [int(x) for x in data[1:1 + n]]
+print(sum(a))</code></pre>
+<p>Python3.8：不需要future import，直接读sys.stdin.buffer。</p>
+<pre><code>import sys
+data = list(map(int, sys.stdin.buffer.read().split()))
+n = data[0]
+a = data[1:1 + n]
+print(sum(a))</code></pre>
+<p>2.7 的sys.stdin 是字节流，直接read().split()；from __future__ import print_function 让print(...)</p>
+<p>按函数解析，否则print(a, b) 会打成元组。文件头的# -*- coding: utf-8 -*-不能省，2.7 默认按ASCII</p>
+<p>解码源码，中文注释会报错。</p>
+<p>3.8 用sys.stdin.buffer 读字节，map 是惰性的，外面套list 才能下标；print 本来就是函数。运行：</p>
+<p>python2.7 sum27.py&lt;1.in、python3.8 sum38.py&lt;1.in。</p>
+<p>三个容易混的细节：2.7 的两个整数/仍是整除，3.8 的/是真除法；2.7 的range 返回列表，3.8 返回惰</p>
+<p>性对象；2.7 的map 返回列表，3.8 返回迭代器。写2.7 时想要惰性用xrange、itertools.imap，写3.8 时直</p>
+<p>接range、map。</p>
+<p>2.7/3.8 都没有3.11 的“整数字符串位数限制”，打印超大整数只会慢，不会报错。</p>
+<h3>G.3</h3>
+<h3>大整数、分数与模运算</h3>
+<p>大整数两边都能算：2.7 的int 溢出后自动变long，3.8 只有任意精度int。2**1000、100! 都可以直接</p>
+<p>算。下面这段两个版本都能跑：</p>
+<pre><code># -*- coding: utf-8 -*-
+from __future__ import print_function
+from fractions import Fraction
+from decimal import Decimal, getcontext
+print(sum(map(int, str(2 ** 1000))))
+print(pow(2, 1000, 10**9 + 7))
+print(Fraction(1, 3) + Fraction(1, 6))
+getcontext().prec = 50
+print(Decimal(1) / Decimal(7))</code></pre>
+<p>pow(a,b,m) 两边都有；pow(a,-1,m) 只有3.8 有，2.7 没有，要求gcd(a,m)=1，2.7 要用扩展欧几里得。</p>
+<p>math.isqrt、math.comb 是3.8 新增，2.7 没有；math.lcm 要到3.9，3.8 也没有。Fraction、Decimal 两边</p>
+<p>都有。</p>
+<p>2.7 里int 和long 是两种类型，type(2**1000) 是long；打印、转字符串没问题，但不应用is int 判断。</p>
+<p>3.8 统一为int。</p>
+<p>float 精度问题两边一样：约15~16 位有效数字，1e18 级别用int、Fraction。</p>
+<h3>G.4</h3>
+<h3>用itertools 写暴力</h3>
+<p>itertools 两边接口一致；TSP 暴力可以直接在2.7/3.8 跑。下面固定起点0，n≤1 时直接返回0：</p>
+<pre><code>from __future__ import print_function
+from itertools import permutations
+def tsp(n, d):
+    if n &lt;= 1:
+       return 0
+    best = 10**18
+    for p in permutations(range(1, n)):
+       cur = d[0][p[0]]
+       for i in range(len(p) - 1):
+           cur += d[p[i]][p[i + 1]]
+       cur += d[p[-1]][0]
+       best = min(best, cur)
+    return best</code></pre>
+<p>permutations(range(1,n)) 在2.7 会先把range 变成列表，n=11 时10! 个排列，内存还撑得住；n=12</p>
+<p>时11! 约3990 万，2.7 的列表和Python 循环都更吃力，建议换C++。3.8 的range 惰性，但permutations</p>
+<p>仍逐个产生，复杂度不变。</p>
+<p>product 笛卡尔积、combinations 定长子集、combinations_with_replacement 可重复组合，两个版本</p>
+<p>接口一样。</p>
+<p>写暴力先保证“慢但对”；2.7 的print 记得用future import，或直接调用sys.stdout.write。</p>
+<h3>G.5</h3>
+<h3>对拍：让Python 当裁判</h3>
+<p>对拍脚本要跨2.7/3.8，关键在subprocess：3.8 可以用subprocess.run(..., timeout=5)；2.7 没有run、</p>
+<p>没有TimeoutExpired，只能用Popen 加communicate。下面给一份两边都能跑的兼容版；只在3.8 用时，</p>
+<p>可以把run 换回subprocess.run 并加timeout。</p>
+<pre><code># -*- coding: utf-8 -*-
+from __future__ import print_function
+import os
+import random
+import subprocess
+import sys
+SOL = "./sol.exe" if os.name == "nt" else "./sol"
+PY = sys.executable
+def gen(seed):
+    rnd = random.Random(seed)
+    n = rnd.randint(1, 8)
+    a = [rnd.randint(-10, 10) for _ in range(n)]
+    return "%d\n%s\n" % (n, " ".join(map(str, a)))
+def run(cmd, inp):
+    p = subprocess.Popen(
+       cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+       stderr=subprocess.PIPE, universal_newlines=True
+    )
+    out, err = p.communicate(inp)
+    return out.strip()
+for seed in range(10000):
+    inp = gen(seed)
+    x = run([SOL], inp)
+    y = run([PY, "brute.py"], inp)
+    if x != y:
+       print("Mismatch on seed %d" % seed)
+       print(inp)
+       print("sol
+                  : %s" % x)
+       print("brute: %s" % y)
+       f = open("bad.in", "w")
+       f.write(inp)
+       f.close()
+       break
+else:
+    print("All ok")</code></pre>
+<p>2.7 没有subprocess.run，也没有timeout 参数；上面的版本不设超时，正解死循环会卡住。NOI Linux</p>
+<p>下可以在外层用timeout 5s python2.7 stress27.py；3.8 版可在subprocess.run 里加timeout=5。Popen 的</p>
+<p>universal_newlines=True 相当于3.x 的text=True；2.7 不应写encoding=、capture_output=，这两个参</p>
+<p>数它不认。</p>
+<p>发现不同保存bad.in 后break；for...else 没break 才打印All ok。sys.executable 保证brute.py 跟当前</p>
+<p>解释器同版本，不会出现“2.7 调3.8 的brute”这种混搭。</p>
+<h3>G.6</h3>
+<h3>数据生成与批量测试</h3>
+<p>数据生成器与批量运行器也尽量写成两边兼容。gen_tree.py：</p>
+<pre><code># -*- coding: utf-8 -*-
+from __future__ import print_function
+import random
+import sys
+n = int(sys.argv[1]) if len(sys.argv) &gt; 1 else 10</code></pre>
+<pre><code>rnd = random.Random(12345)
+print(n)
+for v in range(2, n + 1):
+    print("%d %d" % (rnd.randint(1, v - 1), v))</code></pre>
+<p>run_all.py：</p>
+<pre><code># -*- coding: utf-8 -*-
+from __future__ import print_function
+import glob
+import os
+import subprocess
+import time
+try:
+    timer = time.perf_counter
+except AttributeError:
+    timer = time.time
+CXX = "g++"
+EXE = "sol.exe" if os.name == "nt" else "./sol"
+subprocess.check_call([CXX, "-O2", "-std=c++17",
+                    "sol.cpp", "-o", EXE])
+for f in sorted(glob.glob("*.in")):
+    out = f[:-3] + ".out"
+    t0 = timer()
+    fin = open(f, "rb")
+    fout = open(out, "wb")
+    subprocess.check_call([EXE], stdin=fin, stdout=fout)
+    fin.close()
+    fout.close()
+    print("%s %.3fs" % (f, timer() - t0))</code></pre>
+<p>2.7 没有time.perf_counter，用time.time 兜底；subprocess.check_call 两边都有，比run 更老、更稳。</p>
+<p>2.7 若没写future import，print(f,...) 会打成元组；本脚本统一用% 格式化，避免这个差异。</p>
+<p>文件名零填充01.in、02.in，字典序才和编号一致；check_call 编译或运行失败会抛异常，不会悄悄跑</p>
+<p>出一堆空输出。</p>
+<h3>G.7</h3>
+<h3>常用标准库速查</h3>
+<p>下面这张表只列竞赛工具最常用的接口，并把2.7/3.8 的差异写在接口一栏。</p>
+<p>2.7 没有pathlib、subprocess.run、time.perf_counter、math.isqrt/comb；3.8 有这些，但math.lcm 要</p>
+<p>到3.9，别在3.8 里写。2.7 的gcd 在fractions 里（fractions.gcd），3.8 用math.gcd，别写混。heapq 是最</p>
+<p>小堆；bisect_left 返回第一个大于等于x 的位置，bisect_right 返回第一个大于x 的位置。Counter 统计频</p>
+<p>次，defaultdict(list) 建邻接表，deque 适合BFS 与滑动窗口。</p>
+<p>re 适合解析日志与题面，不应拿它解析HTML；json 存配置，csv 存表格；mat-plotlib 是第三方库，2.7</p>
+<p>上通常是旧版，接口以实际运行环境中的版本为准。</p>
+<h3>G.8</h3>
+<h3>画图与性能陷阱</h3>
+<p>把run_all.py 打印的耗时存成time.csv，每行“n, 秒”，就可以画复杂度曲线。下面这段用io.open，</p>
+<p>2.7/3.8 都能指定UTF-8：</p>
+<pre><code>from __future__ import print_function
+import io
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt</code></pre>
+<p>表G.2 Python 常用标准库</p>
+<p>模块用途常用接口（2.7/3.8）</p>
+<p>sys 输入输出、递归限制、退</p>
+<p>出</p>
+<p>stdin.read（2.7）/stdin.buffer.read（3.8）；setrecursionlimit、exit</p>
+<p>os/pathlib 文件、目录、路径 os.listdir、os.makedirs 两边；pathlib 仅3.8</p>
+<p>subprocess 调用编译器和程序 Popen、check_call 两边；run 仅3.8</p>
+<p>random 随机数据 Random、randint、shuffle、choice</p>
+<p>itertools 排列组合 permutations、combinations、product</p>
+<p>collections 计数器、默认字典、双端</p>
+<p>队列</p>
+<p>Counter、defaultdict、deque</p>
+<p>heapq 优先队列 heappush、heappop、heapify</p>
+<p>bisect 二分查找 bisect_left、bisect_right</p>
+<p>math 数学函数 factorial 两边；gcd 见正文；isqrt、comb 仅3.8</p>
+<p>fractions/decimal 精确有理数/高精度小数 Fraction、Decimal</p>
+<p>re 正则匹配与替换 findall、sub、match</p>
+<p>json/csv 数据格式 load、dump、reader、writer</p>
+<p>time/datetime 计时、日期 time.time 两边；perf_counter 仅3.8</p>
+<p>matplotlib 画图（第三方） plot、savefig；2.7 需旧版</p>
+<pre><code>ns, ts = [], []
+with io.open("time.csv", encoding="utf-8") as f:
+    for line in f:
+       n, t = line.strip().split(",")
+       ns.append(int(n))
+       ts.append(float(t))
+plt.plot(ns, ts, marker="o")
+plt.xlabel("n")
+plt.ylabel("time (s)")
+plt.grid(True)
+plt.tight_layout()
+plt.savefig("time.png", dpi=200)</code></pre>
+<p>matplotlib.use（“Agg”）在2.7/3.8 都可用；2.7 的matplotlib 可能只支持旧版API，plt.savefig、</p>
+<p>tight_layout 都在。io.open 是为了2.7 也能指定UTF-8；3.8 用内置open 也行。</p>
+<p>性能上的硬事实：3.8 每秒大约能做107 次简单循环，108 次就要十秒上下；2.7 同量级，但range 会</p>
+<p>先建列表、map 返回列表，循环大时更占内存。同样的108 次，C++ 通常0.1~0.3 秒。Python 适合“次数</p>
+<p>少、逻辑绕”的工具，不适合“次数多、逻辑直”的正解。</p>
+<p>几条提速办法：3.8 用sys.stdin.buffer.read().split()，2.7 用sys.stdin.read().split()；用列表推导、sum、</p>
+<p>min、max、map 这些C 层实现；把循环里的全局变量搬进局部；存在大量循环时，可在环境提供的前提下</p>
+<p>使用PyPy。递归深度默认只有1000，sys.setrecursionlimit 两边都有，但2.7 的C 栈更脆弱，深度搜索更</p>
+<p>适合采用迭代实现。</p>
+<p>用raw_input()。可变对象不应做默认参数；is 比较身份，== 比较值；浮点数不应直接判等。</p>
+<h3>G.9</h3>
+<h3>习题</h3>
+<p>1. 用2.7 和3.8 各求21000 的各位数字之和，比较print、map 写法的差异。</p>
+<p>2. 写stress27.py 与stress38.py，对拍“最大子段和”；3.8 版加timeout=5，2.7 版用外层</p>
+<p>timeout 5s。</p>
+<p>3. 生成10 组随机树（n=10,20,⋯,100），用run_all.py 批量运行，把耗时写成time.csv；两个版本</p>
+<p>各跑一遍，比较2.7 与3.8 的耗时。</p>
+<p>4. 读取time.csv，画n-time 曲线；2.7/3.8 各出一张图，确认io.open 与matplotlib 可用。</p>
+<p>5. 写一个脚本，编译当前目录所有.cpp；某个文件编译失败时打印文件名与错误，并继续编译其余文件。</p>
+<p>6. 用itertools 枚举1..9 的所有排列，统计满足a+b/c=10 的排列个数；2.7 按整数除法、3.8</p>
+<p>按真除法分别统计，再用xrange 或range 各试一次，说明内存差异。</p>
+<h4>补充题（简单、中等、困难乱序）</h4>
+<p>以下6 题为OJ 题或编者自拟，难度为编者估计，顺序故意打乱；OJ 题只概述考点，细节以原题面为</p>
+<p>准。</p>
+<p>1.（中等）自拟：用Python 写一个暴力与对拍脚本，说明Python 2/3 在输入、除法、字符串上的差异。</p>
+<p>2.（简单）自拟：Python 的大整数、fractions.Fraction 与模运算各适合什么场景？说明性能代价。</p>
+<p>3.（困难）自拟：用itertools 枚举排列/组合，并加入剪枝；说明生成器为什么省内存。</p>
+<p>4.（简单）自拟：用subprocess 写对拍脚本，如何设置超时并读取程序输出？</p>
+<p>5.（困难）自拟：Python 性能陷阱：列表插入、字典哈希、生成器与全局变量；各给出一个优化例子。</p>
+<p>6.（中等）自拟：数据生成与批量测试：如何保证随机种子可复现、文件命名不冲突？</p>
+<h3>G.10</h3>
+<h3>一份最小工具目录</h3>
+<p>若考试环境需要同时使用两个版本，建议按版本分别存放对拍脚本：</p>
+<pre><code>contest/
+  sol.cpp
+  brute.py
+  gen.py
+  stress27.py
+  stress38.py
+  run_all.py
+  plot.py
+  data/</code></pre>
+<p>brute.py、gen.py、run_all.py、plot.py 尽量写成2.7/3.8 兼容；只有subprocess 对拍脚本按版本分成</p>
+<p>stress27.py 与stress38.py。这样正解、暴力、生成器只有一份，避免两边逻辑漂移。</p>
+  </div>
+  </div>
+  <div id="footer">
+    <p>Copyright &copy; Cream-CN&#x27;BLOG contributors.</p>
+    <p class="credit">托管于 GitHub Pages</p>
+  </div>
+</div>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['\\(', '\\)']],
+        displayMath: [['\\[', '\\]']]
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      }
+    };
+  </script>
+  <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</body>
+</html>

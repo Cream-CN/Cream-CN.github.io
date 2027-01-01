@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第19章 图论基础与连通性 - Cream-CN&#x27;BLOG</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../../site.css" type="text/css">
+  <style>mjx-container { max-width: 100%; overflow-x: auto; overflow-y: hidden; }</style>
+</head>
+<body>
+<div id="container">
+  <div id="masthead">
+    <h1><a href="../../en/index.html">Cream-CN&#x27;BLOG</a></h1>
+    <span class="tagline">元旦快乐 on 27/1/1</span>
+    <div id="langbar">Language: <a href="../../posts/0x00000016.html">中文</a> | <strong>English</strong></div>
+    <p class="desc">Cream-CN&#x27;s personal blog</p>
+  </div>
+  <div id="mainnav">
+    <ul>
+    <li><a href="../../en/index.html">Home</a></li>
+    <li><a href="../../en/columns.html">Columns</a></li>
+    <li><a href="../../en/projects.html">Projects</a></li>
+    </ul>
+  </div>
+  <div id="main">
+  <div id="content" class="wide">
+<p class="note"><a href="../../en/columns.html">← Back to columns</a> · Informatics Column · <code>0x00000016</code> · 2027-01-01</p>
+<h2>第19章 图论基础与连通性</h2>
+<h3>第五部分 图论</h3>
+<p>本部分对应大纲2.4.7。第19 章讲图的三种存储、拓扑排序、欧拉道路与欧拉回路、连通性分解、强连通</p>
+<p>分量、割点与割边；第20 章讲最短路与最小生成树，含Dijkstra、Bellman–Ford、SPFA、Floyd–Warshall、</p>
+<p>次短路、Prim 与Kruskal；第21 章讲树的重心与直径、DFS 序与欧拉序、树上差分、倍增与最近公共祖</p>
+<p>先、树链剖分与动态树。匹配、网络流与割属NOI 级，集中放在第36 章与第39 章。</p>
+<p>本章导引本章建立图论的语言：存储、拓扑排序、欧拉路、割点与桥、强连通分量、最小环与圆方树。</p>
+<p>重点是把“图的性质”翻译成“DFS 树上的结构”，为后续最短路、网络流与树上算法奠定基础。</p>
+<p>图论是搜索与动态规划共同的底座。搜索在第四部分把图当作舞台，动态规划从第六部分起把图当作状</p>
+<p>态转移的骨架，两处用的是同一套语言，只是关注点不同：搜索关心“怎样走遍”，动态规划关心“怎样按</p>
+<p>拓扑序算完”。本章把这两部分都要用到的内容集中处理：图的表示、拓扑排序、欧拉路，以及把图分解为</p>
+<p>连通块的几种手段。分解的价值在于把一张大图拆成互不影响的若干块，块内求解、块间按DAG 合并，这</p>
+<p>是后续许多算法的固定典型方法。</p>
+<p>本章不追求覆盖图论的全部结论。平面图、图着色、网络可靠性等方向只在需要时提一句，重点放在</p>
+<p>“能在竞赛与工程里直接落地”的部分：表示、遍历序、低连值、强连通分量。</p>
+<h3>19.1 术语、建模与存储</h3>
+<p>定义19.1 图G=(V,E) 由点集V 与边集E 组成。边有方向时称为有向图，无方向时称为无向图；无向</p>
+<p>边记作{u,v}，有向边记作(u,v)。与点v 关联的边数称为度，有向图分入度与出度。点的序列v0,v1,⋯,vk 若相邻两项之间都有边，称为路径；首尾相同且边不重复的路径称为回路。任意两点间都有路径的无向图称</p>
+<p>为连通图，有向图则区分强连通（双向可达）与弱连通（忽略方向后连通）。不含回路的无向图称为森林，连</p>
+<p>通的森林称为树；不含有向环的有向图称为有向无环图（DAG）。点集能分成两个内部无边的小集合时，图</p>
+<p>称为二分图。</p>
+<p>建模时先问三个问题：点是什么，边是什么，边权是什么。搜索题里点是状态、边是转移；依赖题里点</p>
+<p>是任务、边是先后约束；网络题里点是设备、边是链路与容量。三问答清楚，算法往往已经确定了一半。反</p>
+<p>过来，若一张图既画不出点也说不清边权，多半是建模还没完成，此时套算法只会把错误藏得更深。</p>
+<p>存储方式有三种常见选择，差别在空间与遍历常数。邻接矩阵用O(n2) 空间换取O(1) 的查边，适合稠</p>
+<p>密图与需要反复判断连通性的场合，例如Floyd 与传递闭包。邻接表为每个点维护出边数组，空间O(n+m)，</p>
+<p>遍历一个点的出边与该点度数成正比，是绝大多数算法的默认选择。链式前向星把邻接表压进三个数组，省</p>
+<p>掉vector 的扩容与指针开销，常数最小，适合边数达到106 的题目。三种方式的对照见表19.1。</p>
+<p>表19.1 三种图存储方式的对照</p>
+<p>方式空间查边遍历出边适用</p>
+<p>邻接矩阵 O(n2)O(1)O(n)稠密图、闭包</p>
+<p>邻接表 O(n+m)O(deg v)O(deg v)通用</p>
+<p>链式前向星 O(n+m)O(deg v)O(deg v)大图、卡常数</p>
+<p>链式前向星用head 数组记录每个点的第一条边，nxt 数组把同起点的边串成链。无向边要成对加入，下</p>
+<p>标异或一即可得到反向边，这一性质在网络流的残量网络里会被反复使用。</p>
+<pre><code>int head[N], to[M], nxt[M], w[M], ecnt = 1;
+void add(int u, int v, int c) {
+    to[++ecnt] = v; w[ecnt] = c;
+    nxt[ecnt] = head[u]; head[u] = ecnt;
+}
+// 无向边：add(u,v,c); add(v,u,c);
+// 反向边：e ^ 1</code></pre>
+<p>两个容易忽略的细节。其一，边数上界要按“无向边两倍、残量网络四倍”预留，否则越界写坏的是相</p>
+<p>邻数组，症状往往延迟出现。其二，链式前向星从1 开始给边编号、以0 作空指针，成对加入后e⊕1 才总</p>
+<p>是配对；若从0 开始编号，0 号边与“空指针”冲突，遍历条件e 无法区分，配对也会整体错位。</p>
+<p>讲解图论题先要确定“图里有什么”，然后才选算法。点可以是格子、课程、变量或状态；边可以表示相</p>
+<p>邻、依赖、冲突或转移。存储方式要跟操作匹配：邻接表适合稀疏图和遍历，邻接矩阵适合稠密图和Floyd，</p>
+<p>边表适合Kruskal。无向边要建两条有向边，但求桥、割点时不能把一条无向边误当成两条独立边，否则low</p>
+<p>值会算错。自环、重边、孤立点都要在建模时想清楚。</p>
+<p>图论建模的一般过程与若干典型模型见国家集训队论文《浅谈图论模型的建立与应用》[38]。</p>
+<h3>19.2 拓扑排序与DAG 上的递推</h3>
+<p>定义19.2 有向图的拓扑序是把所有点排成一列，使每条边都从前指向后。存在拓扑序当且仅当图无有</p>
+<p>向环。</p>
+<p>Kahn 算法维护每个点1的入度，先把入度为零的点入队，出队时删除它的出边，入度被减到0 的点接</p>
+<p>着入队。若最终出队点数小于n，剩下的点入度都不为零，它们或位于环上，或由环可达，图无拓扑序。这</p>
+<p>一写法同时完成了判环，比“先排序再检查”省一遍遍历。若要求字典序最小的拓扑序，把队列换成小根堆</p>
+<p>即可，复杂度从O(n + m) 变为O((n + m) log n)。</p>
+<p>DFS 版本利用后序：对每个点深搜，退栈时把点压入序列，最后把序列反转。正确性来自“边u→v 若</p>
+<p>v 未访问则先递归v，否则v 已出栈，必在u 之后”。两种写法等价，Kahn 更适合边输入无序、需要在线</p>
+<p>判环的场合，DFS 版本更适合顺带求强连通分量。</p>
+<p>按拓扑序递推与记忆化搜索处理的是同一组依赖关系：记忆化按需计算，拓扑排序按依赖顺序计算；前</p>
+<p>者适合只访问部分状态，后者适合全部状态都需要计算的情形。迭代实现还可避免深层递归导致的栈溢出。</p>
+<pre><code>// 入度、拓扑序与DAG 最长路
+for (int i = 1; i &lt;= n; ++i) if (!deg[i]) q.push(i);
+while (!q.empty()) {
+    int u = q.front(); q.pop(); ord.push_back(u);
+    for (int e = head[u]; e; e = nxt[e]) {
+       int v = to[e];
+       f[v] = max(f[v], f[u] + w[e]);
+       if (--deg[v] == 0) q.push(v);
+    }
+}
+if ((int)ord.size() &lt; n) puts("cycle");</code></pre>
+<p>易错点集中在输入侧：重边会让入度重复计数，自环会让点永远进不了队，孤立点若未初始化入度也会</p>
+<p>被漏掉。写之前先确认这三件事，再谈优化。</p>
+<p>讲解DAG 上没有环，所有点可以排成一条“依赖先于被依赖”的序列，因此可以按拓扑序做DP。最</p>
+<p>短路、最长路、方案数、可达性都能写成“入边/出边”的递推。Kahn 算法用入度0 的点启动，适合顺带</p>
+<p>判环；DFS 完成时间逆序适合已经有一棵DFS 树的情况。注意DAG 的最长路不能用Dijkstra 求，因为边</p>
+<p>权可正可负，拓扑序才是正确顺序。</p>
+<h3>19.3 欧拉路与欧拉回路</h3>
+<p>定义19.3 经过每条边恰好一次的路径称为欧拉路，首尾重合时称为欧拉回路。无向图存在欧拉回路当</p>
+<p>且仅当所有点度数为偶数且图连通（孤立点除外）；存在欧拉路当且仅当图连通（孤立点除外）且奇度点为</p>
+<p>0 个或2 个；为2 个时，它们分别是起点与终点。有向图把“度数为偶”换成“每个点入度等于出度”，存</p>
+<p>在欧拉路时还允许一个点出度比入度大一（起点）、一个点入度比出度大一（终点）。</p>
+<p>Hierholzer 算法用栈2模拟“走到无路可走再回退”：从起点出发，每经过一条边就删除它，走到死胡同</p>
+<p>时把当前点压入答案栈并回退，最后逆序输出。每条边只进出一次，复杂度O(n+m)。</p>
+<p>需要字典序最小的欧拉路时，把每个点的出边按终点排序，再逆序压栈，使小的终点先被访问；答案栈</p>
+<p>Arthur B. Kahn，1962 年提出拓扑排序算法。</p>
+<p>Carl Hierholzer，1873 年提出的欧拉回路构造算法。</p>
+<p>逆序输出后恰好是字典序最小。de Bruijn 序列是这一算法的直接应用：把长度为k-1 的串当作点，长度为</p>
+<p>k 的串当作边，欧拉回路给出的就是包含所有k 位串一次的序列。</p>
+<pre><code>int stk[M], top;
+bool used[M];
+void dfs(int u) {
+    for (int &amp;e = head[u]; e; e = nxt[e]) {
+       if (used[e]) continue;
+       used[e] = used[e ^ 1] = 1;
+                                // 无向图成对标记；有向图只写used[e]= 1
+       dfs(to[e]);
+    }
+    stk[++top] = u;
+                         // 退栈时记录</code></pre>
+<p>}</p>
+<p>//输出：stk[top..1] 逆序即为欧拉路</p>
+<p>讲解欧拉回路要求每个点度数为偶且图连通（忽略孤立点）；欧拉路要求恰有两个奇度点，分别作为起</p>
+<p>点和终点。有向图则要求入度等于出度（回路），或起点出度比入度大1、终点入度比出度大1。Hierholzer</p>
+<p>算法用栈“走到不能走再回退”，把回路拼接起来。写的时候要标记“边已用”，不能仅标记点；重边图尤其</p>
+<p>容易漏。</p>
+<p>欧拉回路的性质、判定与构造见国家集训队论文《欧拉回路性质与应用探究》[39]。</p>
+<h3>19.4 割点、桥与双连通分量</h3>
+<p>定义19.4 删去点u 后连通块增多，称u 为割点；删去边e 后连通块增多，称e 为桥。不含割点的连</p>
+<p>通图称为点双连通，不含桥的称为边双连通。</p>
+<p>Tarjan 用时间戳3dfnu 与低连值lowu 判定。lowu 是u 的子树经一条返祖边能回到的最小时间戳。对</p>
+<p>树边(u,v)，若lowv ≥dfnu，则u 是割点；若lowv&gt;dfnu，则边(u,v) 是桥。根节点特殊：它需要至少两个</p>
+<p>满足上述条件的儿子才算割点，因为只有一个儿子时删掉它并不增加连通块。</p>
+<p>边双连通分量在删去所有桥后得到，每个分量内部任意两点有两条边不相交的路径。点双连通分量要用</p>
+<p>栈保存边，遇到割点判定时弹栈，一个点可以属于多个点双。把每个点双缩成一个方点、原割点保留为圆点，</p>
+<p>得到的圆方树把“必经点”问题变成了树上路径问题，这是21.6 节支配树之外的另一条路。</p>
+<pre><code>void tarjan(int u, int pe) {
+    dfn[u] = low[u] = ++timer;
+    int child = 0;
+    for (int e = head[u]; e; e = nxt[e]) {
+       if (e == (pe ^ 1)) continue;
+       int v = to[e];
+       if (!dfn[v]) {
+           ++child; tarjan(v, e);
+           low[u] = min(low[u], low[v]);
+           if (low[v] &gt;= dfn[u]) cut[u] = 1;
+           if (low[v] &gt; dfn[u]) bridge[e] = bridge[e ^ 1] = 1;
+       } else low[u] = min(low[u], dfn[v]);
+    }
+    if (pe == 0 &amp;&amp; child == 1) cut[u] = 0;
+}</code></pre>
+<p>无向图的重边会让“v̸=fa”的写法误判：两条平行的父子边中，第二条应被视为返祖边。正确做法是按</p>
+<p>边编号判父边，不是按点判父点。</p>
+<p>讲解割点是删掉后连通块增加的点，桥是删掉后连通块增加的边。Tarjan 用dfn/low 判断：对树边(u,v)，</p>
+<p>若low[v]≥dfn[u]，u 是割点；若low[v]&gt;dfn[u]，该边是桥。根节点要单独处理：至少两棵子树才是割点。边</p>
+<p>Robert Endre Tarjan，美国计算机科学家，强连通分量、割点、桥与支配树等算法均与他的工作相关。</p>
+<p>双连通分量可由删去所有桥得到；点双连通分量则要用边栈维护，弹出的是边，不是点。注意“点双”里的</p>
+<p>一个点可以属于多个分量，缩点后得到圆方树。</p>
+<h3>19.5 强连通分量与缩点</h3>
+<p>定义19.5 有向图中任意两点互相可达的极大点集称为强连通分量（SCC）。把每个SCC 缩成一个点</p>
+<p>后，图变成DAG，这一过程称为缩点。</p>
+<p>Kosaraju 做两遍DFS4：第一遍在原图上按后序记录顶点，第二遍在反图上按后序的逆序出发，每次能</p>
+<p>访问到的点集就是一个SCC。正确性依赖“后序最晚的点必在源分量”这一事实，写法简单，但要存反图。</p>
+<p>Tarjan 只做一遍：维护DFS 栈，dfnu=lowu 时弹栈，弹出的点同属一个SCC。常数更小，且能顺带求</p>
+<p>出割点与桥的变体，是竞赛中的默认写法。</p>
+<p>缩点之后可以在DAG 上做拓扑排序与递推，例如求“从某点出发能到达的权值和最大”“最少加几条</p>
+<p>边使全图强连通”。2-SAT 是SCC 的经典应用：每个布尔变量拆成真假两个点，子句x∨y 连边¬x→y 与</p>
+<p>¬y→x，公式可满足当且仅当每对真假点不在同一SCC。</p>
+<pre><code>void tarjan(int u) {
+    dfn[u] = low[u] = ++timer; stk[++top] = u; ins[u] = 1;
+    for (int e = head[u]; e; e = nxt[e]) {
+       int v = to[e];
+       if (!dfn[v]) { tarjan(v); low[u] = min(low[u], low[v]); }
+       else if (ins[v]) low[u] = min(low[u], dfn[v]);
+    }
+    if (dfn[u] == low[u]) {
+       ++scc;
+       int v;
+       do { v = stk[top--]; ins[v] = 0; bel[v] = scc; }
+       while (v != u);
+    }
+}</code></pre>
+<p>讲解有向图里，SCC 是“任意两点互相可达”的极大点集。Tarjan 用一个栈和dfn/low 求SCC：当</p>
+<p>low[u]=dfn[u] 时，栈顶到u 的点构成一个SCC。Kosaraju 则正反跑两次DFS。缩点后得到DAG，原图的</p>
+<p>环被压成一个点，很多题就能做拓扑DP。注意SCC 内部可能有重边，缩点时要去重或按题目要求保留。</p>
+<h3>19.6 最小环与最短环</h3>
+<p>最短路问“两点之间最短”，最小环问“整张图里最短的环”。后者也叫围长（girth）。它不能直接由一</p>
+<p>次BFS 得到，因为环没有指定的起点和终点；但把每个点轮流当起点，就能把问题化成n 次最短路。</p>
+<p>无向无权图从每个点s 做BFS。当枚举到一条边(u,v)、v 已被访问且v 不是u 的父结点时，路径s→u、</p>
+<p>边(u,v)、v→s 构成一条闭walk，长度为d(u)+d(v)+1。对所有s 取最小即可。</p>
+<p>含一个长度不超过它的环，所以候选值不会小于围长。两边合起来，最小值就是围长。</p>
+<pre><code>int girth(const vector&lt;vector&lt;int&gt;&gt;&amp; g) {
+    int n = g.size(), ans = INF;
+    for (int s = 0; s &lt; n; ++s) {
+       vector&lt;int&gt; d(n, -1), par(n, -1);
+       queue&lt;int&gt; q; d[s] = 0; q.push(s);
+       while (!q.empty()) {
+           int u = q.front(); q.pop();
+           for (int v : g[u]) {
+              if (d[v] == -1) {
+                  d[v] = d[u] + 1; par[v] = u; q.push(v);
+              } else if (par[u] != v) {</code></pre>
+<p>S. Rao Kosaraju，1978 年提出的两遍DFS 强连通分量算法。</p>
+<pre><code>                  ans = min(ans, d[u] + d[v] + 1);
+              }
+           }
+       }
+    }
+    return ans;
+}</code></pre>
+<p>有向图从每个点s 做BFS，只关心“回到s”的边：枚举u→v 时若v=s，候选为d(u)+1。把所有s 的</p>
+<p>候选取最小。带权图若n 较小，用Floyd：在枚举中间点k 之前，用dist(i,j)+w(i,k)+w(k,j) 更新答案，其</p>
+<p>中i,j&lt;k；这样保证环上除k 外的点编号都小于k，不会重复计数。</p>
+<p>例三角形K3：从任一点s 出发，第一层是它的两个邻点a,b；处理a 时枚举边(a,b)，b 已被访问且不</p>
+<p>是父结点，候选d(a)+d(b)+1=3，正好是围长。若图是二分图，所有候选都是偶数，围长至少4。</p>
+<p>三个边界：自环长度1，重边长度2，这两种情况要在建图时单独处理；BFS 代码里的par[u]!=v 只能</p>
+<p>跳过一条父子边，重边会被误判，所以重边图要先合并或按边编号判父边；有向图的环有方向，不能把边当</p>
+<p>成无向。复杂度：无权图O(n(n+m))，Floyd O(n3)。</p>
+<p>讲解无向图的最小环可以枚举每条边(u,v)，删掉它后求u 到v 的最短路，环长为dist+w(u,v)；但这</p>
+<p>样复杂度高。更常用的是Floyd：在枚举中间点k 之前，用d[i][j]+w[i][k]+w[k][j] 更新答案，保证环上最大</p>
+<p>编号点是k。有向图的最小环可以对每个点跑Dijkstra，或用Floyd。注意自环、重边、负权环的处理各不</p>
+<p>相同；负环存在时“最小环”可能无定义。</p>
+<h3>19.7 圆方树与点双缩点</h3>
+<p>割点和点双连通分量只回答了“哪些点删掉会断开”，但没有给出一个能直接做树上运算的结构。圆方</p>
+<p>树把每个点双连通分量缩成一个方点，原来的点保留为圆点，方点与它包含的圆点连边；得到的是一棵树</p>
+<p>（或森林），原图上的“必经点”问题就变成了树上的路径问题。</p>
+<p>初始化时，在tree 中先放入n 个圆点；mark 数组开2n 大小并初始化为−1。</p>
+<pre><code>void tarjan(int u, int pe) {
+    dfn[u] = low[u] = ++timer;
+    for (int e = head[u]; e; e = nxt[e]) {
+       if (e == (pe ^ 1)) continue;
+       int v = to[e];
+       if (!dfn[v]) {
+           stk.push_back(e);
+           tarjan(v, e);
+           low[u] = min(low[u], low[v]);
+           if (low[v] &gt;= dfn[u]) {
+              int id = tree.size(); tree.push_back({});
+              vector&lt;int&gt; verts;
+              while (true) {
+                  int x = stk.back(); stk.pop_back();
+                  int a = from[x], b = to[x];
+                  if (mark[a] != id) {
+                     mark[a] = id;
+                     verts.push_back(a);
+                  }
+                  if (mark[b] != id) {
+                     mark[b] = id;
+                     verts.push_back(b);
+                  }
+                  if (x == e) break;
+              }
+              for (int x : verts) {
+                  tree[id].push_back(x);</code></pre>
+<pre><code>                  tree[x].push_back(id);
+              }
+           }
+       } else if (dfn[v] &lt; dfn[u]) {
+           stk.push_back(e);
+           low[u] = min(low[u], dfn[v]);
+       }
+    }
+}</code></pre>
+<p>圆方树的核心性质：原图的一条路径对应圆方树上的一条路径；路径上的圆点就是这条路径可能经过</p>
+<p>的原点，方点表示“从块的一侧穿到另一侧”。因此“u 到v 的所有简单路径都经过哪些点”就是圆方树上</p>
+<p>u→v 路径上的圆点；“删去哪个点会使u,v 不连通”就是路径上的割点。</p>
+<p>例两个三角形共享割点u：对每个三角形，Tarjan 弹出三条边，建一个方点连接三个圆点；两个方点都</p>
+<p>连u，圆方树是一条以u 为中心的星形。u 到任一非割点的路径唯一，删去u 后两个三角形分开。</p>
+<p>常见错误：把边栈写成点栈，导致一个点被多个块重复弹出；根节点不特判，只有一个儿子的根被误判</p>
+<p>为割点；重边被当成父子边跳过，少建一个块。写完先用一条链、一个环、两个块共点的图对拍。复杂度</p>
+<p>O(n+m)。</p>
+<p>讲解圆方树把每个点双连通分量缩成一个方点，原图的点保留为圆点，方点与它包含的圆点连边。这样</p>
+<p>原图就变成一棵树（或森林），原图上“u 到v 的所有简单路径经过哪些点”就变成树上路径问题。构造时</p>
+<p>用Tarjan 的边栈，弹出点双内的边，边端点是圆点；同一个圆点可能在多个点双里，连边时要去重，否则</p>
+<p>树会变成多重图。圆方树是处理“必经点”“删点连通性”的强工具。</p>
+<h3>19.8 Prufer 序列与树的计数</h3>
+<p>n 个点的有标号树有多少棵？Cayley 公式5给出nn−2。证明它最干净的工具是Prüfer 序列6：把一棵有</p>
+<p>标号树双射到长度n −2、每项取自[1, n] 的序列。</p>
+<p>编码：每次取编号最小的叶子，把它的邻居写入序列，然后删掉这个叶子；重复n −2 次，最后剩两个</p>
+<p>点。解码：先统计序列中每个数出现的次数ci，则点i 的度数为ci + 1；每次取当前度数为1 且编号最小的</p>
+<p>点，与序列首项连边，两者的度数各减1，序列前移；最后把剩下的两个度数为1 的点相连。</p>
+<p>编码与解码互逆，所以树与序列一一对应；序列共有nn−2 个，Cayley 公式随即成立。这个双射还给出</p>
+<p>更强的结论：</p>
+<p>• 指定度数：若要求点i 的度数为di（∑ di = 2n −2），方案数为(n −2)!∏</p>
+<p>i(di −1)!，序列中i 恰出现di −1</p>
+<p>次，这是一个多重排列。</p>
+<p>• 有根树：n 个点的有标号有根树有nn−1 棵（每棵无根树选一个根）。</p>
+<p>• 有根森林：n 个点、k 个连通块、每块指定一个根，方案数为(n−1</p>
+<p>k−1</p>
+<p>)</p>
+<p>nn−k（加一个虚拟点连向各根，化</p>
+<p>为n + 1 个点的树，虚拟点的度数恰为k）。</p>
+<pre><code>vector&lt;int&gt; prufer_encode(const vector&lt;vector&lt;int&gt;&gt;&amp; g) {
+    int n = (int)g.size() - 1;
+    vector&lt;int&gt; deg(n + 1), code;
+    vector&lt;char&gt; del(n + 1, 0);
+    priority_queue&lt;int, vector&lt;int&gt;, greater&lt;int&gt;&gt; q;
+    for (int i = 1; i &lt;= n; i++) {
+       deg[i] = (int)g[i].size();
+       if (deg[i] == 1) q.push(i);
+    }
+    while ((int)code.size() &lt; n - 2) {</code></pre>
+<p>Arthur Cayley，英国数学家，凯莱公式nn−2 给出有标号树的棵数。</p>
+<p>Heinz Prüfer，1918 年提出的有标号树编码序列。</p>
+<pre><code>       int u = q.top(); q.pop();
+       if (del[u]) continue;
+       int v = 0;
+       for (int w : g[u]) if (!del[w]) { v = w; break; }
+       code.push_back(v);
+       del[u] = 1;
+       if (--deg[v] == 1) q.push(v);
+    }
+    return code;
+}
+
+vector&lt;pair&lt;int,int&gt;&gt; prufer_decode(const vector&lt;int&gt;&amp; code, int n) {
+    vector&lt;int&gt; deg(n + 1, 1);
+    for (int x : code) deg[x]++;
+    priority_queue&lt;int, vector&lt;int&gt;, greater&lt;int&gt;&gt; q;
+    for (int i = 1; i &lt;= n; i++) if (deg[i] == 1) q.push(i);
+    vector&lt;pair&lt;int,int&gt;&gt; e;
+    for (int x : code) {
+       int u = q.top(); q.pop();
+       e.push_back({u, x});
+       deg[u] = 0;
+       if (--deg[x] == 1) q.push(x);
+    }
+    int u = 0, v = 0;
+    for (int i = 1; i &lt;= n; i++)
+       if (deg[i] == 1) { if (!u) u = i; else v = i; }
+    e.push_back({u, v});
+    return e;
+}</code></pre>
+<p>计数题的常见问法都可由Prüfer 序列的计数公式导出。设n ≥2，其中k 个点的度数已知，记这些已</p>
+<p>知度数为di，并令</p>
+<p>S =</p>
+<p>∑</p>
+<p>已知点i</p>
+<p>(di −1).</p>
+<p>已知度数合法的必要条件是di ≥1 且0 ≤S ≤n −2。构造Prüfer 序列时，先从n −2 个位置中选出S 个</p>
+<p>位置，再按各已知点出现di −1 次进行多重排列；剩余n −2 −S 个位置可任取n −k 个度数未知的点，因</p>
+<p>此方案数为(n −2</p>
+<p>S</p>
+<p>)S!∏</p>
+<p>已知点i(di −1)!(n −k)n−2−S.</p>
+<p>例如，P2290 要求所有点度数均已知，此时k = n、S = n −2，未知位置数为0；若存在di = 0 或∑</p>
+<p>i di̸ = 2n −2，则不存在对应树。P4981 求有根树，答案为nn−1。BZOJ 1005 中部分点度数未知，可直</p>
+<p>接使用上式；数值超过64 位整数范围，需要高精度运算。</p>
+<p>讲解Prufer 的用途不止计数：它把“删叶子”这类树上操作翻译成序列上的取最小值，很多构造题借</p>
+<p>此把树问题变成序列问题。写解码时用堆维护度数为1 的点，每次连边后更新度数；注意最后剩下的两个点</p>
+<p>必须补一条边，漏掉就会少一条。编码时堆里可能残留已删除的点，弹出后要检查标记。</p>
+<p>例19.1（给定度数的树计数）给定n ≤20 与每个点的度数di，判断是否存在一棵树并输出方案数。</p>
+<p>由Prüfer 的双射，点i 在序列中出现di −1 次，因此存在当且仅当所有di ≥1 且∑ di = 2n −2；方</p>
+<p>案数是多重排列(n −2)!∏</p>
+<p>i(di −1)!。n ≤20 时(n −2)! ≤18! ≈6.4 × 1015，64 位整数够用。</p>
+<pre><code>long long count_trees(int n, vector&lt;int&gt; d) {
+    long long s = 0;
+    for (int x : d) { if (x &lt; 1) return 0; s += x; }
+    if (s != 2LL * n - 2) return 0;
+    long long f[25]; f[0] = 1;</code></pre>
+<pre><code>    for (int i = 1; i &lt;= n; i++) f[i] = f[i - 1] * i;
+    long long ans = f[n - 2];
+    for (int x : d) ans /= f[x - 1];
+    return ans;
+}</code></pre>
+<p>讲解除的时候按∏(di −1)! 逐个除即可：由多重排列的整数性，每一步的中间结果仍是整数，不必先</p>
+<p>算乘积再除（那样会溢出）。di = 0 或总和不对时要先返回0，否则阶乘下标会越界。</p>
+<h4>习题</h4>
+<p>1. 用编码与解码互逆证明Cayley 公式，并验证n = 4 时恰好有16 棵有标号树。</p>
+<p>2. 求n 个点的有标号树中，指定k 个点度数为1 的树数。</p>
+<p>3. 证明：n 个点、k 个连通块、每块指定一个根的有标号森林有(n−1</p>
+<p>k−1</p>
+<p>)</p>
+<p>nn−k 棵。</p>
+<h3>19.9 例题精解</h3>
+<p>例19.2（缩点，洛谷P3387）n ≤104，m ≤105</p>
+<p>题意简述给定有向图，每个点有权值。求一条路径，使路径经过的点权和最大；同一个点重复经过只算</p>
+<p>一次。</p>
+<p>思考：</p>
+<p>部分分做法：若数据保证原图是DAG，可以直接按拓扑序做最长路DP，不必求强连通分量；这一做法能</p>
+<p>通过DAG 子任务。</p>
+<p>正解：强连通分量内的点可以互相到达，最优路径要么全取、要么不取，因此先把每个SCC 缩成一个点，</p>
+<p>点权为分量内点权之和。</p>
+<p>缩点后得到DAG，在DAG 上按拓扑序做最长路：fv = max(fv, fu + wv)。</p>
+<p>Tarjan 求SCC 是O(n + m)，DAG 上DP 也是O(n + m)。</p>
+<pre><code>#include &lt;bits/stdc++.h&gt;
+using namespace std;
+
+const int N = 10005;
+int n, m, a[N], dfn[N], low[N], timer;
+int stk[N], top, color[N], scc;
+bool inStack[N];
+vector&lt;int&gt; g[N], dag[N];
+int w[N], indeg[N], f[N];
+
+void tarjan(int u) {
+    dfn[u] = low[u] = ++timer;
+    stk[++top] = u;
+    inStack[u] = true;
+    for (int v : g[u]) {
+       if (!dfn[v]) {
+           tarjan(v);
+           low[u] = min(low[u], low[v]);
+       } else if (inStack[v]) {
+           low[u] = min(low[u], dfn[v]);
+       }
+    }
+    if (low[u] == dfn[u]) {
+       ++scc;
+       while (true) {
+           int v = stk[top--];
+           inStack[v] = false;</code></pre>
+<pre><code>           color[v] = scc;
+           w[scc] += a[v];
+           if (v == u) break;
+       }
+    }
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    cin &gt;&gt; n &gt;&gt; m;
+    for (int i = 1; i &lt;= n; ++i) cin &gt;&gt; a[i];
+    for (int i = 0; i &lt; m; ++i) {
+       int u, v;
+       cin &gt;&gt; u &gt;&gt; v;
+       g[u].push_back(v);
+    }
+    for (int i = 1; i &lt;= n; ++i)
+       if (!dfn[i]) tarjan(i);
+
+    for (int u = 1; u &lt;= n; ++u) {
+       for (int v : g[u]) {
+           if (color[u] == color[v]) continue;
+           dag[color[u]].push_back(color[v]);
+           ++indeg[color[v]];
+       }
+    }
+
+    queue&lt;int&gt; q;
+    for (int i = 1; i &lt;= scc; ++i) {
+       f[i] = w[i];
+       if (!indeg[i]) q.push(i);
+    }
+    int ans = 0;
+    while (!q.empty()) {
+       int u = q.front();
+       q.pop();
+       ans = max(ans, f[u]);
+       for (int v : dag[u]) {
+           f[v] = max(f[v], f[u] + w[v]);
+           if (--indeg[v] == 0) q.push(v);
+       }
+    }
+    cout &lt;&lt; ans &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<h3>19.10 习题</h3>
+<p>19.1 证明：无向图所有点度数之和等于边数的两倍，并由此说明奇度点必有偶数个。</p>
+<p>19.2 给定n 个点、m 条边的DAG，求字典序最小的拓扑序，并说明为什么把队列换成小根堆仍然正</p>
+<p>确。</p>
+<p>19.3 证明Hierholzer 算法在存在欧拉回路时不会漏边，并分析递归深度最坏达到多少。</p>
+<p>19.4 举一个无向图，使割点判定中“根节点只有一个儿子”若不特判就会误判，并画出图形。</p>
+<p>19.5 说明为什么边双连通分量可以按桥划分，而点双连通分量不能按割点直接划分。</p>
+<p>19.6 给定2-SAT 的n 个变量与m 个子句，写出建图规模，并说明如何由SCC 编号构造一组解。</p>
+<p>19.7 设计一个O(n+m) 的算法，判断有向图是否存在一条经过每个点恰好一次的路径（哈密顿路）在</p>
+<p>DAG 上的特例，并说明一般图为何做不到。</p>
+<p>19.8 把k 位de Bruijn 序列的构造归约为欧拉回路，写出点集、边集与规模。</p>
+<h4>补充题（简单、中等、困难乱序）</h4>
+<p>以下6 题为OJ 题或编者自拟，难度为编者估计，顺序故意打乱；OJ 题只概述考点，细节以原题面为</p>
+<p>准。</p>
+<p>1.（中等）洛谷P3388 【模板】割点：求无向图的割点。写出Tarjan 的dfn/low 定义与递归转移，说明</p>
+<p>根节点为什么需要特判。</p>
+<p>2.（简单）自拟：拓扑排序判环，并在无环时输出字典序最小的拓扑序；说明为什么优先队列能保证字典</p>
+<p>序。</p>
+<p>3.（困难）自拟：构造圆方树，证明点双连通分量缩点后得到一棵树，并说明圆点与方点的含义。</p>
+<p>4.（简单）自拟：写出欧拉路存在条件与Hierholzer 算法；说明为什么必须在后序记录点而不是前序。</p>
+<p>5.（困难）自拟：实现Prufer 序列的编码与解码，证明Cayley 公式，并说明结点度数与其在序列中出现</p>
+<p>次数的关系。</p>
+<p>6.（中等）自拟：给定2-SAT 的n 个变量与m 个子句，写出建图规模，说明如何由SCC 编号构造一组</p>
+<p>解。</p>
+  </div>
+  </div>
+  <div id="footer">
+    <p>Copyright &copy; Cream-CN&#x27;BLOG contributors.</p>
+    <p class="credit">Hosted on GitHub Pages</p>
+  </div>
+</div>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['\\(', '\\)']],
+        displayMath: [['\\[', '\\]']]
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      }
+    };
+  </script>
+  <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</body>
+</html>

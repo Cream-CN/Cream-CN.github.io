@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>附录 B 卡时与常数：OI/ACM视角 - Cream-CN&#x27;BLOG</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../../site.css" type="text/css">
+  <style>mjx-container { max-width: 100%; overflow-x: auto; overflow-y: hidden; }</style>
+</head>
+<body>
+<div id="container">
+  <div id="masthead">
+    <h1><a href="../../en/index.html">Cream-CN&#x27;BLOG</a></h1>
+    <span class="tagline">元旦快乐 on 27/1/1</span>
+    <div id="langbar">Language: <a href="../../posts/0x00000040.html">中文</a> | <strong>English</strong></div>
+    <p class="desc">Cream-CN&#x27;s personal blog</p>
+  </div>
+  <div id="mainnav">
+    <ul>
+    <li><a href="../../en/index.html">Home</a></li>
+    <li><a href="../../en/columns.html">Columns</a></li>
+    <li><a href="../../en/projects.html">Projects</a></li>
+    </ul>
+  </div>
+  <div id="main">
+  <div id="content" class="wide">
+<p class="note"><a href="../../en/columns.html">← Back to columns</a> · Informatics Column · <code>0x00000040</code> · 2027-01-01</p>
+<h2>附录 B 卡时与常数：OI/ACM视角</h2>
+<p>竞赛里的搜索题大多落在两端：n≤20 的状压题，和“构造+ 优化”的评分题（输出一个解，按目标值</p>
+<p>给分）。前者写Held–Karp1一类的精确DP，后者才是启发式的战场，TSP 是最常见的载体。下面这些技巧</p>
+<p>针对后者，也适用于任何“时间紧、要跑很多轮”的搜索题。</p>
+<h3>B.1</h3>
+<h3>时间怎么分</h3>
+<p>评分题的常见配置是1 到5 秒。经验分配：构造解占5%（通常不到10 毫秒），剩下95% 全部给局部</p>
+<p>搜索或ILS。不应直接上模拟退火，同样的时间，“2-opt 到局部最优+double bridge 重启”几乎总比“从</p>
+<p>随机解开始退火”好。</p>
+<p>卡时的写法有两种。第一种是硬时限：</p>
+<pre><code>auto T0 = steady_clock::now();
+while (true) {
+    improve_once();
+                                     // 一轮2-opt 或一次扰动
+    if (++round % 8 == 0) {
+                                     // 每8 轮查一次，减少clock 调用
+       double sec = duration&lt;double&gt;(steady_clock::now() - T0).count();
+       if (sec &gt; LIMIT) break;
+    }
+}
+// 输出前一定要把best 拷出来，循环里的cur 可能更差</code></pre>
+<p>第二种是固定迭代次数（本附录的表格用的就是这种），好处是结果可复现，坏处是在快机器上浪费、在</p>
+<p>慢机器上超时。线上评测机速度不可控，建议用“迭代次数上限+ 硬时限”双保险。</p>
+<p>clock() 的易错点：Windows 下精度1 毫秒、Linux 下1 微秒；-O2 下连续两次调用可能被优化成同一</p>
+<p>个值。用std::chrono::steady_clock，并且把时间检查放在循环外层，别放在最内层，一次clock 调用比一</p>
+<p>次∆计算贵得多。</p>
+<p>讲解把比赛时间分成：读题/估分、写保底、冲正解、对拍/检查。每道题先拿保底分，再决定投入。不</p>
+<p>应在一道题上耗到没时间检查。</p>
+<h3>B.2</h3>
+<h3>常数清单</h3>
+<p>按收益排序，前五条通常能带来5 到20 倍加速：</p>
+<p>（1）距离用整数。EUC_2D 的坐标是整数，距离平方也是整数，比较时用平方，只在输出时开一次方。</p>
+<p>浮点比较在n=1000 时能占到总时间的30%。</p>
+<p>（2）距离矩阵用一维连续数组。若写成二维vector，逐行访问要跳一次指针。</p>
+<p>（3）候选邻居表。k=10 时内层循环从n 降到10，2-opt 一轮的代价从n2 降到10n。</p>
+<p>（4）don’t-look bits。给每个城市一个标记，连续k 轮（k 取5 到10）没有作为改进端点出现就跳过</p>
+<p>它。Bentley 在1992 年的实现里靠这个把2-opt 从O(n2) 拉到接近O(n log n) 的实际表现。</p>
+<p>（5）增量∆只算变化的四条边，别重新算整条回路。</p>
+<p>（6）first improvement 优于best improvement。前者找到一个改进就动手，后者要扫完整个邻域。实测</p>
+<p>前者快3 到10 倍，最终质量只差0.5% 左右。</p>
+<p>（7）段反转用memmove 或std::reverse，别手写循环；反转后pos 的更新可以用循环展开。</p>
+<p>（8）避免递归。TSP 的搜索是迭代结构，递归只会增加栈开销。</p>
+<p>（9）随机数用xorshift 或PCG，别用rand()。std::rand 在glibc 下每次调用有锁，慢一个数量级。</p>
+<p>Richard Held 与Richard M. Karp，1962 年提出，是TSP 的状态压缩动态规划算法。</p>
+<p>（10）编译开关-O2-march=native-funroll-loops；如果评测机允许，开-O3。</p>
+<p>讲解常数大的操作：取模、函数调用、STL 容器、递归、随机数、浮点。能用数组就用数组，能预处理</p>
+<p>就预处理，能把内层循环写简单就写简单。</p>
+<p>常数优化的系统整理见国家集训队论文《精细地实现程序——浅谈OI 竞赛中的常数优化》[108]；底层</p>
+<p>优化的方法与技巧见《论程序底层优化的一些方法与技巧》[109]。</p>
+<h3>B.3</h3>
+<h3>四个常见的问题</h3>
+<p>第一，忘记对称化。EUC_2D 取整后d(i,j) 与d(j,i) 必须一致，否则2-opt 的∆公式会算出错误的值，</p>
+<p>症状是“程序不报错但回路越优化越长”。</p>
+<p>第二，反转段后忘了更新pos。回路本身没断，但pos 指向了错误的位置，后续的j=pos[c] 会定位到别</p>
+<p>处，搜索悄悄失效。这个bug 极难通过读代码发现，建议写一个check() 在每次移动后校验pos[t[i]]==i。</p>
+<p>第三，多测例没有清空全局数组。上一组的tabu 表残留到下一组，结果随机地好或坏。</p>
+<p>第四，输出格式。评分题通常要求输出回路顺序和长度，顺序错了长度再优也是0 分；输出前把回路旋</p>
+<p>转到1 号城市开头，能省掉一类判题纠纷。</p>
+<p>讲解四个易错点：多组数据不清空、边界下标越界、long long 溢出、输出格式错。每道题写完先查这四</p>
+<p>项。</p>
+<h4>补充题（简单、中等、困难乱序）</h4>
+<p>以下6 题为OJ 题或编者自拟，难度为编者估计，顺序故意打乱；OJ 题只概述考点，细节以原题面为</p>
+<p>准。</p>
+<p>1.（中等）自拟：如何定位程序的时间瓶颈？给出“复杂度瓶颈”与“常数瓶颈”各一例。</p>
+<p>2.（简单）自拟：四个常见问题：多测不清空、边界越界、long long 溢出、输出格式错；各写一个最小</p>
+<p>反例。</p>
+<p>3.（困难）自拟：2-opt 的∆公式写错会导致“越优化越长”；写出排查步骤与check() 应校验的不变量。</p>
+<p>4.（简单）自拟：比较“结构体数组（AoS）”与“数组结构体（SoA）”的缓存友好性；举一个适合SoA 的</p>
+<p>场景。</p>
+<p>5.（困难）自拟：卡时与终止条件：如何在保证输出合法的前提下安全使用计时器？说明多线程/信号的风</p>
+<p>险。</p>
+<p>6.（中等）自拟：列出常数优化清单（I/O、位运算、循环展开、内存连续），并说明每项的收益与风险。</p>
+  </div>
+  </div>
+  <div id="footer">
+    <p>Copyright &copy; Cream-CN&#x27;BLOG contributors.</p>
+    <p class="credit">Hosted on GitHub Pages</p>
+  </div>
+</div>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['\\(', '\\)']],
+        displayMath: [['\\[', '\\]']]
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      }
+    };
+  </script>
+  <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</body>
+</html>

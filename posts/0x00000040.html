@@ -28,52 +28,40 @@
 <p class="note"><a href="../columns.html">← 返回专栏</a> · 信息学专栏 · <code>0x00000040</code> · 2027-01-01</p>
 <h2>附录 B 卡时与常数：OI/ACM视角</h2>
 <div class="post-body col-informatics">
-<p class="para">竞赛里的搜索题大多落在两端：n≤20 的状压题，和“构造+ 优化”的评分题（输出一个解，按目标值给分）。前者写Held–Karp1一类的精确DP，后者才是启发式的战场，TSP 是最常见的载体。下面这些技巧针对后者，也适用于任何“时间紧、要跑很多轮”的搜索题。</p>
+<p class="para">竞赛里的搜索题大多落在两端：n\(\le 20\) 的状压题，和“构造+优化”的评分题（输出一个解，按目标值给分）。前者写 Held–Karp1一类的精确 DP，后者才是启发式的战场，TSP 是最常见的载体。下面这些技巧针对后者，也适用于任何“时间紧、要跑很多轮”的搜索题。</p>
 <h3 class="section-title">B.1 时间怎么分</h3>
-<p class="para">评分题的常见配置是1 到5 秒。经验分配：构造解占5%（通常不到10 毫秒），剩下95% 全部给局部搜索或ILS。不应直接上模拟退火，同样的时间，“2-opt 到局部最优+double bridge 重启”几乎总比“从随机解开始退火”好。</p>
+<p class="para">评分题的常见配置是 1 到 5 秒。经验分配：构造解占 5%（通常不到 10 毫秒），剩下 95%全部给局部搜索或 ILS。不应直接上模拟退火，同样的时间，“2-opt 到局部最优+double bridge 重启”几乎总比“从随机解开始退火”好。</p>
 <p class="para">卡时的写法有两种。第一种是硬时限：</p>
 <pre><code>auto T0 = steady_clock::now();
 while (true) {
+                                          // 一轮2-opt 或一次扰动
     improve_once();
-                                     // 一轮2-opt 或一次扰动
+                                          // 每 8 轮查一次，减少clock 调用
     if (++round % 8 == 0) {
-                                     // 每8 轮查一次，减少clock 调用
-       double sec = duration&lt;double&gt;(steady_clock::now() - T0).count();
-       if (sec &gt; LIMIT) break;
+        double sec = duration&lt;double&gt;(steady_clock::now() - T0).count();
+        if (sec &gt; LIMIT) break;
     }
 }
 // 输出前一定要把best 拷出来，循环里的cur 可能更差</code></pre>
-<p class="para">第二种是固定迭代次数（本附录的表格用的就是这种），好处是结果可复现，坏处是在快机器上浪费、在慢机器上超时。线上评测机速度不可控，建议用“迭代次数上限+ 硬时限”双保险。</p>
-<p class="para">clock() 的易错点：Windows 下精度1 毫秒、Linux 下1 微秒；-O2 下连续两次调用可能被优化成同一个值。用std::chrono::steady_clock，并且把时间检查放在循环外层，别放在最内层，一次clock 调用比一次∆计算贵得多。</p>
+<p class="para">第二种是固定迭代次数（本附录的表格用的就是这种），好处是结果可复现，坏处是在快机器上浪费、在慢机器上超时。线上评测机速度不可控，建议用“迭代次数上限+硬时限”双保险。</p>
+<p class="para">clock()的易错点：Windows 下精度 1 毫秒、Linux 下 1 微秒；-O2 下连续两次调用可能被优化成同一个值。用 std::chrono::steady_clock，并且把时间检查放在循环外层，别放在最内层，一次 clock 调用比一次\(\Delta \) 计算贵得多。</p>
 <p class="commentary">讲解把比赛时间分成：读题/估分、写保底、冲正解、对拍/检查。每道题先拿保底分，再决定投入。不应在一道题上耗到没时间检查。</p>
 <h3 class="section-title">B.2 常数清单</h3>
-<p class="para">按收益排序，前五条通常能带来5 到20 倍加速：</p>
-<p class="para">（1）距离用整数。EUC_2D 的坐标是整数，距离平方也是整数，比较时用平方，只在输出时开一次方。</p>
-<p class="para">浮点比较在n=1000 时能占到总时间的30%。</p>
-<p class="para">（2）距离矩阵用一维连续数组。若写成二维vector，逐行访问要跳一次指针。</p>
-<p class="para">（3）候选邻居表。k=10 时内层循环从n 降到10，2-opt 一轮的代价从n2 降到10n。</p>
-<p class="para">（4）don’t-look bits。给每个城市一个标记，连续k 轮（k 取5 到10）没有作为改进端点出现就跳过它。Bentley 在1992 年的实现里靠这个把2-opt 从O(n2) 拉到接近O(n log n) 的实际表现。</p>
-<p class="para">（5）增量∆只算变化的四条边，别重新算整条回路。</p>
-<p class="para">（6）first improvement 优于best improvement。前者找到一个改进就动手，后者要扫完整个邻域。实测前者快3 到10 倍，最终质量只差0.5% 左右。</p>
-<p class="para">（7）段反转用memmove 或std::reverse，别手写循环；反转后pos 的更新可以用循环展开。</p>
-<p class="para">（8）避免递归。TSP 的搜索是迭代结构，递归只会增加栈开销。</p>
-<p class="para">（9）随机数用xorshift 或PCG，别用rand()。std::rand 在glibc 下每次调用有锁，慢一个数量级。</p>
-<p class="para">Richard Held 与Richard M. Karp，1962 年提出，是TSP 的状态压缩动态规划算法。</p>
-<p class="para">（10）编译开关-O2-march=native-funroll-loops；如果评测机允许，开-O3。</p>
+<p class="para">按收益排序，前五条通常能带来 5 到 20 倍加速：（1）距离用整数。EUC_2D 的坐标是整数，距离平方也是整数，比较时用平方，只在输出时开一次方。浮点比较在 n=1000 时能占到总时间的 30%。（2）距离矩阵用一维连续数组。若写成二维 vector，逐行访问要跳一次指针。（3）候选邻居表。k=10 时内层循环从 n 降到 10，2-opt 一轮的代价从 \(n^{2}\)降到 10n。（4）don’t-look bits。给每个城市一个标记，连续 k 轮（k 取 5 到 10）没有作为改进端点出现就跳过它。Bentley 在 1992 年的实现里靠这个把 2-opt 从 O(\(n^{2})\)拉到接近 \(O(n\mathrm{log} n)\)的实际表现。（5）增量\(\Delta \) 只算变化的四条边，别重新算整条回路。（6）first improvement 优于 best improvement。前者找到一个改进就动手，后者要扫完整个邻域。实测前者快 3 到 10 倍，最终质量只差 0.5%左右。（7）段反转用 memmove 或 std::reverse，别手写循环；反转后 pos 的更新可以用循环展开。（8）避免递归。TSP 的搜索是迭代结构，递归只会增加栈开销。（9）随机数用 xorshift 或 PCG，别用 rand()。std::rand 在 glibc 下每次调用有锁，慢一个数量级。1Richard Held 与 Richard M. Karp，1962 年提出，是 TSP 的状态压缩动态规划算法。（10）编译开关-O2-march=native-funroll-loops；如果评测机允许，开-O3。</p>
 <p class="commentary">讲解常数大的操作：取模、函数调用、STL 容器、递归、随机数、浮点。能用数组就用数组，能预处理就预处理，能把内层循环写简单就写简单。</p>
-<p class="para">常数优化的系统整理见国家集训队论文《精细地实现程序——浅谈OI 竞赛中的常数优化》[108]；底层优化的方法与技巧见《论程序底层优化的一些方法与技巧》[109]。</p>
+<p class="para">常数优化的系统整理见国家集训队论文《精细地实现程序——浅谈 OI 竞赛中的常数优化》[108]；底层优化的方法与技巧见《论程序底层优化的一些方法与技巧》[109]。</p>
 <h3 class="section-title">B.3 四个常见的问题</h3>
-<p class="para">第一，忘记对称化。EUC_2D 取整后d(i,j) 与d(j,i) 必须一致，否则2-opt 的∆公式会算出错误的值，症状是“程序不报错但回路越优化越长”。</p>
-<p class="para">第二，反转段后忘了更新pos。回路本身没断，但pos 指向了错误的位置，后续的j=pos[c] 会定位到别处，搜索悄悄失效。这个bug 极难通过读代码发现，建议写一个check() 在每次移动后校验pos[t[i]]==i。</p>
-<p class="para">第三，多测例没有清空全局数组。上一组的tabu 表残留到下一组，结果随机地好或坏。</p>
-<p class="para">第四，输出格式。评分题通常要求输出回路顺序和长度，顺序错了长度再优也是0 分；输出前把回路旋转到1 号城市开头，能省掉一类判题纠纷。</p>
+<p class="para">第一，忘记对称化。EUC_2D 取整后 d(i,j)与 d(j,i)必须一致，否则 2-opt 的\(\Delta \) 公式会算出错误的值，症状是“程序不报错但回路越优化越长”。</p>
+<p class="para">第二，反转段后忘了更新 pos。回路本身没断，但 pos 指向了错误的位置，后续的 j=pos[c]会定位到别处，搜索悄悄失效。这个 bug 极难通过读代码发现，建议写一个 check()在每次移动后校验 pos[t[i]]==i。</p>
+<p class="para">第三，多测例没有清空全局数组。上一组的 tabu 表残留到下一组，结果随机地好或坏。</p>
+<p class="para">第四，输出格式。评分题通常要求输出回路顺序和长度，顺序错了长度再优也是 0 分；输出前把回路旋转到 1 号城市开头，能省掉一类判题纠纷。</p>
 <p class="commentary">讲解四个易错点：多组数据不清空、边界下标越界、long long 溢出、输出格式错。每道题写完先查这四项。</p>
 <h4 class="subsection-title">补充题（简单、中等、困难乱序）</h4>
-<p class="para">以下6 题为OJ 题或编者自拟，难度为编者估计，顺序故意打乱；OJ 题只概述考点，细节以原题面为准。</p>
+<p class="para">以下 6 题为 OJ 题或编者自拟，难度为编者估计，顺序故意打乱；OJ 题只概述考点，细节以原题面为准。</p>
 <p class="list-item">1.（中等）自拟：如何定位程序的时间瓶颈？给出“复杂度瓶颈”与“常数瓶颈”各一例。</p>
 <p class="list-item">2.（简单）自拟：四个常见问题：多测不清空、边界越界、long long 溢出、输出格式错；各写一个最小反例。</p>
-<p class="list-item">3.（困难）自拟：2-opt 的∆公式写错会导致“越优化越长”；写出排查步骤与check() 应校验的不变量。</p>
-<p class="list-item">4.（简单）自拟：比较“结构体数组（AoS）”与“数组结构体（SoA）”的缓存友好性；举一个适合SoA 的场景。</p>
+<p class="list-item">3.（困难）自拟：2-opt 的\(\Delta \) 公式写错会导致“越优化越长”；写出排查步骤与 check()应校验的不变量。</p>
+<p class="list-item">4.（简单）自拟：比较“结构体数组（AoS）”与“数组结构体（SoA）”的缓存友好性；举一个适合 SoA 的场景。</p>
 <p class="list-item">5.（困难）自拟：卡时与终止条件：如何在保证输出合法的前提下安全使用计时器？说明多线程/信号的风险。</p>
 <p class="list-item">6.（中等）自拟：列出常数优化清单（I/O、位运算、循环展开、内存连续），并说明每项的收益与风险。</p>
 </div>

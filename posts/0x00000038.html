@@ -28,126 +28,80 @@
 <p class="note"><a href="../columns.html">← 返回专栏</a> · 信息学专栏 · <code>0x00000038</code> · 2027-01-01</p>
 <h2>第53章 期望DP与概率模型</h2>
 <div class="post-body col-informatics">
-<p class="lead">本章导引期望DP 与概率模型的主线是DAG 上的期望、前向与后向、有环与高斯消元、随机游走与期望步数。先判断状态图是否有环，再决定递推还是消元。</p>
-<p class="para">期望DP 把“随机过程的平均代价”写成状态之间的递推。写法与普通DP 几乎相同，差别在代数结构：这里做的是加权平均，要求权重之和为1。因此最常见的错误是权重没有归一化，或在有环的方程组里把“递推”当成“求解”，转移本身极少写错。</p>
-<p class="para">本章只使用NOI 大纲内的工具：期望的线性性、全概率公式、高斯消元、树上消元。随机过程的一般理论不在范围内；随机游走只作为期望方程的例题出现。</p>
-<h3 class="section-title">53.1 DAG 上的期望DP</h3>
-<p class="para">设状态图是DAG，从u 出发有若干条出边u→v，概率为pu,v，代价为wu,v。令E[u] 为从u 出发到终点的期望代价，则</p>
-<div class="formula-block">
-<p class="formula-line">E[u] =</p>
-<p class="formula-line">∑</p>
-<p class="formula-line">u→v</p>
-<p class="formula-line">pu,v(wu,v + E[v]),(53.1)</p>
-</div>
-<p class="para">边界E[t]=0。按拓扑序逆推即可，复杂度O(n+m)。若边权是“步数”，取w=1；若是“费用”，取实际费用。</p>
-<p class="example">例53.1 给一张DAG，每条边有长度，从s 等概率走向每条出边，求到t 的期望路径长度。设E[u] 为从u 出发的期望长度，E[u]=1/out(u)∑(w+E[v])，逆拓扑序计算即可。若某些点走不到t，把它们的E 设为无穷，避免污染前驱。</p>
-<p class="para">DAG 期望DP 的关键是“概率归一”：每个状态的出边概率之和必须为1。若题目给的是“每条边被选中的相对权重”，先归一化再转移；若给的是“以概率p 停住”，要把停住也当成一条出边。</p>
-<p class="para">另一个常见变式是“求到达终点的概率”。把E 换成P，转移变成P[u]=∑ pu,vP[v]，边界P[t]=1。概率DP 与期望DP 的写法完全同构，只是初值不同。</p>
-<p class="commentary">讲解DAG 上期望DP 按拓扑序逆推：E[u]=Σp(u,v)(w+E[v])。因为无环，后继的期望已算好。注意概率归一化和边界吸收态。</p>
-<h3 class="section-title">53.2 概率DP 的前向与后向</h3>
-<p class="para">概率DP 有两种方向。前向：f[u] 表示从起点到达u 的概率，转移f[v]←f[v]+f[u] pu,v，按拓扑序推。后向：g[u] 表示从u 出发到达终点的概率，转移g[u]=∑ pu,vg[v]，逆拓扑序推。</p>
-<p class="para">两种方向的选择取决于“起点固定还是终点固定”。若起点固定、问到达各点的概率，用前向；若终点固定、问从各点出发的成功率，用后向。若两者都固定，任选一种即可；若还要算“经过某点u 的条件概率”，在无环时可把前向值与后向值相乘再除以f[t]，这不是另一套独立方程。</p>
-<p class="example">例53.2 网格图上从左上角出发，每步等概率向右或向下，遇到障碍停住，求到达右下角的概率。设f[i][j] 为到达格子的概率，按行、列推；障碍格的概率置0，不再向外转移。边界f[1][1]=1。</p>
-<p class="para">概率DP 的常见错误是“把概率当期望加”。概率的转移是加权和，期望的转移是加权和再加代价；两者形式相似，但初值与边界不同。写代码前先写清“f 的定义、边界、答案取哪个状态”。</p>
+<p class="lead">本章导引期望 DP 与概率模型的主线是 DAG 上的期望、前向与后向、有环与高斯消元、随机游走与期望步数。先判断状态图是否有环，再决定递推还是消元。</p>
+<p class="para">期望 DP 把“随机过程的平均代价”写成状态之间的递推。写法与普通 DP 几乎相同，差别在代数结构：这里做的是加权平均，要求权重之和为 1。因此最常见的错误是权重没有归一化，或在有环的方程组里把“递推”当成“求解”，转移本身极少写错。</p>
+<p class="para">本章只使用 NOI 大纲内的工具：期望的线性性、全概率公式、高斯消元、树上消元。随机过程的一般理论不在范围内；随机游走只作为期望方程的例题出现。</p>
+<h3 class="section-title">53.1 DAG 上的期望 DP</h3>
+<p class="para">设状态图是 DAG，从 u 出发有若干条出边 u\(\to \mathrm{v}\)，概率为 \(p_{u,v}\)，代价为 \(w_{u,v}\)。令 E[u]为从 u 出发到终点的期望代价，则</p>
+<div class="formula-block">\[ E[u] =_{u}\sum _{\to v}p_{u,v}(w_{u,v} + E[v]),\tag{53.1} \]</div>
+<p class="para">边界 E[t]=0。按拓扑序逆推即可，复杂度 O(n+m)。若边权是“步数”，取 w=1；若是“费用”，取实际费用。</p>
+<p class="example">例 53.1 给一张 DAG，每条边有长度，从 s 等概率走向每条出边，求到 t 的期望路径长度。设 E[u]为从 u 出发的期望长度，E[u]=1/out(u)\(\sum \)(w+E[v])，逆拓扑序计算即可。若某些点走不到 t，把它们的 E 设为无穷，避免污染前驱。</p>
+<p class="para">DAG 期望 DP 的关键是“概率归一”：每个状态的出边概率之和必须为 1。若题目给的是“每条边被选中的相对权重”，先归一化再转移；若给的是“以概率 p 停住”，要把停住也当成一条出边。</p>
+<p class="para">另一个常见变式是“求到达终点的概率”。把 E 换成 P，转移变成 P[u]=\(\sum p_{u,v}\)P[v]，边界 P[t]=1。概率 DP 与期望 DP 的写法完全同构，只是初值不同。</p>
+<p class="commentary">讲解 DAG 上期望 DP 按拓扑序逆推：E[u]=\(\Sigma \)p(u,v)(w+E[v])。因为无环，后继的期望已算好。注意概率归一化和边界吸收态。</p>
+<h3 class="section-title">53.2 概率 DP 的前向与后向</h3>
+<p class="para">概率 DP 有两种方向。前向：f[u]表示从起点到达 u 的概率，转移 f[v]\(\leftarrow \)f[v]+f[u] \(p_{u,v}\)，按拓扑序推。后向：g[u]表示从 u 出发到达终点的概率，转移 g[u]=\(\sum p_{u,v}\)g[v]，逆拓扑序推。</p>
+<p class="para">两种方向的选择取决于“起点固定还是终点固定”。若起点固定、问到达各点的概率，用前向；若终点固定、问从各点出发的成功率，用后向。若两者都固定，任选一种即可；若还要算“经过某点 u 的条件概率”，在无环时可把前向值与后向值相乘再除以 f[t]，这不是另一套独立方程。</p>
+<p class="example">例 53.2 网格图上从左上角出发，每步等概率向右或向下，遇到障碍停住，求到达右下角的概率。设f[i][j]为到达格子的概率，按行、列推；障碍格的概率置 0，不再向外转移。边界 f[1][1]=1。</p>
+<p class="para">概率 DP 的常见错误是“把概率当期望加”。概率的转移是加权和，期望的转移是加权和再加代价；两者形式相似，但初值与边界不同。写代码前先写清“f 的定义、边界、答案取哪个状态”。</p>
 <p class="commentary">讲解前向算“到达每个状态的概率”，后向算“从每个状态出发的期望”。两者可以互相转换；选择取决于转移方向和题目问法。</p>
 <h3 class="section-title">53.3 有环状态与高斯消元</h3>
-<p class="para">若状态图有环，式(53.1) 不再是一个递推，变成一组线性方程。设状态数为n，未知向量E，则</p>
-<div class="formula-block">
-<p class="formula-line">E[u] −</p>
-<p class="formula-line">∑</p>
-<p class="formula-line">u→v</p>
-<p class="formula-line">pu,vE[v] = cu,(53.2)</p>
-</div>
-<p class="para">其中cu=∑ pu,vwu,v。写成矩阵形式AE=c，高斯消元可在O(n3) 内求解。</p>
-<p class="para">定理53.1 若从每个状态出发都以概率1 最终到达吸收态，则A 可逆，方程组有唯一解。</p>
-<p class="para">实际题目里n 通常不超过几百。若n 达到105，必须利用图的结构：树上消元可以O(n) 完成；基环树先破环，解一元方程后再回代；一般图仍须高斯消元，但可以用稀疏消元或迭代法近似。</p>
-<p class="para">树上消元的做法是：把每个未知数写成关于父亲的一次函数E[u] = AuE[fa(u)] + Bu.</p>
-<p class="para">设u 的父亲为p，儿子集合为son(u)，自环、父亲与各儿子的转移概率分别为qu、pu,p、pu,v，本步期望代价为wu。原方程为</p>
-<div class="formula-block">
-<p class="formula-line">E[u] = wu + quE[u] + pu,pE[p] +</p>
-<p class="formula-line">∑</p>
-<p class="formula-line">v∈son(u)</p>
-<p class="formula-line">pu,vE[v].</p>
-</div>
-<p class="para">代入E[v] = AvE[u] + Bv 并整理，令</p>
-<div class="formula-block">
-<p class="formula-line">Du = 1 −qu −</p>
-<p class="formula-line">∑</p>
-<p class="formula-line">v∈son(u)</p>
-<p class="formula-line">pu,vAv,</p>
-</div>
+<p class="para">若状态图有环，式(53.1)不再是一个递推，变成一组线性方程。设状态数为 n，未知向量 E，则</p>
+<div class="formula-block">\[ E[u] -_{u}\sum _{\to v}p_{u,v}E[v] = c_{u},\tag{53.2} \]</div>
+<p class="para">其中 \(c_{u}=\sum p_{u,v}w_{u,v}\)。写成矩阵形式 AE=c，高斯消元可在 O(\(n^{3})\)内求解。</p>
+<p class="para">定理 53.1 若从每个状态出发都以概率 1 最终到达吸收态，则 A 可逆，方程组有唯一解。</p>
+<p class="para">实际题目里 n 通常不超过几百。若 n 达到 \(10^{5}\)，必须利用图的结构：树上消元可以 O(n)完成；基环树先破环，解一元方程后再回代；一般图仍须高斯消元，但可以用稀疏消元或迭代法近似。</p>
+<p class="para">树上消元的做法是：把每个未知数写成关于父亲的一次函数</p>
+<div class="formula-block">\[ E[u] = A_{u}E[\mathrm{fa}(u)] + B_{u}. \]</div>
+<p class="para">设 \(u\) 的父亲为 \(p\)，儿子集合为 son\((u)\)，自环、父亲与各儿子的转移概率分别为 \(q_{u}\)、\(p_{u,p}\)、\(p_{u,v}\)，本步期望代价为 \(w_{u}\)。原方程为</p>
+<div class="formula-block">\[ E[u] = w_{u} + q_{u}E[u] + p_{u,p}E[p] +_{v\in}\sum _{\mathrm{son}(u)}p_{u,v}E[v]. \]</div>
+<p class="para">代入 \(E[v] = A_{v}E[u] + B_{v}\)并整理，令</p>
+<div class="formula-block">\[ D_{u}= 1 -q_{u} -_{v\in}\sum _{\mathrm{son}(u)}p_{u,v}A_{v}, \]</div>
 <p class="para">则</p>
-<div class="formula-block">
-<p class="formula-line">Au = pu,p</p>
-<p class="formula-line">Du</p>
-<p class="formula-line">,Bu =</p>
-<p class="formula-line">wu +(∑</p>
-<p class="formula-line">v∈son(u) pu,vBv</p>
-<p class="formula-line">Du</p>
-</div>
-<p class="para">.</p>
-<p class="para">从叶子向上即可求出全部Au, Bu。根没有父亲项，pu,p = 0，故E[root] = Broot；随后从上向下代入E[v] =AvE[u] + Bv 回代。每个点和每条边只处理常数次，总复杂度为O(n)。该技巧在第43 章也有使用。</p>
+<div class="formula-block">\[ A_{u}=\frac{p_{u,p}}{D_{u}},B_{u}=\frac{w_{u} +(\sum _{v\in \mathrm{son}(u)}p_{u,v}B_{v}}{D_{u}}. \]</div>
+<p class="para">从叶子向上即可求出全部 \(A_{u}, B_{u}\)。根没有父亲项，\(p_{u,p}= 0\)，故 \(E[\mathrm{root}] = B_{\mathrm{root}}\)；随后从上向下代入 \(E[v] =\)\(A_{v}E[u] + B_{v}\)回代。每个点和每条边只处理常数次，总复杂度为 \(O(n)\)。该技巧在第 43 章也有使用。</p>
 <p class="para">高斯消元的常见错误是“系数矩阵奇异仍继续除”。若某个状态以正概率永远离不开一个环，方程组无有限解，应在消元前用可达性分析排除，或输出无解。</p>
-<p class="commentary">讲解有环时期望方程互相依赖，列线性方程组用高斯消元。n 小直接O(n3)；树上可用两次DFS；稀疏图可用迭代法。注意方程要包含“停留/自环”项。</p>
+<p class="commentary">讲解有环时期望方程互相依赖，列线性方程组用高斯消元。n 小直接 O(\(n^{3})\)；树上可用两次 DFS；稀疏图可用迭代法。注意方程要包含“停留/自环”项。</p>
 <h3 class="section-title">53.4 随机游走与期望步数</h3>
-<p class="para">随机游走是期望方程最典型的应用。一维数轴上，从i 出发，每步等概率向左或向右，边界0 与n 吸收。设E[i] 为从i 到吸收的期望步数，则</p>
-<div class="formula-block">
-<p class="formula-line">E[i] = 1 + 1</p>
-<p class="formula-line">2E[i −1] + 1 2E[i + 1],E[0] = E[n] = 0(53.3)</p>
-</div>
-<p class="para">将方程整理为E[i + 1] −2E[i] + E[i −1] = −2.</p>
-<p class="para">二阶差分恒为常数，说明E[i] 是二次多项式；结合E[0] = E[n] = 0，得到E[i] = i(n −i)。这个结果说明：</p>
-<p class="para">期望步数在中间最大，靠近边界时下降；对称随机游走虽然最终一定吸收，但期望时间可以达到Θ(n2)。</p>
-<p class="para">若求“先到达左端还是右端”的概率，设P[i] 为从i 先到n 的概率，则P[i]=1/2P[i-1]+1/2P[i+1]，边界P[0]=0,P[n]=1，解为P[i]=i/n。概率与期望的方程只差一个常数项。</p>
-<p class="para">图上随机游走：从u 出发，等概率走向邻居，求到t 的期望步数。方程为E[u]=1+1/deg(u)∑v∼uE[v]，E[t]=0。一般图用高斯消元；树用树上消元；网格图可以用行列分离或迭代法。</p>
-<p class="para">随机游走的常见错误是“把停留概率漏掉”。若题目允许停在原地，转移里要加pu,uE[u]，移到方程左边；若不允许，则pu,u=0。另一个错误是“把无向边当有向边”，度数与邻居列表必须按无向图处理。</p>
-<p class="commentary">讲解随机游走的期望步数常满足E[i]=1+Σp(i,j)E[j]。一维情形、吸收态、常返性都要先判断。无限图上期望可能发散。</p>
+<p class="para">随机游走是期望方程最典型的应用。一维数轴上，从 i 出发，每步等概率向左或向右，边界 0 与 n 吸收。设 E[i]为从 i 到吸收的期望步数，则</p>
+<div class="formula-block">\[ E[i] = 1 +\frac{1}{2}E[i -1] +\frac{1}{2}E[i + 1],E[0] = E[n] = 0\tag{53.3} \]</div>
+<p class="para">将方程整理为</p>
+<div class="formula-block">\[ E[i + 1] -2E[i] + E[i -1] = -2. \]</div>
+<p class="para">二阶差分恒为常数，说明 \(E[i]\)是二次多项式；结合 \(E[0] = E[n] = 0\)，得到 \(E[i] = i(n -i)\)。这个结果说明：期望步数在中间最大，靠近边界时下降；对称随机游走虽然最终一定吸收，但期望时间可以达到\(\Theta (n^{2})\)。</p>
+<p class="para">若求“先到达左端还是右端”的概率，设 P[i]为从 i 先到 n 的概率，则 P[i]=1/2P[i-1]+1/2P[i+1]，边界 P[0]=0,P[n]=1，解为 P[i]=i/n。概率与期望的方程只差一个常数项。</p>
+<p class="para">图上随机游走：从 u 出发，等概率走向邻居，求到 t 的期望步数。方程为 E[u]=1+1/deg(u)\(\sum \)</p>
+<div class="formula-block">\[ _{v\sim u}\mathrm{E[v]}， \]</div>
+<p class="para">E[t]=0。一般图用高斯消元；树用树上消元；网格图可以用行列分离或迭代法。</p>
+<p class="para">随机游走的常见错误是“把停留概率漏掉”。若题目允许停在原地，转移里要加 \(p_{u,u}\)E[u]，移到方程左边；若不允许，则 \(p_{u,u}=0\)。另一个错误是“把无向边当有向边”，度数与邻居列表必须按无向图处理。</p>
+<p class="commentary">讲解随机游走的期望步数常满足 E[i]=1+\(\Sigma \)p(i,j)E[j]。一维情形、吸收态、常返性都要先判断。无限图上期望可能发散。</p>
 <h3 class="section-title">53.5 例题</h3>
-<p class="example">例53.3（收集卡片）有n 种卡片，每次等概率抽到一种，求集齐所有卡片的期望次数。设已收集k 种，抽到新卡的概率为(n-k)/n，期望等待次数为n/(n-k)。由期望的线性性，总期望为</p>
-<div class="formula-block">
-<p class="formula-line">E =</p>
-<p class="formula-line">n−1∑</p>
-<p class="formula-line">k=0</p>
-<p class="formula-line">n n −k = nHn.(53.4)</p>
-</div>
-<p class="para">这里把“集齐”拆成n 个阶段，每个阶段是几何分布，期望1/p。不需要把“已收集哪些卡片”放进状态，因为对称性保证只与数量有关。</p>
-<p class="example">例53.4（掷骰子到目标和）反复掷一枚公平骰子，求点数之和首次达到或超过n 的期望次数。设E[i]为当前和为i 时还需要的期望次数，则</p>
-<div class="formula-block">
-<p class="formula-line">E[i] = 1 + 1</p>
-<p class="formula-line">6</p>
-<p class="formula-line">6∑</p>
-<p class="formula-line">k=1</p>
-<p class="formula-line">E[min(n, i + k)],E[n] = 0.</p>
-</div>
-<p class="para">按i 从大到小推，复杂度O(n)。</p>
-<p class="example">例53.5（换教室）第43 章已给出完整模型。这里只强调期望DP 的写法：先Floyd 求任意两教室最短路，再设f[i][j][0/1] 为前i 节用了j 次申请、第i 节是否申请的最小期望消耗。转移枚举上一节与本节是否申请，共四种组合，每种组合内按成功概率加权。</p>
+<p class="example">例 53.3（收集卡片）有 n 种卡片，每次等概率抽到一种，求集齐所有卡片的期望次数。设已收集 k 种，抽到新卡的概率为(n-k)/n，期望等待次数为 n/(n-k)。由期望的线性性，总期望为</p>
+<div class="formula-block">\[ E=_{k}^{n}\sum _{=0}^{-1}\frac{n}{n -k}= nH_{n}.\tag{53.4} \]</div>
+<p class="para">这里把“集齐”拆成 n 个阶段，每个阶段是几何分布，期望 1/p。不需要把“已收集哪些卡片”放进状态，因为对称性保证只与数量有关。</p>
+<p class="example">例 53.4（掷骰子到目标和）反复掷一枚公平骰子，求点数之和首次达到或超过 n 的期望次数。设 \(E[i]\)为当前和为 \(i\) 时还需要的期望次数，则</p>
+<div class="formula-block">\[ E[i] = 1 +\frac{1}{6}_{k}\sum _{=1}^{6}E[\mathrm{min}(n, i + k)],E[n] = 0. \]</div>
+<p class="para">按 i 从大到小推，复杂度 O(n)。</p>
+<p class="example">例 53.5（换教室）第 43 章已给出完整模型。这里只强调期望 DP 的写法：先 Floyd 求任意两教室最短路，再设 f[i][j][0/1]为前 i 节用了 j 次申请、第 i 节是否申请的最小期望消耗。转移枚举上一节与本节是否申请，共四种组合，每种组合内按成功概率加权。</p>
 <p class="para">三个例子对应三类典型方法：对称性拆阶段、按当前和设状态、按“是否使用决策”设状态。拿到期望题，先判断属于哪一类，再写方程；不应直接设“所有历史”的状态。</p>
-<div class="table-block" role="group" aria-label="表53.1 期望DP 的常见模型">
-<p class="table-caption">表53.1 期望DP 的常见模型</p>
-<p class="table-row">类型状态转移复杂度</p>
-<p class="table-row">DAG 期望 E[u] 从u 出发∑p(w+E[v])O(n+m)</p>
-<p class="table-row">概率前向 f[u] 到达u 的概率 f[v]←f[v]+f[u] p O(n+m)</p>
-<p class="table-row">有环期望 E[u] 满足线性方程 E[u]-∑pE[v]=c O(n3) 或树上O(n)</p>
-<p class="table-row">随机游走 E[u] 到吸收的步数 1+1/deg∑E[v]O(n3)</p>
-</div>
+<p class="table-caption">表 53.1 期望 DP 的常见模型</p>
+<div class="table-block"><table class="post-table"><tr><th>类型</th><th>状态</th><th>转移</th><th>复杂度</th></tr><tr><td>DAG 期望</td><td>E[u]从 u 出发</td><td>\(\sum \)p(w+E[v])</td><td>O(n+m)</td></tr><tr><td>概率前向</td><td>f[u]到达 u 的概率</td><td>f[v]\(\leftarrow \)f[v]+f[u] p<br>\(\sum \)</td><td>O(n+m)</td></tr><tr><td>有环期望</td><td>E[u]满足线性方程</td><td>E[u]-\(\sum \)pE[v]=c<br>\(\sum \)</td><td>O(\(n^{3})\)或树上 O(n)</td></tr><tr><td>随机游走</td><td>E[u]到吸收的步数</td><td>1+1/deg\(\sum \)E[v]</td><td>O(\(n^{3})\)</td></tr></table></div>
 <p class="commentary">讲解期望例题先画状态图：无环逆推，有环列方程。用贡献法拆期望，能简化状态。</p>
 <h3 class="section-title">53.6 习题</h3>
-<p class="list-item">1. DAG 上从s 等概率走每条出边，求到t 的期望长度，写出逆拓扑序转移。</p>
-<p class="list-item">2. 网格图从左上到右下，每步等概率向右或向下，障碍停住，求到达概率。</p>
-<p class="list-item">3. 证明：若每个状态都以概率1 到达吸收态，则期望方程组的系数矩阵可逆。</p>
-<p class="list-item">4. 解一维随机游走的期望步数E[i]=i(n-i)，并验证边界。</p>
-<p class="list-item">5. 求一维随机游走先到右端的概率P[i]=i/n，说明与期望方程的区别。</p>
-<p class="list-item">6. 收集卡片问题中，若每种卡片被抽到的概率不相等，期望公式如何改？</p>
-<p class="list-item">7. 掷骰子到目标和，写出E[i] 的转移并分析复杂度。</p>
-<p class="list-item">8. 树上期望方程如何O(n) 求解？写出E[u]=auE[fa]+bu 的递推。</p>
-<p class="commentary">讲解先练DAG 期望、随机游走、树上高斯消元，再练有环方程。每道题先写方程。</p>
+<p class="list-item">1. DAG 上从 s 等概率走每条出边，求到 t 的期望长度，写出逆拓扑序转移。</p>
+<p class="list-item">2.网格图从左上到右下，每步等概率向右或向下，障碍停住，求到达概率。</p>
+<p class="list-item">3.证明：若每个状态都以概率 1 到达吸收态，则期望方程组的系数矩阵可逆。</p>
+<p class="list-item">4.解一维随机游走的期望步数 E[i]=i(n-i)，并验证边界。</p>
+<p class="list-item">5.求一维随机游走先到右端的概率 P[i]=i/n，说明与期望方程的区别。</p>
+<p class="list-item">6.收集卡片问题中，若每种卡片被抽到的概率不相等，期望公式如何改？</p>
+<p class="list-item">7.掷骰子到目标和，写出 E[i]的转移并分析复杂度。</p>
+<p class="list-item">8.树上期望方程如何 O(n)求解？写出 E[u]=\(a_{u}\)E[fa]+\(b_{u}\)的递推。讲解先练 DAG 期望、随机游走、树上高斯消元，再练有环方程。每道题先写方程。</p>
 <h4 class="subsection-title">补充题（简单、中等、困难乱序）</h4>
-<p class="para">以下6 题为OJ 题或编者自拟，难度为编者估计，顺序故意打乱；OJ 题只概述考点，细节以原题面为准。</p>
-<p class="list-item">1.（中等）洛谷P2473 [SCOI2008] 奖励关：多轮抽取奖励，选或跳过，求期望最大得分。写出状压期望DP 的倒推。</p>
-<p class="list-item">2.（简单）洛谷P4206 [NOI2005] 聪聪与可可：猫追老鼠的期望步数。说明状态定义与记忆化搜索。</p>
-<p class="list-item">3.（困难）自拟：证明若每个状态都以概率1 到达吸收态，则期望方程组的系数矩阵可逆。</p>
-<p class="list-item">4.（简单）自拟：一维随机游走E[i] = i(n −i)，验证边界与递推式。</p>
-<p class="list-item">5.（困难）自拟：求一维随机游走先到右端的概率P[i] = i/n，说明它与期望方程的区别。</p>
+<p class="para">以下 6 题为 OJ 题或编者自拟，难度为编者估计，顺序故意打乱；OJ 题只概述考点，细节以原题面为准。</p>
+<p class="list-item">1.（中等）洛谷 P2473 [SCOI2008]奖励关：多轮抽取奖励，选或跳过，求期望最大得分。写出状压期望 DP 的倒推。</p>
+<p class="list-item">2.（简单）洛谷 P4206 [NOI2005]聪聪与可可：猫追老鼠的期望步数。说明状态定义与记忆化搜索。</p>
+<p class="list-item">3.（困难）自拟：证明若每个状态都以概率 1 到达吸收态，则期望方程组的系数矩阵可逆。</p>
+<p class="list-item">4.（简单）自拟：一维随机游走 \(E[i] = i(n -i)\)，验证边界与递推式。</p>
+<p class="list-item">5.（困难）自拟：求一维随机游走先到右端的概率 \(P[i] = i/n\)，说明它与期望方程的区别。</p>
 <p class="list-item">6.（中等）自拟：收集卡片问题中每种卡片概率不等时，期望公式如何修改？与等概率情形对照。</p>
 </div>
   </div>

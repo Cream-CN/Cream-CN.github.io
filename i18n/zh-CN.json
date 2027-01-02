@@ -25,8 +25,8 @@
   },
   "lang_label": "语言：",
   "notfound": {
-    "home_href": "/",
-    "en_href": "/en/"
+    "home_href": "/blogTemplate/",
+    "en_href": "/blogTemplate/en/"
   },
   "columns": {
     "id": "帖子编号",
@@ -34,7 +34,16 @@
     "date": "日期",
     "empty": "暂无帖子。",
     "back": "← 返回专栏",
-    "source": "原文"
+    "source": "原文",
+    "nav_label": "专栏快速导航",
+    "search_placeholder": "搜索帖子标题、编号或摘要…",
+    "search_count": "显示 {shown} / {total} 篇",
+    "search_empty": "没有匹配的帖子。",
+    "total": "共 {total} 篇",
+    "toggle_hide": "收起",
+    "toggle_show": "展开",
+    "back_top": "返回顶部",
+    "clear": "清空搜索"
   },
   "sidebar": [
     {

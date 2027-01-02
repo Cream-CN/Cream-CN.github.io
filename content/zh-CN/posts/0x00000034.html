@@ -1,167 +1,158 @@
-<p class="lead">本章导引素性测试、分解与数论骗分包括Miller–Rabin、Pollard–Rho、随机化验证、快速乘、骗分清单、Brent 优化与确定性判素。应先保证运算不溢出，再考虑判定正确率。</p>
-<p class="para">竞赛里的数论题不总是“推导+ 线性筛”。有时需要判断一个1018 的数是不是素数，有时需要把它分解，有时只需要在小数据上骗到部分分。本章给出三件工具：Miller-Rabin、Pollard-Rho，以及一套在规则内可用的骗分清单。</p>
-<p class="para">前两件工具属于课外内容，NOI 大纲不要求，但在CF、AtCoder 与部分省选里经常出现。第三节讲的是时间不够时的取舍：用可分析的随机化与打表拿到应得的分数。</p>
+<p class="lead">本章导引素性测试、分解与数论骗分包括 Miller–Rabin、Pollard–Rho、随机化验证、快速乘、骗分清单、Brent 优化与确定性判素。应先保证运算不溢出，再考虑判定正确率。</p>
+<p class="para">竞赛里的数论题不总是“推导+线性筛”。有时需要判断一个 \(10^{18}\)的数是不是素数，有时需要把它分解，有时只需要在小数据上骗到部分分。本章给出三件工具：Miller-Rabin、Pollard-Rho，以及一套在规则内可用的骗分清单。</p>
+<p class="para">前两件工具属于课外内容，NOI 大纲不要求，但在 CF、AtCoder 与部分省选里经常出现。第三节讲的是时间不够时的取舍：用可分析的随机化与打表拿到应得的分数。</p>
 <h3 class="section-title">49.1 Miller-Rabin 素性测试</h3>
-<p class="para">费马小定理说：若p 是素数且gcd (a,p)=1，则ap−1 ≡1 (mod p)。反过来不成立：存在合数n 使an−1 ≡1(mod n)，称为费马伪素数。Miller-Rabin 通过“二次探测”排除了大部分伪素数。</p>
-<p class="para">把n-1 写成d· 2s，其中d 为奇数。对底数a，先算x=admod n；若x=1 或x=n-1，通过；否则反复平方，若某次得到n-1，通过；若平方到1 仍未见到n-1，则n 一定是合数。</p>
-<p class="para">对64 位整数，取前12 个素数作为底数{2,3,5,7,11,13,17,19,23,29,31,37} 已足够确定；若只取{2,3,5,7}，只保证3.2×109 以内；64 位整数必须使用完整的底数集合。随机取底数时，单次错误概率不超过1/4，重复k 次降到4−k。</p>
+<p class="para">费马小定理说：若 p 是素数且 gcd (a,p)=1，则 \(a^{p-1}\equiv \)1 (mod p)。反过来不成立：存在合数 n 使 \(a^{n-1}\equiv 1\)(mod n)，称为费马伪素数。Miller-Rabin 通过“二次探测”排除了大部分伪素数。</p>
+<p class="para">把 n-1 写成 d\(\cdot 2^{s}\)，其中 d 为奇数。对底数 a，先算 x=\(a^{d}\mathrm{mod}\mathrm{n}\)；若 x=1 或 x=n-1，通过；否则反复平方，若某次得到 n-1，通过；若平方到 1 仍未见到 n-1，则 n 一定是合数。</p>
+<p class="para">对 64 位整数，取前 12 个素数作为底数{2,3,5,7,11,13,17,19,23,29,31,37} 已足够确定；若只取{2,3,5,7}，只保证 3.2\(\times 10^{9}\)以内；64 位整数必须使用完整的底数集合。随机取底数时，单次错误概率不超过 1/4，重复 k 次降到 \(4^{-k}\)。</p>
 <pre><code>bool is_prime(long long n) {
     if (n &lt; 2) return false;
     for (long long p : {2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37})
-       if (n % p == 0) return n == p;
+        if (n % p == 0) return n == p;
     long long d = n - 1; int s = 0;
     while ((d &amp; 1) == 0) d &gt;&gt;= 1, ++s;
     for (long long a : {2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37}) {
-       if (a &gt;= n) continue;
-       long long x = powmod(a, d, n);
-       if (x == 1 || x == n - 1) continue;
-       bool ok = false;
-       for (int r = 1; r &lt; s; ++r) {
-           x = (__int128)x * x % n;
-           if (x == n - 1) { ok = true; break; }
-       }
-       if (!ok) return false;
+        if (a &gt;= n) continue;
+        long long x = powmod(a, d, n);
+        if (x == 1 || x == n - 1) continue;
+        bool ok = false;
+        for (int r = 1; r &lt; s; ++r) {
+            x = (__int128)x * x % n;
+            if (x == n - 1) { ok = true; break; }
+        }
+        if (!ok) return false;
     }
     return true;
 }</code></pre>
-<p class="para">代码里的powmod 必须用__int128 做乘法，否则1018 级别的模乘会溢出。若编译器不支持__int128，用快速乘（二进制展开）代替，复杂度多一个log n。</p>
-<p class="para">Miller-Rabin 的常见错误是“先试除到√n”。试除适合n≤1012，再大就会超时；Miller-Rabin 的复杂度1是O(log3 n)，更适合大数。另一个错误是底数取太少，遇到强伪素数会误判。</p>
-<p class="commentary">讲解把n −1 写成d · 2s（d 为奇数），随机选底数a，检查ad、a2d⋯是否出现。通过则可能是素数，失败则合数。重复k 次，错误率4−k。</p>
-<p class="para">Gary L. Miller 与Michael O. Rabin，前者1976 年提出、后者1980 年改进，随机化素性测试算法以其二人姓氏命名。</p>
+<p class="para">代码里的 powmod 必须用__int128 做乘法，否则 \(10^{18}\)级别的模乘会溢出。若编译器不支持__int128，用快速乘（二进制展开）代替，复杂度多一个 log n。</p>
+<p class="para">Miller-Rabin 的常见错误是“先试除到\(\surd \mathrm{n}\)”。试除适合 n\(\le 10^{12}\)，再大就会超时；</p>
+<p class="para">Miller-Rabin 的复杂度1是 \(O(\mathrm{log}^{3}n)\)，更适合大数。另一个错误是底数取太少，遇到强伪素数会误判。</p>
+<p class="commentary">讲解把 \(n -1\) 写成 \(d \cdot  2^{s}\)（\(d\) 为奇数），随机选底数 \(a\)，检查 \(a^{d}\)、\(a^{2d}\)⋯是否出现。通过则可能是素数，失败则合数。重复 k 次，错误率 \(4^{-k}\)。1Gary L. Miller 与 Michael O. Rabin，前者 1976 年提出、后者 1980 年改进，随机化素性测试算法以其二人姓氏命名。</p>
 <h3 class="section-title">49.2 Pollard-Rho 分解</h3>
-<p class="para">Pollard-Rho 利用2生日悖论找因子：随机取c，令f(x)=x2+c mod n，从x0 出发迭代。若n 有因子p，序列模p 会较快出现重复；用Floyd 判圈或倍增，同时计算gcd (|x-y|,n)，就能在不分解n 的情况下找到p。</p>
-<p class="para">期望迭代次数约为O(√p)≤O(n1/4)。找到因子后递归分解p 与n/p，直到所有因子都是素数。总复杂度约为O(n1/4 log n)，n≤1018 时可行。</p>
+<p class="para">Pollard-Rho 利用2生日悖论找因子：随机取 c，令 f(x)=\(x^{2}\mathrm{+c}\mathrm{mod}\mathrm{n}\)，从 \(x_{0}\)出发迭代。若 n 有因子 p，序列模 p 会较快出现重复；用 Floyd 判圈或倍增，同时计算 gcd (|x-y|,n)，就能在不分解 n 的情况下找到p。</p>
+<p class="para">期望迭代次数约为 O(\(\surd \mathrm{p)}\le \mathrm{O(}n^{1/4})\)。找到因子后递归分解 p 与 n/p，直到所有因子都是素数。总复杂度约为 \(O(n^{1/4}\mathrm{log} n)\)，n\(\le 10^{18}\)时可行。</p>
 <pre><code>long long pollard(long long n) {
     if (n % 2 == 0) return 2;
     if (is_prime(n)) return n;
     while (true) {
-       long long c = rng() % (n - 1) + 1;
-       long long x = rng() % n, y = x, d = 1;
-       auto f = [&amp;](long long v) {
-           return ((__int128)v * v + c) % n;
-       };
-       while (d == 1) {
-           x = f(x); y = f(f(y));
-           d = gcd(llabs(x - y), n);
-       }
-       if (d != n) return d;
+        long long c = rng() % (n - 1) + 1;
+        long long x = rng() % n, y = x, d = 1;
+        auto f = [&amp;](long long v) {
+            return ((__int128)v * v + c) % n;
+        };
+        while (d == 1) {
+            x = f(x); y = f(f(y));
+            d = gcd(llabs(x - y), n);
+        }
+        if (d != n) return d;
     }
 }</code></pre>
-<p class="para">实现细节：rng() 要用高质量的64 位随机数；x-y 取绝对值后再gcd；若d=n，说明这一轮失败，换一个c 重来。递归分解时先判素，再找因子，最后把因子排序输出。</p>
-<p class="para">Pollard-Rho 的常见错误是“用rand() 且不设种子”，导致同一数据多次运行结果相同；另一个错误是“找到因子后不判素就继续递归”，遇到p2 会死循环。正确写法是：if (is_prime(n)) return n; 放在找因子之前。</p>
-<p class="commentary">讲解Pollard-Rho 用f(x)=x2+c 生成序列，找gcd(|x-y|,n) 的非平凡因子。Floyd 判环。失败就换c 重来。适合64 位整数分解。</p>
+<p class="para">实现细节：rng()要用高质量的 64 位随机数；x-y 取绝对值后再 gcd；若 d=n，说明这一轮失败，换一个 c 重来。递归分解时先判素，再找因子，最后把因子排序输出。</p>
+<p class="para">Pollard-Rho 的常见错误是“用 rand()且不设种子”，导致同一数据多次运行结果相同；另一个错误是“找到因子后不判素就继续递归”，遇到 \(p^{2}\)会死循环。正确写法是：if (is_prime(n)) return n;放在找因子之前。</p>
+<p class="commentary">讲解 Pollard-Rho 用 f(x)=\(x^{2}\mathrm{+c}\)生成序列，找 gcd(|x-y|,n)的非平凡因子。Floyd 判环。失败就换 c 重来。适合 64 位整数分解。</p>
 <h3 class="section-title">49.3 随机化验证与打表</h3>
-<p class="para">随机化验证适用于“有多项式算法但常数大”或“结论不确定”的场景。做法是：写一个暴力程序，随机生成小数据，与待测程序对拍；若连续多组通过，再提交。对拍数据要覆盖边界：n=1、模数为1、负数、重复元素、极值。</p>
-<p class="para">分段筛用于“区间[L,R] 内的素数”且R-L 不大、R 很大。先用线性筛求出≤</p>
-<div class="formula-block">
-<p class="formula-line">√</p>
-</div>
-<p class="para">R 的素数，再用这些素数筛去[L, R] 中的合数。复杂度O(</p>
-<div class="formula-block">
-<p class="formula-line">√</p>
-</div>
-<p class="para">R log log R + (R −L) log log R)。</p>
-<p class="para">打表适用于“答案只依赖少数参数”的题。先写暴力，预处理所有可能输入，把答案存成数组；提交时直接查表。表的大小要可控：若参数有105 种，表就存不下；若只有几百种，表比正解更稳。</p>
+<p class="para">随机化验证适用于“有多项式算法但常数大”或“结论不确定”的场景。做法是：写一个暴力程序，随机生成小数据，与待测程序对拍；若连续多组通过，再提交。对拍数据要覆盖边界：n=1、模数为 1、负数、重复元素、极值。</p>
+<div class="formula-block">\[ \surd  \]</div>
+<p class="para">分段筛用于“区间[L,R]内的素数”且 R-L 不大、R 很大。先用线性筛求出\(\le R\) 的素数，再用这些</p>
+<div class="formula-block">\[ \surd  \]</div>
+<p class="para">素数筛去\([L, R]\)中的合数。复杂度 \(O(R\) log log\( R + (R -L)\) log log\( R)\)。</p>
+<p class="para">打表适用于“答案只依赖少数参数”的题。先写暴力，预处理所有可能输入，把答案存成数组；提交时直接查表。表的大小要可控：若参数有 \(10^{5}\)种，表就存不下；若只有几百种，表比正解更稳。</p>
 <p class="para">猜想结论是另一种常见方法：先暴力算前几项，观察规律，再用拉格朗日插值或线性递推拟合。若拟合出的公式能通过下一组暴力，就可以提交；若不能，说明答案不是低次多项式，需要回到推导。猜想结论的关键在于可验证，而不能仅凭主观猜测。</p>
-<p class="commentary">讲解随机化验证用于“答案容易验证、判定难”的题：随机取样/随机模数，多次验证降低错误率。打表适合小范围/固定输入。两者都要防被卡。</p>
-<p class="para">John M. Pollard，Pollard–Rho 与p-1 分解方法均以其姓氏命名。</p>
+<p class="commentary">讲解随机化验证用于“答案容易验证、判定难”的题：随机取样/随机模数，多次验证降低错误率。打表适合小范围/固定输入。两者都要防被卡。2John M. Pollard，Pollard–Rho 与 p-1 分解方法均以其姓氏命名。</p>
 <h3 class="section-title">49.4 快速乘、模运算与溢出</h3>
-<p class="list-item">1018 级别的模乘是数论题的常见溢出点。a*b%m 在long long 下可能溢出；三种处理方式：使用__int128、写二进制快速乘、使用Barrett 约减。</p>
-<p class="para">二进制快速乘把b 拆成二进制，每次把a 加倍并取模，复杂度O(log b)。它比__int128 慢，但可移植性好。Barrett 约减用预计算的倒数把除法变成乘法，适合需要大量模乘的场合。</p>
+<p class="para">\(10^{18}\)级别的模乘是数论题的常见溢出点。a*b%m 在 long long 下可能溢出；三种处理方式：使用__int128、写二进制快速乘、使用 Barrett 约减。</p>
+<p class="para">二进制快速乘把 b 拆成二进制，每次把 a 加倍并取模，复杂度 \(O(\mathrm{log} b)\)。它比__int128 慢，但可移植性好。Barrett 约减用预计算的倒数把除法变成乘法，适合需要大量模乘的场合。</p>
 <pre><code>long long mul(long long a, long long b, long long m) {
     long long ans = 0;
     a = (a % m + m) % m;
     b = (b % m + m) % m;
     while (b) {
-       if (b &amp; 1) ans = (ans + a) % m;
-       a = (a + a) % m;
-       b &gt;&gt;= 1;
+        if (b &amp; 1) ans = (ans + a) % m;
+        a = (a + a) % m;
+        b &gt;&gt;= 1;
     }
     return ans;
 }</code></pre>
-<p class="para">负数取模要统一：C++ 的% 对负数得到负余数，写(x%m+m)%m 转正。快速幂的指数可能很大，用long long；若指数超过1018，需要扩展欧拉定理降幂，不是直接读入。</p>
-<p class="para">另一个细节是“模数为1”。此时所有数同余0，逆元不存在，快速幂的底数也要先取模。很多模板在m=1 时除零或死循环，提交前用m=1 测一遍。</p>
+<p class="para">负数取模要统一：C++的%对负数得到负余数，写(x%m+m)%m 转正。快速幂的指数可能很大，用long long；若指数超过 \(10^{18}\)，需要扩展欧拉定理降幂，不是直接读入。</p>
+<p class="para">另一个细节是“模数为 1”。此时所有数同余 0，逆元不存在，快速幂的底数也要先取模。很多模板在m=1 时除零或死循环，提交前用 m=1 测一遍。</p>
 <h3 class="section-title">49.5 竞赛骗分清单</h3>
-<p class="para">第一类：小数据暴力。若正解复杂度高，先写n≤20 的搜索或状压，拿30% 的分；再用特殊性质（链、树、完全图）写第二个暴力，拿另外20%。这类分数最稳，优先写。</p>
+<p class="para">第一类：小数据暴力。若正解复杂度高，先写 n\(\le 20\) 的搜索或状压，拿 30%的分；再用特殊性质（链、树、完全图）写第二个暴力，拿另外 20%。这类分数最稳，优先写。</p>
 <p class="para">第二类：随机化。随机采样、随机哈希、随机增量都能在期望时间内给出高概率正确的答案；若题目要求精确，随机化只能拿部分分，但往往比空着好。</p>
-<p class="para">第三类：近似与构造。若题目只要求“输出任意可行解”，贪心+ 局部调整通常能过；若要求最优值，近似只能拿部分分，除非题目有特殊评分。</p>
+<p class="para">第三类：近似与构造。若题目只要求“输出任意可行解”，贪心+局部调整通常能过；若要求最优值，近似只能拿部分分，除非题目有特殊评分。</p>
 <p class="para">第四类：打表与特判。n 很小、模数固定、输入只有几种的题，可以直接打表；边界情况（n=1、m=0、空图）要特判，避免正解在边界上挂掉。</p>
 <p class="para">最后强调：骗分策略必须服从比赛规则。打表、随机化、近似都是合法的算法手段；但硬编码测试数据、攻击评测机、提交多个账号等行为不属于算法竞赛。本章的目标是“用更少的推导拿到应得的分数”，不是绕过评测。</p>
-<p class="commentary">讲解数论骗分：小数据暴力、素数特判、随机化、打表、部分分公式。先保证不WA，再冲正解；输出格式要严格。</p>
-<h3 class="section-title">49.6 Pollard–Rho 的Brent 优化</h3>
-<p class="para">Pollard–Rho 用伪随机序列xi+1=xi2+c mod n 找因子：若序列在模某个因子p 下进入循环，abs(xi-xj)就会与n 有非平凡gcd。Floyd 判圈每次走两步，gcd 次数多；Brent 用二的幂次分段，并批量做gcd，常数小很多。</p>
-<p class="para">Brent 的循环检测3：维护y 与分段长度r，先让y 走r 步得到x，再在下一段里边走边累乘|x-y|，每m 步做一次gcd；若gcd=1 继续，若gcd=n 回退到逐个gcd，找到非平凡因子就返回。</p>
-<pre><code>1. 若n 为偶数返回2；随机c、y，令r=1、q=1、g=1。
-2. 令x=y，让y 走r 步；k=0。
-3. 当k&lt;r 且g=1：ys=y；走min(m,r-k) 步，累乘q=q· |x-y| mod n；g=gcd(q,n)。</code></pre>
-<p class="para">Richard P. Brent，对Pollard–Rho 的循环检测采用二的幂次分段，减少gcd 次数。</p>
-<pre><code>4. 若g=n：从ys 开始逐个走、逐个gcd，直到g&gt;1。
-5. 若g 不等于n 返回g；否则r 翻倍，重来。</code></pre>
-<p class="para">复杂度期望O(n1/4 polylog n)，因为生日悖论：模p 的序列大约√p 步就会碰撞。</p>
-<p class="para">批量gcd 把每m 步的gcd 合成一次，m 取64..256；太小省不下，太大容易一次跳到n。</p>
-<p class="para">例n=91=7×13：rho 序列模7 大约√7 步就会碰撞，gcd 给出因子7；Brent 把每m 步的gcd 合并，减少昂贵gcd 的调用次数。</p>
-<p class="para">先用小素数2,3,5,⋯试除，能减少递归深度。</p>
-<p class="commentary">讲解Brent 优化把Floyd 的两步一判改成倍增批量判gcd，减少常数。每次累积|x-y| 的乘积，隔一段取一次gcd；若gcd=n 再回退。</p>
-<h3 class="section-title">49.7 确定性Miller–Rabin 与Baillie–PSW</h3>
-<p class="para">Miller–Rabin 是概率算法：选底a，若a 的(d·2r) 次方的序列不落在±1 上，则n 合数。随机底重复k 次，错误率≤4−k。对64 位整数，存在一组确定的底，可以做到“完全正确”。</p>
-<p class="para">对n&lt;264，取底集合{2, 325, 9375, 28178, 450775, 9780504, 1795265022} 即可确定判素；这是Jim Sinclair 等人给出的七底方案。先试除小素数，再用这组底，速度与随机版相同。</p>
+<p class="commentary">讲解数论骗分：小数据暴力、素数特判、随机化、打表、部分分公式。先保证不 WA，再冲正解；输出格式要严格。</p>
+<h3 class="section-title">49.6 Pollard–Rho 的 Brent 优化</h3>
+<p class="para">Pollard–Rho 用伪随机序列 \(x_{i+1}=x_{i}^{2}\)+c mod n 找因子：若序列在模某个因子 p 下进入循环，abs(\(x_{i}-x_{j})\)就会与 n 有非平凡 gcd。Floyd 判圈每次走两步，gcd 次数多；Brent 用二的幂次分段，并批量做 gcd，常数小很多。</p>
+<p class="para">Brent 的循环检测3：维护 y 与分段长度 r，先让 y 走 r 步得到 x，再在下一段里边走边累乘|x-y|，每m 步做一次 gcd；若 gcd=1 继续，若 gcd=n 回退到逐个 gcd，找到非平凡因子就返回。</p>
+<pre><code>1. 若 n 为偶数返回2；随机c、 y，令 r=1、q=1、 g=1。
+2. 令 x=y，让y 走 r 步； k=0。
+3. 当 k&lt;r 且 g=1：ys=y；走 min(m,r-k) 步，累乘q=q· |x-y| mod n； g=gcd(q,n)。</code></pre>
+<p class="para">3Richard P. Brent，对 Pollard–Rho 的循环检测采用二的幂次分段，减少 gcd 次数。</p>
+<pre><code>4. 若 g=n：从ys 开始逐个走、逐个 gcd，直到g&gt;1。
+5. 若 g 不等于 n 返回 g；否则 r 翻倍，重来。</code></pre>
+<p class="para">复杂度期望 O(\(n^{1/4}\) polylog n)，因为生日悖论：模 p 的序列大约\(\surd \mathrm{p}\)步就会碰撞。</p>
+<p class="para">批量 gcd 把每 m 步的 gcd 合成一次，m 取 64..256；太小省不下，太大容易一次跳到 n。</p>
+<p class="example">例 n=91=7\(\times 13\)：rho 序列模 7 大约\(\surd 7\) 步就会碰撞，gcd 给出因子 7；Brent 把每 m 步的 gcd 合并，减少昂贵 gcd 的调用次数。</p>
+<p class="para">先用小素数 2,3,5,⋯试除，能减少递归深度。</p>
+<p class="commentary">讲解 Brent 优化把 Floyd 的两步一判改成倍增批量判 gcd，减少常数。每次累积|x-y|的乘积，隔一段取一次 gcd；若 gcd=n 再回退。</p>
+<h3 class="section-title">49.7 确定性 Miller–Rabin 与 Baillie–PSW</h3>
+<p class="para">Miller–Rabin 是概率算法：选底 a，若 a 的(d\(\cdot 2^{r})\)次方的序列不落在\(\pm 1\) 上，则 n 合数。随机底重复k 次，错误率\(\le 4^{-k}\)。对 64 位整数，存在一组确定的底，可以做到“完全正确”。</p>
+<p class="para">对 n&lt;\(2^{64}\)，取底集合{2, 325, 9375, 28178, 450775, 9780504, 1795265022}即可确定判素；这是 Jim Sinclair 等人给出的七底方案。先试除小素数，再用这组底，速度与随机版相同。</p>
 <pre><code>bool is_prime(unsigned long long n) {
     if (n &lt; 2) return false;
     const unsigned long long small[12] = {
-       2ULL, 3ULL, 5ULL, 7ULL, 11ULL, 13ULL,
-       17ULL, 19ULL, 23ULL, 29ULL, 31ULL, 37ULL
+        2ULL, 3ULL, 5ULL, 7ULL, 11ULL, 13ULL,
+        17ULL, 19ULL, 23ULL, 29ULL, 31ULL, 37ULL
     };
     for (int i = 0; i &lt; 12; ++i) {
-       unsigned long long p = small[i];
-       if (n % p == 0) return n == p;
+        unsigned long long p = small[i];
+        if (n % p == 0) return n == p;
     }
     unsigned long long d = n - 1; int s = 0;
     while ((d &amp; 1) == 0) d &gt;&gt;= 1, ++s;
     const unsigned long long base[7] = {
-       2ULL, 325ULL, 9375ULL, 28178ULL,
-       450775ULL, 9780504ULL, 1795265022ULL
+        2ULL, 325ULL, 9375ULL, 28178ULL,
+        450775ULL, 9780504ULL, 1795265022ULL
     };
     for (int i = 0; i &lt; 7; ++i) {
-       unsigned long long a = base[i];
-       if (a % n == 0) continue;
-       unsigned long long x = pow_mod(a, d, n);
-       if (x == 1 || x == n - 1) continue;
-       bool ok = false;
-       for (int r = 1; r &lt; s; ++r) {
-           x = mul_mod(x, x, n);
-           if (x == n - 1) { ok = true; break; }
-       }
-       if (!ok) return false;
+        unsigned long long a = base[i];
+        if (a % n == 0) continue;
+        unsigned long long x = pow_mod(a, d, n);
+        if (x == 1 || x == n - 1) continue;
+        bool ok = false;
+        for (int r = 1; r &lt; s; ++r) {
+            x = mul_mod(x, x, n);
+            if (x == n - 1) { ok = true; break; }
+        }
+        if (!ok) return false;
     }
     return true;
 }</code></pre>
-<p class="para">Baillie–PSW 是另一个4无已知反例的组合：先做一次Miller–Rabin 底2，再做强Lucas 素性测试；两者都不通过才判合数。它比七底Miller–Rabin 更便宜，但没有被证明对所有64 位整数正确；竞赛里七底方案更稳。</p>
-<p class="para">AKS 是5第一个多项式时间确定性素性测试，但常数极大，实际不用。易错点：n 很小时先试除；a%n==0 Robert Baillie、Carl Pomerance、John L. Selfridge 与Samuel S. Wagstaff Jr.，Baillie–PSW 素性测试以其姓氏命名。</p>
-<p class="para">Manindra Agrawal、Neeraj Kayal 与Nitin Saxena，三位印度计算机科学家，2002 年提出首个多项式时间的确定性素性测试。</p>
-<p class="para">要跳过；mul_mod 防溢出；底集合只对&lt;264 有效，超过要用大整数Miller–Rabin 或ECPP。</p>
+<p class="para">Baillie–PSW 是另一个4无已知反例的组合：先做一次 Miller–Rabin 底 2，再做强 Lucas 素性测试；两者都不通过才判合数。它比七底 Miller–Rabin 更便宜，但没有被证明对所有 64 位整数正确；竞赛里七底方案更稳。</p>
+<p class="para">AKS 是5第一个多项式时间确定性素性测试，但常数极大，实际不用。易错点：n 很小时先试除；a%n==0 4Robert Baillie、Carl Pomerance、John L. Selfridge 与 Samuel S. Wagstaff Jr.，Baillie–PSW 素性测试以其姓氏命名。5Manindra Agrawal、Neeraj Kayal 与 Nitin Saxena，三位印度计算机科学家，2002 年提出首个多项式时间的确定性素性测试。要跳过；mul_mod 防溢出；底集合只对&lt;\(2^{64}\)有效，超过要用大整数 Miller–Rabin 或 ECPP。</p>
 <p class="para">单一底数的测试可能被伪素数骗过。</p>
-<p class="commentary">讲解64 位内要用七底{2, 325, 9375, 28178, 450775, 9780504, 1795265022} 才能确定性判素；{2,3,5,7,11,13,17} 只保证到约3.4×1014。Baillie–PSW 结合MR 与Lucas，几乎无已知反例。注意底的选择范围。</p>
+<p class="commentary">讲解 64 位内要用七底{2, 325, 9375, 28178, 450775, 9780504, 1795265022}才能确定性判素；{2,3,5,7,11,13,17}只保证到约 3.4\(\times 10^{14}\)。Baillie–PSW 结合 MR 与 Lucas，几乎无已知反例。注意底的选择范围。</p>
 <h3 class="section-title">49.8 例题精解</h3>
-<p class="example">例49.1（Carmichael 数561）561 = 3 · 11 · 17 是合数，但它是Carmichael 数：对每个与561 互素的a，都有a560 ≡1 (mod 561)。因此只做费马小定理检验、以a = 2 为底时，2560 ≡1 会把561 误判为素数。</p>
-<p class="para">Miller-Rabin 把n −1 写成2sd（d 为奇数），先算ad，再连续平方；若过程中出现1 但前一项不是−1，就抓到“非平凡平方根”，立即判合数。561 说明“通过一次费马检验”不等于素数；实际实现用多组底，64位内用七底集合可确定性判素。</p>
-<p class="example">例49.2（Pollard-Rho 分解8051）取f(x) = x2 + 1，初值x = y = 2，每轮x ←f(x)，y ←f(f(y))，计算d = gcd(|x −y|, 8051)。当d 介于1 与8051 之间时，d 就是非平凡因子。8051 的分解为83 · 97，算法会在某次碰撞时得到d = 83 或97。若某轮d = 8051，说明碰撞发生在两个因子的乘积层面，应重新选初值或f。Pollard-Rho 的期望复杂度约为O(n1/4)，适合64 位整数；大数质因数分解还需结合Miller-Rabin与小素数试除。</p>
-<p class="list-item">1. 验证561 = 3 · 11 · 17，并说明为什么Carmichael 数能通过费马小定理的所有互素底检验。</p>
-<p class="list-item">2. 对8051 运行两轮Pollard-Rho 的手算（只需算x, y 与gcd），观察何时出现非平凡因子。</p>
+<p class="example">例 49.1（Carmichael 数 561）\(561 = 3 \cdot  11 \cdot  17\) 是合数，但它是 Carmichael 数：对每个与 561 互素的\(a\)，都有 \(a^{560}\equiv 1(\mathrm{mod}561)\)。因此只做费马小定理检验、以 \(a = 2\) 为底时，\(2^{560}\equiv 1\) 会把 561 误判为素数。Miller-Rabin 把 \(n -1\) 写成 \(2^{s}d\)（\(d\) 为奇数），先算 \(a^{d}\)，再连续平方；若过程中出现 1 但前一项不是\(-1\)，就抓到“非平凡平方根”，立即判合数。561 说明“通过一次费马检验”不等于素数；实际实现用多组底，64位内用七底集合可确定性判素。</p>
+<p class="example">例 49.2（Pollard-Rho 分解 8051）取 \(f(x) = x^{2}+ 1\)，初值 \(x = y= 2\)，每轮 \(x \leftarrow f(x)\)，\(y\leftarrow f(f(y))\)，计算 \(d =\mathrm{gcd}(|x -y|, 8051)\)。当 \(d\) 介于 1 与 8051 之间时，\(d\) 就是非平凡因子。8051 的分解为 \(83 \cdot  97\)，算法会在某次碰撞时得到 \(d=83\) 或 97。若某轮 \(d=8051\)，说明碰撞发生在两个因子的乘积层面，应重新选初值或 \(f\)。Pollard-Rho 的期望复杂度约为 \(O(n^{1/4})\)，适合 64 位整数；大数质因数分解还需结合 Miller-Rabin与小素数试除。</p>
+<p class="list-item">1.验证 \(561 = 3 \cdot  11 \cdot  17\)，并说明为什么 Carmichael 数能通过费马小定理的所有互素底检验。</p>
+<p class="list-item">2.对 8051 运行两轮 Pollard-Rho 的手算（只需算 \(x, y\) 与 gcd），观察何时出现非平凡因子。</p>
 <h3 class="section-title">49.9 习题</h3>
-<p class="list-item">1. 用Miller-Rabin 判断264-1 是否素数，写出底数与二次探测过程。</p>
-<p class="list-item">2. 证明：若n 通过所有不超过√n 的底数的Miller-Rabin，则n 是素数。</p>
-<p class="list-item">3. 用Pollard-Rho 分解1018+3，说明每轮c 与x0 的作用。</p>
-<p class="list-item">4. 设计一个分段筛，求[1012,1012+105] 内的素数，分析复杂度。</p>
-<p class="list-item">5. 写一个二进制快速乘，与__int128 版本对拍106 组随机数据。</p>
-<p class="list-item">6. 说明扩展欧拉定理的降幂条件，举一个不能直接降幂的例子。</p>
-<p class="list-item">7. 设计一套对拍数据，覆盖n=1、模数为1、负数、重复元素、极值。</p>
-<p class="list-item">8. 讨论：在NOI 赛制下，哪些骗分手段是合法的？哪些会违反比赛规则？</p>
-<p class="commentary">讲解先练MR、Pollard-Rho、快速乘，再练Brent、Baillie-PSW。每道题测264 边界。</p>
+<p class="list-item">1.用 Miller-Rabin 判断 \(2^{64}-1\) 是否素数，写出底数与二次探测过程。</p>
+<p class="list-item">2.证明：若 n 通过所有不超过\(\surd \mathrm{n}\)的底数的 Miller-Rabin，则 n 是素数。</p>
+<p class="list-item">3.用 Pollard-Rho 分解 \(10^{18}+3\)，说明每轮 c 与 \(x_{0}\)的作用。</p>
+<p class="list-item">4.设计一个分段筛，求[\(10^{12},10^{12}+10^{5}\)]内的素数，分析复杂度。</p>
+<p class="list-item">5.写一个二进制快速乘，与__int128 版本对拍 \(10^{6}\)组随机数据。</p>
+<p class="list-item">6.说明扩展欧拉定理的降幂条件，举一个不能直接降幂的例子。</p>
+<p class="list-item">7.设计一套对拍数据，覆盖 n=1、模数为 1、负数、重复元素、极值。</p>
+<p class="list-item">8.讨论：在 NOI 赛制下，哪些骗分手段是合法的？哪些会违反比赛规则？讲解先练 MR、Pollard-Rho、快速乘，再练 Brent、Baillie-PSW。每道题测 \(2^{64}\)边界。</p>
 <h4 class="subsection-title">补充题（简单、中等、困难乱序）</h4>
-<p class="para">以下6 题为OJ 题或编者自拟，难度为编者估计，顺序故意打乱；OJ 题只概述考点，细节以原题面为准。</p>
-<p class="list-item">1.（中等）洛谷P4718 【模板】Pollard-Rho：对每个数判断素性并分解。说明Miller–Rabin 底数集合与Pollard-Rho 的随机参数。</p>
-<p class="list-item">2.（简单）洛谷P1835 素数密度：求区间[L, R] 内素数个数。用分段筛，说明如何用√R 内素数筛掉区间合数。</p>
-<p class="list-item">3.（困难）自拟：Pollard-Rho 的Brent 优化；说明每轮c 与x0 的作用以及失败重试。</p>
+<p class="para">以下 6 题为 OJ 题或编者自拟，难度为编者估计，顺序故意打乱；OJ 题只概述考点，细节以原题面为准。</p>
+<p class="list-item">1.（中等）洛谷 P4718 【模板】Pollard-Rho：对每个数判断素性并分解。说明 Miller–Rabin 底数集合与 Pollard-Rho 的随机参数。</p>
+<div class="formula-block">\[ \surd  \]</div>
+<p class="list-item">2.（简单）洛谷 P1835 素数密度：求区间\([L, R]\)内素数个数。用分段筛，说明如何用 \(R\) 内素数筛掉区间合数。</p>
+<p class="list-item">3.（困难）自拟：Pollard-Rho 的 Brent 优化；说明每轮 \(c\) 与 \(x_{0}\)的作用以及失败重试。</p>
 <p class="list-item">4.（简单）自拟：实现二进制快速乘并与__int128 版本对拍；说明溢出边界。</p>
-<p class="list-item">5.（困难）自拟：确定性Miller–Rabin 与Baillie–PSW 的区别；说明在264 范围内需要哪些底数。</p>
-<p class="list-item">6.（中等）自拟：设计对拍数据覆盖n = 1、模数为1、负数、重复元素与极值，并说明每组数据想抓什么bug。</p>
+<p class="list-item">5.（困难）自拟：确定性 Miller–Rabin 与 Baillie–PSW 的区别；说明在 \(2^{64}\)范围内需要哪些底数。</p>
+<p class="list-item">6.（中等）自拟：设计对拍数据覆盖 \(n = 1\)、模数为 1、负数、重复元素与极值，并说明每组数据想抓什么bug。</p>

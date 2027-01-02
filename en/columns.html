@@ -27,93 +27,220 @@
   <div id="content">
 <h2>Columns</h2>
 <p>All posts, grouped by column.</p>
+<div class="columns-page" data-total="72">
+<div class="col-toolbar">
+<div class="col-search-wrap">
+<input id="col-search" class="col-search" type="search" autocomplete="off" placeholder="Search title, ID or summary…" aria-label="Search title, ID or summary…">
+<button id="col-search-clear" class="col-clear" type="button" hidden aria-label="Clear search">×</button>
+</div>
+<span id="col-search-status" class="col-status" aria-live="polite"></span>
+</div>
+<nav class="col-nav" aria-label="Column quick navigation"><a href="#col-test">Test Column <span class="col-nav-count">1</span></a><a href="#col-googology">Googology Column <span class="col-nav-count">1</span></a><a href="#col-informatics">Informatics Column <span class="col-nav-count">70</span></a></nav>
+<div class="col-sections">
+<section class="col-section" data-total="1">
+<div class="col-section-head">
 <h3 id="col-test">Test Column</h3>
-<p>A column for tests.</p>
-<table>
-<tr><th style="width:150px">Post ID</th><th>Title</th><th style="width:110px">Date</th></tr>
-<tr><td><code>0x00000001</code></td><td><a href="../en/posts/0x00000001.html">Test Post</a><br><span class="note">Shows MathJax and CSS effects.</span></td><td>2027-01-01</td></tr>
-</table>
+<span class="col-count">1 posts</span>
+<button type="button" class="col-toggle" aria-expanded="true" aria-controls="col-table-test">Collapse</button>
+</div>
+<p class="col-desc">A column for tests.</p>
+<div class="col-table-wrap" id="col-table-test">
+<table class="col-table">
+<thead><tr><th style="width:150px">Post ID</th><th>Title</th><th style="width:110px">Date</th></tr></thead><tbody>
+<tr class="col-post-row" data-search="0x00000001 test post shows mathjax and css effects."><td><code>0x00000001</code></td><td><a href="../en/posts/0x00000001.html">Test Post</a><br><span class="note">Shows MathJax and CSS effects.</span></td><td>2027-01-01</td></tr>
+</tbody></table></div>
+</section>
+<section class="col-section" data-total="1">
+<div class="col-section-head">
 <h3 id="col-googology">Googology Column</h3>
-<p>Posts about googology.</p>
-<table>
-<tr><th style="width:150px">Post ID</th><th>Title</th><th style="width:110px">Date</th></tr>
-<tr><td><code>0x00000002</code></td><td><a href="../en/posts/0x00000002.html">Proof of Well-definedness of FOS</a><br><span class="note">Reposted from Zhihu: the formal FOS well-definedness paper and proof.</span></td><td>2027-01-01</td></tr>
-</table>
+<span class="col-count">1 posts</span>
+<button type="button" class="col-toggle" aria-expanded="true" aria-controls="col-table-googology">Collapse</button>
+</div>
+<p class="col-desc">Posts about googology.</p>
+<div class="col-table-wrap" id="col-table-googology">
+<table class="col-table">
+<thead><tr><th style="width:150px">Post ID</th><th>Title</th><th style="width:110px">Date</th></tr></thead><tbody>
+<tr class="col-post-row" data-search="0x00000002 proof of well-definedness of fos reposted from zhihu: the formal fos well-definedness paper and proof."><td><code>0x00000002</code></td><td><a href="../en/posts/0x00000002.html">Proof of Well-definedness of FOS</a><br><span class="note">Reposted from Zhihu: the formal FOS well-definedness paper and proof.</span></td><td>2027-01-01</td></tr>
+</tbody></table></div>
+</section>
+<section class="col-section" data-total="70">
+<div class="col-section-head">
 <h3 id="col-informatics">Informatics Column</h3>
-<p>Full transcription of the competitive programming lecture notes.</p>
-<table>
-<tr><th style="width:150px">Post ID</th><th>Title</th><th style="width:110px">Date</th></tr>
-<tr><td><code>0x00000003</code></td><td><a href="../en/posts/0x00000003.html">前言、记号约定与全书结构</a><br><span class="note">前言、记号约定以及全书结构与《NOI 大纲》对应表。</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x00000004</code></td><td><a href="../en/posts/0x00000004.html">第1章 C++语言入门</a><br><span class="note">本章导引本章先介绍计算机系统、数据表示与程序运行的基础知识，再从最小程序入手，介绍C++ 的</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x00000005</code></td><td><a href="../en/posts/0x00000005.html">第2章 入门级算法（一）</a><br><span class="note">本章导引枚举、模拟、排序、贪心、递推与递归，这五类算法最为基础，也容易被忽视。它们不依赖复</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x00000006</code></td><td><a href="../en/posts/0x00000006.html">第3章 入门级算法（二）</a><br><span class="note">本章导引二分查找、二分答案、双指针与滑动窗口、前缀和与差分、栈与队列、高精度，这六类工具在</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x00000007</code></td><td><a href="../en/posts/0x00000007.html">第4章 树状数组与线段树</a><br><span class="note">本章导引本章讲树状数组与线段树：先给出单点修改、区间查询的基本形式，再依次加入懒标记、动</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x00000008</code></td><td><a href="../en/posts/0x00000008.html">第5章 字符串匹配基础</a><br><span class="note">本章导引字符串匹配基础包括前缀与周期、哈希与双哈希、KMP、Z 函数、Manacher、Trie 与序列自</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x00000009</code></td><td><a href="../en/posts/0x00000009.html">第6章 广度优先搜索</a><br><span class="note">本章导引BFS 的状态定义、队列实现与层次不变量是本章的起点。本章结论均围绕按距离分层展开；</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x0000000A</code></td><td><a href="../en/posts/0x0000000A.html">第7章 深度优先搜索</a><br><span class="note">本章导引本章把DFS 拆成递归与显式栈两种写法，再讨论DFS 树、边的分类、括号化定理与DFS</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x0000000B</code></td><td><a href="../en/posts/0x0000000B.html">第8章 搜索的应用</a><br><span class="note">本章导引本章把搜索从“遍历一张图”推进到“解决一类问题”：连通块、二分图、拓扑排序、网格填</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x0000000C</code></td><td><a href="../en/posts/0x0000000C.html">第9章 迭代加深</a><br><span class="note">本章导引本章讨论空间受限时的搜索策略：深度受限、迭代加深、重复扩展的代价与IDA* 的入口。核</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x0000000D</code></td><td><a href="../en/posts/0x0000000D.html">第10章 扩展搜索</a><br><span class="note">本章导引本章扩展BFS 的边界：多源、双向、0-1 边权、一致代价搜索与Dial 算法。应能根据边权与</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x0000000E</code></td><td><a href="../en/posts/0x0000000E.html">第11章 更加复杂的搜索</a><br><span class="note">本章导引本章处理更复杂的搜索对象：树搜索与图搜索的区别、状态编码、剪枝、N 皇后、数独、八</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x0000000F</code></td><td><a href="../en/posts/0x0000000F.html">第12章 搜索的交叉应用</a><br><span class="note">本章导引本章展示搜索与其他算法的交叉：记忆化、图论结构、二分判定、并查集、字符串自动机、博</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x00000010</code></td><td><a href="../en/posts/0x00000010.html">第13章 启发式搜索的框架</a><br><span class="note">本章导引本章是启发式搜索的总引：给出表示、邻域、评价、接受准则四个组成部分，并用旅行商问</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x00000011</code></td><td><a href="../en/posts/0x00000011.html">第14章 经典启发式</a><br><span class="note">本章导引经典构造与局部搜索包括最近邻、最近插入、最远插入、贪心边、Clarke–Wright、2-opt、3-opt、</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x00000012</code></td><td><a href="../en/posts/0x00000012.html">第15章 元启发式</a><br><span class="note">本章导引本章进入元启发式：模拟退火、禁忌搜索、遗传算法、蚁群、迭代局部搜索、导向局部搜索、</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x00000013</code></td><td><a href="../en/posts/0x00000013.html">第16章 变种与常见优化</a><br><span class="note">本章导引本章讨论启发式的变种与常见实现优化，包括随机化与参数化、邻域与增量评价、混合与自</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x00000014</code></td><td><a href="../en/posts/0x00000014.html">第17章 与经典搜索的交叉</a><br><span class="note">本章导引本章把启发式与经典搜索接起来：分支定界、A*、IDA*、束搜索、有限差异搜索、rollout 与</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x00000015</code></td><td><a href="../en/posts/0x00000015.html">第18章 实验</a><br><span class="note">本章导引本章是实验章：把前几章的启发式放到TSPLIB 上跑，比较解质量、时间、方差与参数敏感</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x00000016</code></td><td><a href="../en/posts/0x00000016.html">第19章 图论基础与连通性</a><br><span class="note">本章导引本章建立图论的语言：存储、拓扑排序、欧拉路、割点与桥、强连通分量、最小环与圆方树。</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x00000017</code></td><td><a href="../en/posts/0x00000017.html">第20章 最短路与最小生成树</a><br><span class="note">本章导引本章覆盖最短路与最小生成树的主干：松弛、Dijkstra、Bellman–Ford、SPFA、Floyd、Johnson、</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x00000018</code></td><td><a href="../en/posts/0x00000018.html">第21章 树上算法与进阶结构</a><br><span class="note">本章导引本章讨论树上算法与进阶结构：直径、重心、LCA、树上差分、树链剖分、支配树、LCT、点</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x00000019</code></td><td><a href="../en/posts/0x00000019.html">第22章 初级动态规划</a><br><span class="note">本章导引从数字三角形入手，可以建立最优子结构、无后效性与设计流程。DP 设计的第一步通常是分</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x0000001A</code></td><td><a href="../en/posts/0x0000001A.html">第23章 线性状态动态规划</a><br><span class="note">本章导引线性状态DP 覆盖LCS、编辑距离、区间DP、划分型DP、最优二叉搜索树、邮局、双调</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x0000001B</code></td><td><a href="../en/posts/0x0000001B.html">第24章 树图动态规划</a><br><span class="note">本章导引本章把DP 搬到树上与图上：最大权独立集、直径、换根、DAG 上的DP、基环树、重心与</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x0000001C</code></td><td><a href="../en/posts/0x0000001C.html">第25章 初等动态规划的设计与优化</a><br><span class="note">本章导引初等DP 的设计与优化，集中在两种状态定义、前缀和、单调队列、决策单调性与空间常数</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x0000001D</code></td><td><a href="../en/posts/0x0000001D.html">第26章 混合动态规划</a><br><span class="note">本章导引本章处理混合DP：混合背包、分组背包、依赖背包、多维费用、计数与方案。先画物品关系</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x0000001E</code></td><td><a href="../en/posts/0x0000001E.html">第27章 初等动态规划的骗分方法</a><br><span class="note">本章导引本章讨论初等DP 的骗分：判断该不该放弃正解、搜索剪枝、贪心特判、随机化、数据分治</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x0000001F</code></td><td><a href="../en/posts/0x0000001F.html">第28章 复杂的动态规划（上）</a><br><span class="note">本章导引本章进入复杂DP 上篇：信息不足的三种表现、状态机DP、自动机DP、后效性的消除与区</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x00000020</code></td><td><a href="../en/posts/0x00000020.html">第29章 状态压缩动态规划</a><br><span class="note">本章导引状压DP 的常见形态有二进制状态、轮廓线、子集枚举、高维前缀和、状压矩阵、折半搜索</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x00000021</code></td><td><a href="../en/posts/0x00000021.html">第30章 复杂的动态规划（下）</a><br><span class="note">本章导引本章进入复杂DP 下篇：计数、期望、博弈、区间与树形的高阶形态，SG 函数，以及把内层</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x00000022</code></td><td><a href="../en/posts/0x00000022.html">第31章 斜率优化和其他技巧</a><br><span class="note">本章导引本章系统讲DP 优化：决策单调性、斜率优化、分治优化、带权二分、李超线段树、凸函数</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x00000023</code></td><td><a href="../en/posts/0x00000023.html">第32章 动态规划和其他算法的交叉（上）</a><br><span class="note">本章导引DP 与其他算法的交叉（上篇）涉及贪心、数据结构维护转移、字符串、图论、动态动态DP、</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x00000024</code></td><td><a href="../en/posts/0x00000024.html">第33章 特殊的动态规划</a><br><span class="note">本章导引特殊DP 包括环形、数位、插头、区间特殊结构、计数去重、数位与自动机、插头回路计数。</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x00000025</code></td><td><a href="../en/posts/0x00000025.html">第34章 可持久化、平衡树与分块</a><br><span class="note">本章导引可持久化、平衡树与分块三条线：主席树、可持久化并查集与Trie、FHQ Treap、Splay、分</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x00000026</code></td><td><a href="../en/posts/0x00000026.html">第35章 自动机与后缀结构</a><br><span class="note">本章导引自动机与后缀结构包括AC 自动机、后缀数组、后缀自动机、回文自动机、最小表示法与</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x00000027</code></td><td><a href="../en/posts/0x00000027.html">第36章 匹配、网络流与割</a><br><span class="note">本章导引本章进入匹配与网络流：二分图匹配、Hopcroft–Karp、KM、一般图匹配、最大流最小割、费</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x00000028</code></td><td><a href="../en/posts/0x00000028.html">第37章 平面图、染色与计数</a><br><span class="note">本章导引本章讨论平面图、染色与计数：欧拉公式、对偶图、点染色与边染色、弦图与完美图、竞赛</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x00000029</code></td><td><a href="../en/posts/0x00000029.html">第38章 连通度、割与支配结构</a><br><span class="note">本章导引连通度、割与支配结构包括点连通度、边连通度、Menger 定理、Gomory–Hu 树、Stoer–Wagner、</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x0000002A</code></td><td><a href="../en/posts/0x0000002A.html">第39章 匹配、网络流与约束系统</a><br><span class="note">本章导引匹配、网络流与约束系统涉及一般图匹配、上下界流、费用流与势能、匹配覆盖对偶、建模</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x0000002B</code></td><td><a href="../en/posts/0x0000002B.html">第40章 广义动态规划</a><br><span class="note">本章导引广义DP 讨论状态、决策与值函数、Bellman 方程、有环求解、与线性规划的关系，以及无</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x0000002C</code></td><td><a href="../en/posts/0x0000002C.html">第41章 动态规划和其他算法的交叉（下）</a><br><span class="note">本章导引交叉下篇涉及网络流、计算几何、CDQ 分治、位运算与整体二分。交叉问题的关键是将另一</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x0000002D</code></td><td><a href="../en/posts/0x0000002D.html">第42章 动态规划和数论</a><br><span class="note">本章导引数论与DP 的结合点主要包括：余数作状态、质因数分解作状态、线性筛上的计数、模意义</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x0000002E</code></td><td><a href="../en/posts/0x0000002E.html">第43章 动态规划和概率论</a><br><span class="note">本章导引概率与DP 的结合，从基本方程、期望线性性讲到有环情形与高斯消元、停时、树上的高斯</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x0000002F</code></td><td><a href="../en/posts/0x0000002F.html">第44章 动态规划和组合数学（深层）</a><br><span class="note">本章导引组合数学为DP 提供生成函数、容斥、斯特林数、卷积加速、分治FFT、Burnside 与Pólya、</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x00000030</code></td><td><a href="../en/posts/0x00000030.html">第45章 动态规划和线性代数</a><br><span class="note">本章导引本章讨论线性代数在DP 中的应用，内容包括行列式、矩阵运算、秩与方程组、向量相关性、</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x00000031</code></td><td><a href="../en/posts/0x00000031.html">第46章 同余、原根与离散对数</a><br><span class="note">本章导引同余、原根与离散对数的主要工具包括扩展欧几里得、CRT、阶与原根、BSGS、二次剩余、</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x00000032</code></td><td><a href="../en/posts/0x00000032.html">第47章 筛法、积性函数与反演</a><br><span class="note">本章导引筛法、积性函数与反演从线性筛、Dirichlet 卷积、莫比乌斯反演讲到杜教筛、Min_25、数论</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x00000033</code></td><td><a href="../en/posts/0x00000033.html">第48章 多项式、生成函数与线性递推</a><br><span class="note">本章导引多项式、生成函数与线性递推的主线是NTT、形式幂级数、Kitamasa、Bostan–Mori、多项</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x00000034</code></td><td><a href="../en/posts/0x00000034.html">第49章 素性测试、分解与数论骗分</a><br><span class="note">本章导引素性测试、分解与数论骗分包括Miller–Rabin、Pollard–Rho、随机化验证、快速乘、骗分清</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x00000035</code></td><td><a href="../en/posts/0x00000035.html">第50章 多项式与组合补遗</a><br><span class="note">本章导引本章是多项式与组合补遗：Berlekamp–Massey、任意模数NTT、多项式复合与复合逆、Min-</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x00000036</code></td><td><a href="../en/posts/0x00000036.html">第51章 古典概型与条件概率</a><br><span class="note">本章导引样本空间与古典概型是概率部分的起点。概率题应先明确事件，再应用公式。</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x00000037</code></td><td><a href="../en/posts/0x00000037.html">第52章 随机变量、期望与方差</a><br><span class="note">本章导引本章讲分布列、期望线性性、方差、二项分布、几何分布、贡献法与期望拆分。期望线性性是</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x00000038</code></td><td><a href="../en/posts/0x00000038.html">第53章 期望DP与概率模型</a><br><span class="note">本章导引期望DP 与概率模型的主线是DAG 上的期望、前向与后向、有环与高斯消元、随机游走与</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x00000039</code></td><td><a href="../en/posts/0x00000039.html">第54章 平面几何基础</a><br><span class="note">本章导引平面几何基础从向量、点积叉积、旋转讲到线段相交、点在多边形内、凸包、旋转卡壳、面积</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x0000003A</code></td><td><a href="../en/posts/0x0000003A.html">第55章 计算几何进阶</a><br><span class="note">本章导引计算几何进阶包括最近点对、扫描线、矩形并、半平面交、最小圆覆盖、圆与多边形面积并。</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x0000003B</code></td><td><a href="../en/posts/0x0000003B.html">第56章 随机化、树宽与非常规手段</a><br><span class="note">本章导引随机化、树宽与非常规手段包括Monte Carlo 与Las Vegas、哈希与树同构、Karger 最小割、</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x0000003C</code></td><td><a href="../en/posts/0x0000003C.html">第57章 图论与搜索补遗</a><br><span class="note">本章导引本章是图论与搜索补遗：最大团、最大密度子图、最小均值环、一般图匹配、动态连通性、DLX</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x0000003D</code></td><td><a href="../en/posts/0x0000003D.html">第58章 理论补强（上）</a><br><span class="note">本章导引本章与下一章合为理论补强，收大纲中标注难度10、而前文未单列章节的工具。这一章讲三</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x0000003E</code></td><td><a href="../en/posts/0x0000003E.html">第59章 理论补强（下）</a><br><span class="note">本章导引本章接上一章，收线性规划与单纯形、Taylor 级数与多项式微积分、信息论与三类复杂度、三</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x0000003F</code></td><td><a href="../en/posts/0x0000003F.html">附录 A 如何用搜索骗部分分</a><br><span class="note">附录收三类材料：不具备正解时的分数策略与工程细节（A、B、C、E、F），语言与命令行工具的用法</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x00000040</code></td><td><a href="../en/posts/0x00000040.html">附录 B 卡时与常数：OI/ACM视角</a><br><span class="note">竞赛里的搜索题大多落在两端：n≤20 的状压题，和“构造+ 优化”的评分题（输出一个解，按目标值</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x00000041</code></td><td><a href="../en/posts/0x00000041.html">附录 C 数据结构与内存布局</a><br><span class="note">启发式求解器的性能不仅取决于搜索策略，也取决于数据在内存中的组织方式。一个完整的TSP 局部</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x00000042</code></td><td><a href="../en/posts/0x00000042.html">附录 D 习题</a><br><span class="note">十八道题，难度大致递增。带“编程”的需要提交可运行代码，其余写证明或构造。</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x00000043</code></td><td><a href="../en/posts/0x00000043.html">附录 E 动态规划如何骗分</a><br><span class="note">正文各章讨论的是“怎样把题做对”。本附录讨论另一个问题：当正确做法想不出来，或者想出来了但</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x00000044</code></td><td><a href="../en/posts/0x00000044.html">附录 F 转移方程的猜测方法</a><br><span class="note">转移方程不是凭空想出来的，它有四条可操作的路径：从定义出发、从最后一步分类、从缺失的信息加</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x00000045</code></td><td><a href="../en/posts/0x00000045.html">附录 G Python的使用</a><br><span class="note">Python 在本书中不是主角，真正上场比赛仍是C++。但CCF NOI Linux 同时装了Python 2.7 与3.8，</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x00000046</code></td><td><a href="../en/posts/0x00000046.html">附录 H BAT与Bash的使用</a><br><span class="note">命令行脚本是把“重复动作”变成“一条命令”的工具。编译、跑样例、对拍、批量改名、比较输出，</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x00000047</code></td><td><a href="../en/posts/0x00000047.html">附录 I 习题答案与提示</a><br><span class="note">本章给出各章习题的思路与关键式子，不逐一抄写完整代码。小节按正文部分的顺序编排，没有习题的</span></td><td>2027-01-01</td></tr>
-<tr><td><code>0x00000048</code></td><td><a href="../en/posts/0x00000048.html">参考文献</a><br><span class="note">[1]–[27] 为专著、期刊与网络文献；[28]–[110] 为国家集训队论文，按正文首次引用的先后排列，各年论文集由竞赛组织</span></td><td>2027-01-01</td></tr>
-</table>
+<span class="col-count">70 posts</span>
+<button type="button" class="col-toggle" aria-expanded="true" aria-controls="col-table-informatics">Collapse</button>
+</div>
+<p class="col-desc">Full transcription of the competitive programming lecture notes.</p>
+<div class="col-table-wrap" id="col-table-informatics">
+<table class="col-table">
+<thead><tr><th style="width:150px">Post ID</th><th>Title</th><th style="width:110px">Date</th></tr></thead><tbody>
+<tr class="col-post-row" data-search="0x00000003 前言、记号约定与全书结构 前言、记号约定以及全书结构与《noi 大纲》对应表。"><td><code>0x00000003</code></td><td><a href="../en/posts/0x00000003.html">前言、记号约定与全书结构</a><br><span class="note">前言、记号约定以及全书结构与《NOI 大纲》对应表。</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x00000004 第1章 c++语言入门 本章导引本章先介绍计算机系统、数据表示与程序运行的基础知识，再从最小程序入手，介绍c++ 的"><td><code>0x00000004</code></td><td><a href="../en/posts/0x00000004.html">第1章 C++语言入门</a><br><span class="note">本章导引本章先介绍计算机系统、数据表示与程序运行的基础知识，再从最小程序入手，介绍C++ 的</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x00000005 第2章 入门级算法（一） 本章导引枚举、模拟、排序、贪心、递推与递归，这五类算法最为基础，也容易被忽视。它们不依赖复"><td><code>0x00000005</code></td><td><a href="../en/posts/0x00000005.html">第2章 入门级算法（一）</a><br><span class="note">本章导引枚举、模拟、排序、贪心、递推与递归，这五类算法最为基础，也容易被忽视。它们不依赖复</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x00000006 第3章 入门级算法（二） 本章导引二分查找、二分答案、双指针与滑动窗口、前缀和与差分、栈与队列、高精度，这六类工具在"><td><code>0x00000006</code></td><td><a href="../en/posts/0x00000006.html">第3章 入门级算法（二）</a><br><span class="note">本章导引二分查找、二分答案、双指针与滑动窗口、前缀和与差分、栈与队列、高精度，这六类工具在</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x00000007 第4章 树状数组与线段树 本章导引本章讲树状数组与线段树：先给出单点修改、区间查询的基本形式，再依次加入懒标记、动"><td><code>0x00000007</code></td><td><a href="../en/posts/0x00000007.html">第4章 树状数组与线段树</a><br><span class="note">本章导引本章讲树状数组与线段树：先给出单点修改、区间查询的基本形式，再依次加入懒标记、动</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x00000008 第5章 字符串匹配基础 本章导引字符串匹配基础包括前缀与周期、哈希与双哈希、kmp、z 函数、manacher、trie 与序列自"><td><code>0x00000008</code></td><td><a href="../en/posts/0x00000008.html">第5章 字符串匹配基础</a><br><span class="note">本章导引字符串匹配基础包括前缀与周期、哈希与双哈希、KMP、Z 函数、Manacher、Trie 与序列自</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x00000009 第6章 广度优先搜索 本章导引bfs 的状态定义、队列实现与层次不变量是本章的起点。本章结论均围绕按距离分层展开；"><td><code>0x00000009</code></td><td><a href="../en/posts/0x00000009.html">第6章 广度优先搜索</a><br><span class="note">本章导引BFS 的状态定义、队列实现与层次不变量是本章的起点。本章结论均围绕按距离分层展开；</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x0000000a 第7章 深度优先搜索 本章导引本章把dfs 拆成递归与显式栈两种写法，再讨论dfs 树、边的分类、括号化定理与dfs"><td><code>0x0000000A</code></td><td><a href="../en/posts/0x0000000A.html">第7章 深度优先搜索</a><br><span class="note">本章导引本章把DFS 拆成递归与显式栈两种写法，再讨论DFS 树、边的分类、括号化定理与DFS</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x0000000b 第8章 搜索的应用 本章导引本章把搜索从“遍历一张图”推进到“解决一类问题”：连通块、二分图、拓扑排序、网格填"><td><code>0x0000000B</code></td><td><a href="../en/posts/0x0000000B.html">第8章 搜索的应用</a><br><span class="note">本章导引本章把搜索从“遍历一张图”推进到“解决一类问题”：连通块、二分图、拓扑排序、网格填</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x0000000c 第9章 迭代加深 本章导引本章讨论空间受限时的搜索策略：深度受限、迭代加深、重复扩展的代价与ida* 的入口。核"><td><code>0x0000000C</code></td><td><a href="../en/posts/0x0000000C.html">第9章 迭代加深</a><br><span class="note">本章导引本章讨论空间受限时的搜索策略：深度受限、迭代加深、重复扩展的代价与IDA* 的入口。核</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x0000000d 第10章 扩展搜索 本章导引本章扩展bfs 的边界：多源、双向、0-1 边权、一致代价搜索与dial 算法。应能根据边权与"><td><code>0x0000000D</code></td><td><a href="../en/posts/0x0000000D.html">第10章 扩展搜索</a><br><span class="note">本章导引本章扩展BFS 的边界：多源、双向、0-1 边权、一致代价搜索与Dial 算法。应能根据边权与</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x0000000e 第11章 更加复杂的搜索 本章导引本章处理更复杂的搜索对象：树搜索与图搜索的区别、状态编码、剪枝、n 皇后、数独、八"><td><code>0x0000000E</code></td><td><a href="../en/posts/0x0000000E.html">第11章 更加复杂的搜索</a><br><span class="note">本章导引本章处理更复杂的搜索对象：树搜索与图搜索的区别、状态编码、剪枝、N 皇后、数独、八</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x0000000f 第12章 搜索的交叉应用 本章导引本章展示搜索与其他算法的交叉：记忆化、图论结构、二分判定、并查集、字符串自动机、博"><td><code>0x0000000F</code></td><td><a href="../en/posts/0x0000000F.html">第12章 搜索的交叉应用</a><br><span class="note">本章导引本章展示搜索与其他算法的交叉：记忆化、图论结构、二分判定、并查集、字符串自动机、博</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x00000010 第13章 启发式搜索的框架 本章导引本章是启发式搜索的总引：给出表示、邻域、评价、接受准则四个组成部分，并用旅行商问"><td><code>0x00000010</code></td><td><a href="../en/posts/0x00000010.html">第13章 启发式搜索的框架</a><br><span class="note">本章导引本章是启发式搜索的总引：给出表示、邻域、评价、接受准则四个组成部分，并用旅行商问</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x00000011 第14章 经典启发式 本章导引经典构造与局部搜索包括最近邻、最近插入、最远插入、贪心边、clarke–wright、2-opt、3-opt、"><td><code>0x00000011</code></td><td><a href="../en/posts/0x00000011.html">第14章 经典启发式</a><br><span class="note">本章导引经典构造与局部搜索包括最近邻、最近插入、最远插入、贪心边、Clarke–Wright、2-opt、3-opt、</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x00000012 第15章 元启发式 本章导引本章进入元启发式：模拟退火、禁忌搜索、遗传算法、蚁群、迭代局部搜索、导向局部搜索、"><td><code>0x00000012</code></td><td><a href="../en/posts/0x00000012.html">第15章 元启发式</a><br><span class="note">本章导引本章进入元启发式：模拟退火、禁忌搜索、遗传算法、蚁群、迭代局部搜索、导向局部搜索、</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x00000013 第16章 变种与常见优化 本章导引本章讨论启发式的变种与常见实现优化，包括随机化与参数化、邻域与增量评价、混合与自"><td><code>0x00000013</code></td><td><a href="../en/posts/0x00000013.html">第16章 变种与常见优化</a><br><span class="note">本章导引本章讨论启发式的变种与常见实现优化，包括随机化与参数化、邻域与增量评价、混合与自</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x00000014 第17章 与经典搜索的交叉 本章导引本章把启发式与经典搜索接起来：分支定界、a*、ida*、束搜索、有限差异搜索、rollout 与"><td><code>0x00000014</code></td><td><a href="../en/posts/0x00000014.html">第17章 与经典搜索的交叉</a><br><span class="note">本章导引本章把启发式与经典搜索接起来：分支定界、A*、IDA*、束搜索、有限差异搜索、rollout 与</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x00000015 第18章 实验 本章导引本章是实验章：把前几章的启发式放到tsplib 上跑，比较解质量、时间、方差与参数敏感"><td><code>0x00000015</code></td><td><a href="../en/posts/0x00000015.html">第18章 实验</a><br><span class="note">本章导引本章是实验章：把前几章的启发式放到TSPLIB 上跑，比较解质量、时间、方差与参数敏感</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x00000016 第19章 图论基础与连通性 本章导引本章建立图论的语言：存储、拓扑排序、欧拉路、割点与桥、强连通分量、最小环与圆方树。"><td><code>0x00000016</code></td><td><a href="../en/posts/0x00000016.html">第19章 图论基础与连通性</a><br><span class="note">本章导引本章建立图论的语言：存储、拓扑排序、欧拉路、割点与桥、强连通分量、最小环与圆方树。</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x00000017 第20章 最短路与最小生成树 本章导引本章覆盖最短路与最小生成树的主干：松弛、dijkstra、bellman–ford、spfa、floyd、johnson、"><td><code>0x00000017</code></td><td><a href="../en/posts/0x00000017.html">第20章 最短路与最小生成树</a><br><span class="note">本章导引本章覆盖最短路与最小生成树的主干：松弛、Dijkstra、Bellman–Ford、SPFA、Floyd、Johnson、</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x00000018 第21章 树上算法与进阶结构 本章导引本章讨论树上算法与进阶结构：直径、重心、lca、树上差分、树链剖分、支配树、lct、点"><td><code>0x00000018</code></td><td><a href="../en/posts/0x00000018.html">第21章 树上算法与进阶结构</a><br><span class="note">本章导引本章讨论树上算法与进阶结构：直径、重心、LCA、树上差分、树链剖分、支配树、LCT、点</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x00000019 第22章 初级动态规划 本章导引从数字三角形入手，可以建立最优子结构、无后效性与设计流程。dp 设计的第一步通常是分"><td><code>0x00000019</code></td><td><a href="../en/posts/0x00000019.html">第22章 初级动态规划</a><br><span class="note">本章导引从数字三角形入手，可以建立最优子结构、无后效性与设计流程。DP 设计的第一步通常是分</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x0000001a 第23章 线性状态动态规划 本章导引线性状态dp 覆盖lcs、编辑距离、区间dp、划分型dp、最优二叉搜索树、邮局、双调"><td><code>0x0000001A</code></td><td><a href="../en/posts/0x0000001A.html">第23章 线性状态动态规划</a><br><span class="note">本章导引线性状态DP 覆盖LCS、编辑距离、区间DP、划分型DP、最优二叉搜索树、邮局、双调</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x0000001b 第24章 树图动态规划 本章导引本章把dp 搬到树上与图上：最大权独立集、直径、换根、dag 上的dp、基环树、重心与"><td><code>0x0000001B</code></td><td><a href="../en/posts/0x0000001B.html">第24章 树图动态规划</a><br><span class="note">本章导引本章把DP 搬到树上与图上：最大权独立集、直径、换根、DAG 上的DP、基环树、重心与</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x0000001c 第25章 初等动态规划的设计与优化 本章导引初等dp 的设计与优化，集中在两种状态定义、前缀和、单调队列、决策单调性与空间常数"><td><code>0x0000001C</code></td><td><a href="../en/posts/0x0000001C.html">第25章 初等动态规划的设计与优化</a><br><span class="note">本章导引初等DP 的设计与优化，集中在两种状态定义、前缀和、单调队列、决策单调性与空间常数</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x0000001d 第26章 混合动态规划 本章导引本章处理混合dp：混合背包、分组背包、依赖背包、多维费用、计数与方案。先画物品关系"><td><code>0x0000001D</code></td><td><a href="../en/posts/0x0000001D.html">第26章 混合动态规划</a><br><span class="note">本章导引本章处理混合DP：混合背包、分组背包、依赖背包、多维费用、计数与方案。先画物品关系</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x0000001e 第27章 初等动态规划的骗分方法 本章导引本章讨论初等dp 的骗分：判断该不该放弃正解、搜索剪枝、贪心特判、随机化、数据分治"><td><code>0x0000001E</code></td><td><a href="../en/posts/0x0000001E.html">第27章 初等动态规划的骗分方法</a><br><span class="note">本章导引本章讨论初等DP 的骗分：判断该不该放弃正解、搜索剪枝、贪心特判、随机化、数据分治</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x0000001f 第28章 复杂的动态规划（上） 本章导引本章进入复杂dp 上篇：信息不足的三种表现、状态机dp、自动机dp、后效性的消除与区"><td><code>0x0000001F</code></td><td><a href="../en/posts/0x0000001F.html">第28章 复杂的动态规划（上）</a><br><span class="note">本章导引本章进入复杂DP 上篇：信息不足的三种表现、状态机DP、自动机DP、后效性的消除与区</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x00000020 第29章 状态压缩动态规划 本章导引状压dp 的常见形态有二进制状态、轮廓线、子集枚举、高维前缀和、状压矩阵、折半搜索"><td><code>0x00000020</code></td><td><a href="../en/posts/0x00000020.html">第29章 状态压缩动态规划</a><br><span class="note">本章导引状压DP 的常见形态有二进制状态、轮廓线、子集枚举、高维前缀和、状压矩阵、折半搜索</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x00000021 第30章 复杂的动态规划（下） 本章导引本章进入复杂dp 下篇：计数、期望、博弈、区间与树形的高阶形态，sg 函数，以及把内层"><td><code>0x00000021</code></td><td><a href="../en/posts/0x00000021.html">第30章 复杂的动态规划（下）</a><br><span class="note">本章导引本章进入复杂DP 下篇：计数、期望、博弈、区间与树形的高阶形态，SG 函数，以及把内层</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x00000022 第31章 斜率优化和其他技巧 本章导引本章系统讲dp 优化：决策单调性、斜率优化、分治优化、带权二分、李超线段树、凸函数"><td><code>0x00000022</code></td><td><a href="../en/posts/0x00000022.html">第31章 斜率优化和其他技巧</a><br><span class="note">本章导引本章系统讲DP 优化：决策单调性、斜率优化、分治优化、带权二分、李超线段树、凸函数</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x00000023 第32章 动态规划和其他算法的交叉（上） 本章导引dp 与其他算法的交叉（上篇）涉及贪心、数据结构维护转移、字符串、图论、动态动态dp、"><td><code>0x00000023</code></td><td><a href="../en/posts/0x00000023.html">第32章 动态规划和其他算法的交叉（上）</a><br><span class="note">本章导引DP 与其他算法的交叉（上篇）涉及贪心、数据结构维护转移、字符串、图论、动态动态DP、</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x00000024 第33章 特殊的动态规划 本章导引特殊dp 包括环形、数位、插头、区间特殊结构、计数去重、数位与自动机、插头回路计数。"><td><code>0x00000024</code></td><td><a href="../en/posts/0x00000024.html">第33章 特殊的动态规划</a><br><span class="note">本章导引特殊DP 包括环形、数位、插头、区间特殊结构、计数去重、数位与自动机、插头回路计数。</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x00000025 第34章 可持久化、平衡树与分块 本章导引可持久化、平衡树与分块三条线：主席树、可持久化并查集与trie、fhq treap、splay、分"><td><code>0x00000025</code></td><td><a href="../en/posts/0x00000025.html">第34章 可持久化、平衡树与分块</a><br><span class="note">本章导引可持久化、平衡树与分块三条线：主席树、可持久化并查集与Trie、FHQ Treap、Splay、分</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x00000026 第35章 自动机与后缀结构 本章导引自动机与后缀结构包括ac 自动机、后缀数组、后缀自动机、回文自动机、最小表示法与"><td><code>0x00000026</code></td><td><a href="../en/posts/0x00000026.html">第35章 自动机与后缀结构</a><br><span class="note">本章导引自动机与后缀结构包括AC 自动机、后缀数组、后缀自动机、回文自动机、最小表示法与</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x00000027 第36章 匹配、网络流与割 本章导引本章进入匹配与网络流：二分图匹配、hopcroft–karp、km、一般图匹配、最大流最小割、费"><td><code>0x00000027</code></td><td><a href="../en/posts/0x00000027.html">第36章 匹配、网络流与割</a><br><span class="note">本章导引本章进入匹配与网络流：二分图匹配、Hopcroft–Karp、KM、一般图匹配、最大流最小割、费</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x00000028 第37章 平面图、染色与计数 本章导引本章讨论平面图、染色与计数：欧拉公式、对偶图、点染色与边染色、弦图与完美图、竞赛"><td><code>0x00000028</code></td><td><a href="../en/posts/0x00000028.html">第37章 平面图、染色与计数</a><br><span class="note">本章导引本章讨论平面图、染色与计数：欧拉公式、对偶图、点染色与边染色、弦图与完美图、竞赛</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x00000029 第38章 连通度、割与支配结构 本章导引连通度、割与支配结构包括点连通度、边连通度、menger 定理、gomory–hu 树、stoer–wagner、"><td><code>0x00000029</code></td><td><a href="../en/posts/0x00000029.html">第38章 连通度、割与支配结构</a><br><span class="note">本章导引连通度、割与支配结构包括点连通度、边连通度、Menger 定理、Gomory–Hu 树、Stoer–Wagner、</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x0000002a 第39章 匹配、网络流与约束系统 本章导引匹配、网络流与约束系统涉及一般图匹配、上下界流、费用流与势能、匹配覆盖对偶、建模"><td><code>0x0000002A</code></td><td><a href="../en/posts/0x0000002A.html">第39章 匹配、网络流与约束系统</a><br><span class="note">本章导引匹配、网络流与约束系统涉及一般图匹配、上下界流、费用流与势能、匹配覆盖对偶、建模</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x0000002b 第40章 广义动态规划 本章导引广义dp 讨论状态、决策与值函数、bellman 方程、有环求解、与线性规划的关系，以及无"><td><code>0x0000002B</code></td><td><a href="../en/posts/0x0000002B.html">第40章 广义动态规划</a><br><span class="note">本章导引广义DP 讨论状态、决策与值函数、Bellman 方程、有环求解、与线性规划的关系，以及无</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x0000002c 第41章 动态规划和其他算法的交叉（下） 本章导引交叉下篇涉及网络流、计算几何、cdq 分治、位运算与整体二分。交叉问题的关键是将另一"><td><code>0x0000002C</code></td><td><a href="../en/posts/0x0000002C.html">第41章 动态规划和其他算法的交叉（下）</a><br><span class="note">本章导引交叉下篇涉及网络流、计算几何、CDQ 分治、位运算与整体二分。交叉问题的关键是将另一</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x0000002d 第42章 动态规划和数论 本章导引数论与dp 的结合点主要包括：余数作状态、质因数分解作状态、线性筛上的计数、模意义"><td><code>0x0000002D</code></td><td><a href="../en/posts/0x0000002D.html">第42章 动态规划和数论</a><br><span class="note">本章导引数论与DP 的结合点主要包括：余数作状态、质因数分解作状态、线性筛上的计数、模意义</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x0000002e 第43章 动态规划和概率论 本章导引概率与dp 的结合，从基本方程、期望线性性讲到有环情形与高斯消元、停时、树上的高斯"><td><code>0x0000002E</code></td><td><a href="../en/posts/0x0000002E.html">第43章 动态规划和概率论</a><br><span class="note">本章导引概率与DP 的结合，从基本方程、期望线性性讲到有环情形与高斯消元、停时、树上的高斯</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x0000002f 第44章 动态规划和组合数学（深层） 本章导引组合数学为dp 提供生成函数、容斥、斯特林数、卷积加速、分治fft、burnside 与pólya、"><td><code>0x0000002F</code></td><td><a href="../en/posts/0x0000002F.html">第44章 动态规划和组合数学（深层）</a><br><span class="note">本章导引组合数学为DP 提供生成函数、容斥、斯特林数、卷积加速、分治FFT、Burnside 与Pólya、</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x00000030 第45章 动态规划和线性代数 本章导引本章讨论线性代数在dp 中的应用，内容包括行列式、矩阵运算、秩与方程组、向量相关性、"><td><code>0x00000030</code></td><td><a href="../en/posts/0x00000030.html">第45章 动态规划和线性代数</a><br><span class="note">本章导引本章讨论线性代数在DP 中的应用，内容包括行列式、矩阵运算、秩与方程组、向量相关性、</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x00000031 第46章 同余、原根与离散对数 本章导引同余、原根与离散对数的主要工具包括扩展欧几里得、crt、阶与原根、bsgs、二次剩余、"><td><code>0x00000031</code></td><td><a href="../en/posts/0x00000031.html">第46章 同余、原根与离散对数</a><br><span class="note">本章导引同余、原根与离散对数的主要工具包括扩展欧几里得、CRT、阶与原根、BSGS、二次剩余、</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x00000032 第47章 筛法、积性函数与反演 本章导引筛法、积性函数与反演从线性筛、dirichlet 卷积、莫比乌斯反演讲到杜教筛、min_25、数论"><td><code>0x00000032</code></td><td><a href="../en/posts/0x00000032.html">第47章 筛法、积性函数与反演</a><br><span class="note">本章导引筛法、积性函数与反演从线性筛、Dirichlet 卷积、莫比乌斯反演讲到杜教筛、Min_25、数论</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x00000033 第48章 多项式、生成函数与线性递推 本章导引多项式、生成函数与线性递推的主线是ntt、形式幂级数、kitamasa、bostan–mori、多项"><td><code>0x00000033</code></td><td><a href="../en/posts/0x00000033.html">第48章 多项式、生成函数与线性递推</a><br><span class="note">本章导引多项式、生成函数与线性递推的主线是NTT、形式幂级数、Kitamasa、Bostan–Mori、多项</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x00000034 第49章 素性测试、分解与数论骗分 本章导引素性测试、分解与数论骗分包括miller–rabin、pollard–rho、随机化验证、快速乘、骗分清"><td><code>0x00000034</code></td><td><a href="../en/posts/0x00000034.html">第49章 素性测试、分解与数论骗分</a><br><span class="note">本章导引素性测试、分解与数论骗分包括Miller–Rabin、Pollard–Rho、随机化验证、快速乘、骗分清</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x00000035 第50章 多项式与组合补遗 本章导引本章是多项式与组合补遗：berlekamp–massey、任意模数ntt、多项式复合与复合逆、min-"><td><code>0x00000035</code></td><td><a href="../en/posts/0x00000035.html">第50章 多项式与组合补遗</a><br><span class="note">本章导引本章是多项式与组合补遗：Berlekamp–Massey、任意模数NTT、多项式复合与复合逆、Min-</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x00000036 第51章 古典概型与条件概率 本章导引样本空间与古典概型是概率部分的起点。概率题应先明确事件，再应用公式。"><td><code>0x00000036</code></td><td><a href="../en/posts/0x00000036.html">第51章 古典概型与条件概率</a><br><span class="note">本章导引样本空间与古典概型是概率部分的起点。概率题应先明确事件，再应用公式。</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x00000037 第52章 随机变量、期望与方差 本章导引本章讲分布列、期望线性性、方差、二项分布、几何分布、贡献法与期望拆分。期望线性性是"><td><code>0x00000037</code></td><td><a href="../en/posts/0x00000037.html">第52章 随机变量、期望与方差</a><br><span class="note">本章导引本章讲分布列、期望线性性、方差、二项分布、几何分布、贡献法与期望拆分。期望线性性是</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x00000038 第53章 期望dp与概率模型 本章导引期望dp 与概率模型的主线是dag 上的期望、前向与后向、有环与高斯消元、随机游走与"><td><code>0x00000038</code></td><td><a href="../en/posts/0x00000038.html">第53章 期望DP与概率模型</a><br><span class="note">本章导引期望DP 与概率模型的主线是DAG 上的期望、前向与后向、有环与高斯消元、随机游走与</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x00000039 第54章 平面几何基础 本章导引平面几何基础从向量、点积叉积、旋转讲到线段相交、点在多边形内、凸包、旋转卡壳、面积"><td><code>0x00000039</code></td><td><a href="../en/posts/0x00000039.html">第54章 平面几何基础</a><br><span class="note">本章导引平面几何基础从向量、点积叉积、旋转讲到线段相交、点在多边形内、凸包、旋转卡壳、面积</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x0000003a 第55章 计算几何进阶 本章导引计算几何进阶包括最近点对、扫描线、矩形并、半平面交、最小圆覆盖、圆与多边形面积并。"><td><code>0x0000003A</code></td><td><a href="../en/posts/0x0000003A.html">第55章 计算几何进阶</a><br><span class="note">本章导引计算几何进阶包括最近点对、扫描线、矩形并、半平面交、最小圆覆盖、圆与多边形面积并。</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x0000003b 第56章 随机化、树宽与非常规手段 本章导引随机化、树宽与非常规手段包括monte carlo 与las vegas、哈希与树同构、karger 最小割、"><td><code>0x0000003B</code></td><td><a href="../en/posts/0x0000003B.html">第56章 随机化、树宽与非常规手段</a><br><span class="note">本章导引随机化、树宽与非常规手段包括Monte Carlo 与Las Vegas、哈希与树同构、Karger 最小割、</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x0000003c 第57章 图论与搜索补遗 本章导引本章是图论与搜索补遗：最大团、最大密度子图、最小均值环、一般图匹配、动态连通性、dlx"><td><code>0x0000003C</code></td><td><a href="../en/posts/0x0000003C.html">第57章 图论与搜索补遗</a><br><span class="note">本章导引本章是图论与搜索补遗：最大团、最大密度子图、最小均值环、一般图匹配、动态连通性、DLX</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x0000003d 第58章 理论补强（上） 本章导引本章与下一章合为理论补强，收大纲中标注难度10、而前文未单列章节的工具。这一章讲三"><td><code>0x0000003D</code></td><td><a href="../en/posts/0x0000003D.html">第58章 理论补强（上）</a><br><span class="note">本章导引本章与下一章合为理论补强，收大纲中标注难度10、而前文未单列章节的工具。这一章讲三</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x0000003e 第59章 理论补强（下） 本章导引本章接上一章，收线性规划与单纯形、taylor 级数与多项式微积分、信息论与三类复杂度、三"><td><code>0x0000003E</code></td><td><a href="../en/posts/0x0000003E.html">第59章 理论补强（下）</a><br><span class="note">本章导引本章接上一章，收线性规划与单纯形、Taylor 级数与多项式微积分、信息论与三类复杂度、三</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x0000003f 附录 a 如何用搜索骗部分分 附录收三类材料：不具备正解时的分数策略与工程细节（a、b、c、e、f），语言与命令行工具的用法"><td><code>0x0000003F</code></td><td><a href="../en/posts/0x0000003F.html">附录 A 如何用搜索骗部分分</a><br><span class="note">附录收三类材料：不具备正解时的分数策略与工程细节（A、B、C、E、F），语言与命令行工具的用法</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x00000040 附录 b 卡时与常数：oi/acm视角 竞赛里的搜索题大多落在两端：n≤20 的状压题，和“构造+ 优化”的评分题（输出一个解，按目标值"><td><code>0x00000040</code></td><td><a href="../en/posts/0x00000040.html">附录 B 卡时与常数：OI/ACM视角</a><br><span class="note">竞赛里的搜索题大多落在两端：n≤20 的状压题，和“构造+ 优化”的评分题（输出一个解，按目标值</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x00000041 附录 c 数据结构与内存布局 启发式求解器的性能不仅取决于搜索策略，也取决于数据在内存中的组织方式。一个完整的tsp 局部"><td><code>0x00000041</code></td><td><a href="../en/posts/0x00000041.html">附录 C 数据结构与内存布局</a><br><span class="note">启发式求解器的性能不仅取决于搜索策略，也取决于数据在内存中的组织方式。一个完整的TSP 局部</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x00000042 附录 d 习题 十八道题，难度大致递增。带“编程”的需要提交可运行代码，其余写证明或构造。"><td><code>0x00000042</code></td><td><a href="../en/posts/0x00000042.html">附录 D 习题</a><br><span class="note">十八道题，难度大致递增。带“编程”的需要提交可运行代码，其余写证明或构造。</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x00000043 附录 e 动态规划如何骗分 正文各章讨论的是“怎样把题做对”。本附录讨论另一个问题：当正确做法想不出来，或者想出来了但"><td><code>0x00000043</code></td><td><a href="../en/posts/0x00000043.html">附录 E 动态规划如何骗分</a><br><span class="note">正文各章讨论的是“怎样把题做对”。本附录讨论另一个问题：当正确做法想不出来，或者想出来了但</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x00000044 附录 f 转移方程的猜测方法 转移方程不是凭空想出来的，它有四条可操作的路径：从定义出发、从最后一步分类、从缺失的信息加"><td><code>0x00000044</code></td><td><a href="../en/posts/0x00000044.html">附录 F 转移方程的猜测方法</a><br><span class="note">转移方程不是凭空想出来的，它有四条可操作的路径：从定义出发、从最后一步分类、从缺失的信息加</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x00000045 附录 g python的使用 python 在本书中不是主角，真正上场比赛仍是c++。但ccf noi linux 同时装了python 2.7 与3.8，"><td><code>0x00000045</code></td><td><a href="../en/posts/0x00000045.html">附录 G Python的使用</a><br><span class="note">Python 在本书中不是主角，真正上场比赛仍是C++。但CCF NOI Linux 同时装了Python 2.7 与3.8，</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x00000046 附录 h bat与bash的使用 命令行脚本是把“重复动作”变成“一条命令”的工具。编译、跑样例、对拍、批量改名、比较输出，"><td><code>0x00000046</code></td><td><a href="../en/posts/0x00000046.html">附录 H BAT与Bash的使用</a><br><span class="note">命令行脚本是把“重复动作”变成“一条命令”的工具。编译、跑样例、对拍、批量改名、比较输出，</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x00000047 附录 i 习题答案与提示 本章给出各章习题的思路与关键式子，不逐一抄写完整代码。小节按正文部分的顺序编排，没有习题的"><td><code>0x00000047</code></td><td><a href="../en/posts/0x00000047.html">附录 I 习题答案与提示</a><br><span class="note">本章给出各章习题的思路与关键式子，不逐一抄写完整代码。小节按正文部分的顺序编排，没有习题的</span></td><td>2027-01-01</td></tr>
+<tr class="col-post-row" data-search="0x00000048 参考文献 [1]–[27] 为专著、期刊与网络文献；[28]–[110] 为国家集训队论文，按正文首次引用的先后排列，各年论文集由竞赛组织"><td><code>0x00000048</code></td><td><a href="../en/posts/0x00000048.html">参考文献</a><br><span class="note">[1]–[27] 为专著、期刊与网络文献；[28]–[110] 为国家集训队论文，按正文首次引用的先后排列，各年论文集由竞赛组织</span></td><td>2027-01-01</td></tr>
+</tbody></table></div>
+</section>
+</div>
+<button id="back-to-top" class="back-to-top" type="button" aria-label="Back to top" title="Back to top">↑</button>
+
+<script>
+(function () {
+  var labels = {"search_count": "Showing {shown} / {total} posts", "search_empty": "No matching posts.", "total": "{total} posts", "toggle_hide": "Collapse", "toggle_show": "Expand"};
+  var input = document.getElementById('col-search');
+  var clearBtn = document.getElementById('col-search-clear');
+  var status = document.getElementById('col-search-status');
+  var sections = Array.prototype.slice.call(document.querySelectorAll('.col-section'));
+  var backTop = document.getElementById('back-to-top');
+  function fmt(tpl, values) {
+    return tpl.replace(/\{(\w+)\}/g, function (_, key) {
+      return Object.prototype.hasOwnProperty.call(values, key) ? values[key] : '';
+    });
+  }
+  function countRows() {
+    return sections.reduce(function (n, sec) {
+      return n + sec.querySelectorAll('tr.col-post-row').length;
+    }, 0);
+  }
+  var total = countRows();
+  function setExpanded(sec, expanded) {
+    var wrap = sec.querySelector('.col-table-wrap');
+    var btn = sec.querySelector('.col-toggle');
+    if (!wrap || !btn) return;
+    wrap.hidden = !expanded;
+    btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+    btn.textContent = expanded ? labels.toggle_hide : labels.toggle_show;
+  }
+  function applyFilter() {
+    var q = input.value.trim().toLowerCase();
+    var shown = 0;
+    sections.forEach(function (sec) {
+      var rows = Array.prototype.slice.call(sec.querySelectorAll('tr.col-post-row'));
+      var visible = 0;
+      rows.forEach(function (row) {
+        var ok = !q || (row.getAttribute('data-search') || '').indexOf(q) !== -1;
+        row.hidden = !ok;
+        if (ok) visible++;
+      });
+      shown += visible;
+      sec.hidden = !!q && visible === 0;
+      if (q) setExpanded(sec, true);
+      var count = sec.querySelector('.col-count');
+      if (count) {
+        var totalInCol = parseInt(sec.getAttribute('data-total'), 10) || 0;
+        count.textContent = q
+          ? fmt(labels.search_count, { shown: visible, total: totalInCol })
+          : fmt(labels.total, { total: totalInCol });
+      }
+    });
+    status.textContent = q
+      ? (shown ? fmt(labels.search_count, { shown: shown, total: total }) : labels.search_empty)
+      : fmt(labels.total, { total: total });
+    clearBtn.hidden = !q;
+  }
+  input.addEventListener('input', applyFilter);
+  clearBtn.addEventListener('click', function () {
+    input.value = '';
+    applyFilter();
+    input.focus();
+  });
+  document.addEventListener('keydown', function (e) {
+    var tag = (e.target && e.target.tagName || '').toLowerCase();
+    var editing = tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable);
+    if (e.key === '/' && !editing) {
+      e.preventDefault();
+      input.focus();
+      input.select();
+    }
+  });
+  sections.forEach(function (sec) {
+    var btn = sec.querySelector('.col-toggle');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var expanded = btn.getAttribute('aria-expanded') === 'true';
+      if (input.value.trim()) {
+        input.value = '';
+        applyFilter();
+      }
+      setExpanded(sec, !expanded);
+    });
+  });
+  window.addEventListener('scroll', function () {
+    if (backTop) backTop.classList.toggle('show', window.scrollY > 420);
+  }, { passive: true });
+  if (backTop) {
+    backTop.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+  applyFilter();
+})();
+</script>
+</div>
   </div>
   <div id="sidebar">
 <div class="sidebar-card">

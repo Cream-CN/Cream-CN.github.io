@@ -36,7 +36,7 @@
    然后直接打开 `index.html` 或 `columns.html`（英文页面在 `en/` 下）。
 7. 提交并推送，在仓库 **Settings → Pages → Source** 选择 **GitHub Actions**，工作流会自动发布。
 
-> **404 页链接**：`notfound.home_href` 与 `notfound.en_href` 默认是 `/` 和 `/en/`，适合部署在用户主页根路径（本仓库部署在 `https://cream-cn.github.io/`）；如果部署在 `https://<用户名>.github.io/<仓库名>/` 这样的项目页下，请改成 `/<仓库名>/` 和 `/<仓库名>/en/`。
+> **404 页链接**：`notfound.home_href` 与 `notfound.en_href` 默认是 `/` 和 `/en/`；如果部署在 `https://<用户名>.github.io/<仓库名>/` 这样的项目页下，请改成 `/<仓库名>/` 和 `/<仓库名>/en/`。本模板仓库已按自身地址预填为 `/blogTemplate/` 与 `/blogTemplate/en/`，用模板新建仓库后记得改成你的仓库名。
 
 ## 目录结构
 
@@ -195,7 +195,7 @@ A dependency-free, bilingual static site template. Built in: a **Home** page, a 
 4. Edit `columns.json` to manage columns and posts. Each post needs an `id` like `0x00000001`, a title, and a body fragment at `content/<lang>/posts/<id>.html` (missing translations fall back to the first language).
 5. Add or remove static pages in `site.json` (`pages`: `{"id": "...", "wide": false}`); add a fragment in `content/<lang>/`, a title in `i18n/<lang>.json` and a `nav` entry. A `nav` item is `{"title": "...", "page": "<page id>"}` or `{"title": "...", "href": "..."}`.
 6. Run `python3 tools/build.py`, preview `index.html` / `columns.html` (or `en/`), then commit and push.
-7. Set **Settings → Pages → Source** to **GitHub Actions** to publish. This repository is deployed at the user-site root `https://cream-cn.github.io/`, so `notfound.home_href` / `notfound.en_href` are pre-filled with `/` and `/en/`; for a project page set them to `/<repo>/` and `/<repo>/en/`.
+7. Set **Settings → Pages → Source** to **GitHub Actions** to publish. This repository is pre-filled with `/blogTemplate/` and `/blogTemplate/en/` for `notfound.home_href` / `notfound.en_href`; change them to your own repository name.
 8. To add a language, append `{ "code": "<code>", "name": "<display name>", "out": "<dir, or empty for root>" }` to `site.json`, add `i18n/<code>.json` and copy `content/zh-CN/` to `content/<code>/`.
 9. Set `"mathjax": false` in `site.json` to disable MathJax on every generated page, including the 404 page.
 

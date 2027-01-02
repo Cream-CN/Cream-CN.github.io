@@ -355,20 +355,64 @@ def build_columns_html(lang, tr, cols, rel_path):
     root = page_root(lang, rel_path)
     txt = tr.get("columns", {})
     code = lang["code"]
-    parts = []
+    labels = {
+        "search_count": txt.get("search_count", "显示 {shown} / {total} 篇"),
+        "search_empty": txt.get("search_empty", "没有匹配的帖子。"),
+        "total": txt.get("total", "共 {total} 篇"),
+        "toggle_hide": txt.get("toggle_hide", "收起"),
+        "toggle_show": txt.get("toggle_show", "展开"),
+    }
+    total_posts = sum(len(col.get("posts", [])) for col in cols)
+    nav_items = []
+    for col in cols:
+        cid = col["id"]
+        ctitle = pick_loc(col["title"], code)
+        count = len(col.get("posts", []))
+        nav_items.append(
+            '<a href="#col-%s">%s <span class="col-nav-count">%d</span></a>' % (
+                escape(cid, quote=True), escape(ctitle), count))
+    parts = [
+        '<div class="columns-page" data-total="%d">' % total_posts,
+        '<div class="col-toolbar">',
+        '<div class="col-search-wrap">',
+        '<input id="col-search" class="col-search" type="search" autocomplete="off" '
+        'placeholder="%s" aria-label="%s">' % (
+            escape(txt.get("search_placeholder", "搜索帖子标题、编号或摘要…"), quote=True),
+            escape(txt.get("search_placeholder", "搜索帖子标题、编号或摘要…"), quote=True)),
+        '<button id="col-search-clear" class="col-clear" type="button" hidden aria-label="%s">×</button>' % escape(
+            txt.get("clear", "清空搜索"), quote=True),
+        '</div>',
+        '<span id="col-search-status" class="col-status" aria-live="polite"></span>',
+        '</div>',
+        '<nav class="col-nav" aria-label="%s">%s</nav>' % (
+            escape(txt.get("nav_label", "专栏快速导航"), quote=True), "".join(nav_items)),
+        '<div class="col-sections">',
+    ]
     for col in cols:
         cid = col["id"]
         ctitle = pick_loc(col["title"], code)
         desc = pick_loc(col.get("description", ""), code)
-        parts.append('<h3 id="col-%s">%s</h3>' % (escape(cid, quote=True), escape(ctitle)))
-        if desc:
-            parts.append('<p>%s</p>' % escape(desc))
         posts = col.get("posts", [])
+        tbl_id = "col-table-%s" % cid
+        parts.append('<section class="col-section" data-total="%d">' % len(posts))
+        parts.append('<div class="col-section-head">')
+        parts.append('<h3 id="col-%s">%s</h3>' % (escape(cid, quote=True), escape(ctitle)))
+        parts.append('<span class="col-count">%s</span>' % escape(
+            labels["total"].replace("{total}", str(len(posts)))))
+        if posts:
+            parts.append(
+                '<button type="button" class="col-toggle" aria-expanded="true" aria-controls="%s">%s</button>' % (
+                    escape(tbl_id, quote=True), escape(labels["toggle_hide"])))
+        parts.append('</div>')
+        if desc:
+            parts.append('<p class="col-desc">%s</p>' % escape(desc))
         if not posts:
             parts.append('<p class="note">%s</p>' % escape(txt.get("empty", "暂无帖子。")))
+            parts.append('</section>')
             continue
-        parts.append('<table>')
-        parts.append('<tr><th style="width:150px">%s</th><th>%s</th><th style="width:110px">%s</th></tr>' % (
+        parts.append('<div class="col-table-wrap" id="%s">' % escape(tbl_id, quote=True))
+        parts.append('<table class="col-table">')
+        parts.append('<thead><tr><th style="width:150px">%s</th><th>%s</th><th style="width:110px">%s</th></tr></thead><tbody>' % (
             escape(txt.get("id", "帖子编号")),
             escape(txt.get("title", "标题")),
             escape(txt.get("date", "日期"))))
@@ -379,9 +423,111 @@ def build_columns_html(lang, tr, cols, rel_path):
             cell = '<a href="%s">%s</a>' % (escape(href, quote=True), escape(ptitle))
             if psum:
                 cell += '<br><span class="note">%s</span>' % escape(psum)
-            parts.append('<tr><td><code>%s</code></td><td>%s</td><td>%s</td></tr>' % (
-                escape(post["id"]), cell, escape(str(post.get("date", "")))))
-        parts.append('</table>')
+            search_text = " ".join([post["id"], ptitle, psum]).lower()
+            parts.append('<tr class="col-post-row" data-search="%s"><td><code>%s</code></td><td>%s</td><td>%s</td></tr>' % (
+                escape(search_text, quote=True), escape(post["id"]), cell,
+                escape(str(post.get("date", "")))))
+        parts.append('</tbody></table></div>')
+        parts.append('</section>')
+    parts.append('</div>')
+    parts.append('<button id="back-to-top" class="back-to-top" type="button" aria-label="%s" title="%s">↑</button>' % (
+        escape(txt.get("back_top", "返回顶部"), quote=True), escape(txt.get("back_top", "返回顶部"), quote=True)))
+    js_labels = json.dumps(labels, ensure_ascii=False).replace("</", "<\\/")
+    js = r"""
+<script>
+(function () {
+  var labels = __LABELS__;
+  var input = document.getElementById('col-search');
+  var clearBtn = document.getElementById('col-search-clear');
+  var status = document.getElementById('col-search-status');
+  var sections = Array.prototype.slice.call(document.querySelectorAll('.col-section'));
+  var backTop = document.getElementById('back-to-top');
+  function fmt(tpl, values) {
+    return tpl.replace(/\{(\w+)\}/g, function (_, key) {
+      return Object.prototype.hasOwnProperty.call(values, key) ? values[key] : '';
+    });
+  }
+  function countRows() {
+    return sections.reduce(function (n, sec) {
+      return n + sec.querySelectorAll('tr.col-post-row').length;
+    }, 0);
+  }
+  var total = countRows();
+  function setExpanded(sec, expanded) {
+    var wrap = sec.querySelector('.col-table-wrap');
+    var btn = sec.querySelector('.col-toggle');
+    if (!wrap || !btn) return;
+    wrap.hidden = !expanded;
+    btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+    btn.textContent = expanded ? labels.toggle_hide : labels.toggle_show;
+  }
+  function applyFilter() {
+    var q = input.value.trim().toLowerCase();
+    var shown = 0;
+    sections.forEach(function (sec) {
+      var rows = Array.prototype.slice.call(sec.querySelectorAll('tr.col-post-row'));
+      var visible = 0;
+      rows.forEach(function (row) {
+        var ok = !q || (row.getAttribute('data-search') || '').indexOf(q) !== -1;
+        row.hidden = !ok;
+        if (ok) visible++;
+      });
+      shown += visible;
+      sec.hidden = !!q && visible === 0;
+      if (q) setExpanded(sec, true);
+      var count = sec.querySelector('.col-count');
+      if (count) {
+        var totalInCol = parseInt(sec.getAttribute('data-total'), 10) || 0;
+        count.textContent = q
+          ? fmt(labels.search_count, { shown: visible, total: totalInCol })
+          : fmt(labels.total, { total: totalInCol });
+      }
+    });
+    status.textContent = q
+      ? (shown ? fmt(labels.search_count, { shown: shown, total: total }) : labels.search_empty)
+      : fmt(labels.total, { total: total });
+    clearBtn.hidden = !q;
+  }
+  input.addEventListener('input', applyFilter);
+  clearBtn.addEventListener('click', function () {
+    input.value = '';
+    applyFilter();
+    input.focus();
+  });
+  document.addEventListener('keydown', function (e) {
+    var tag = (e.target && e.target.tagName || '').toLowerCase();
+    var editing = tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable);
+    if (e.key === '/' && !editing) {
+      e.preventDefault();
+      input.focus();
+      input.select();
+    }
+  });
+  sections.forEach(function (sec) {
+    var btn = sec.querySelector('.col-toggle');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var expanded = btn.getAttribute('aria-expanded') === 'true';
+      if (input.value.trim()) {
+        input.value = '';
+        applyFilter();
+      }
+      setExpanded(sec, !expanded);
+    });
+  });
+  window.addEventListener('scroll', function () {
+    if (backTop) backTop.classList.toggle('show', window.scrollY > 420);
+  }, { passive: true });
+  if (backTop) {
+    backTop.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+  applyFilter();
+})();
+</script>""".replace("__LABELS__", js_labels)
+    parts.append(js)
+    parts.append('</div>')
     return "\n".join(parts)
 
 
@@ -406,7 +552,7 @@ def build_post_body(lang, tr, col, post, body, rel_path):
         escape(txt.get("back", "← 返回专栏")),
         " · ".join(bits),
         escape(post_title))
-    ignore = " mathjax-ignore" if "$" in body else ""
+    ignore = ""
     return '%s\n<div class="post-body col-%s%s">\n%s\n</div>' % (
         header, escape(col["id"], quote=True), ignore, body)
 

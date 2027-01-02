@@ -28,45 +28,44 @@
 <p class="note"><a href="../../en/columns.html">← Back to columns</a> · Informatics Column · <code>0x0000003A</code> · 2027-01-01</p>
 <h2>第55章 计算几何进阶</h2>
 <div class="post-body col-informatics">
-<p class="lead">本章导引计算几何进阶包括最近点对、扫描线、矩形并、半平面交、最小圆覆盖、圆与多边形面积并。</p>
-<p class="para">扫描线与随机增量是两条主线。</p>
-<p class="para">本章进入“分治/扫描/半平面”三类高级几何：最近点对用分治，矩形并/周长用扫描线+ 线段树，半平面交用双端队列，最小圆覆盖用随机增量。它们的代码量比基础几何大，但结构固定。</p>
+<p class="lead">本章导引计算几何进阶包括最近点对、扫描线、矩形并、半平面交、最小圆覆盖、圆与多边形面积并。扫描线与随机增量是两条主线。</p>
+<p class="para">本章进入“分治/扫描/半平面”三类高级几何：最近点对用分治，矩形并/周长用扫描线+线段树，半平面交用双端队列，最小圆覆盖用随机增量。它们的代码量比基础几何大，但结构固定。</p>
 <h3 class="section-title">55.1 最近点对与分治</h3>
-<p class="para">最近点对的分治：按x 排序，递归左右两半，取d=min(dL,dR)；然后只检查“与中线距离&lt;d”的点，按y 排序，每个点只需与后面y 差&lt;d 的常数个点比较。总O(n log n)。</p>
+<p class="para">最近点对的分治：按 x 排序，递归左右两半，取 d=min(dL,dR)；然后只检查“与中线距离&lt;d”的点，按 y 排序，每个点只需与后面 y 差&lt;d 的常数个点比较。总 \(O(n\mathrm{log} n)\)。</p>
 <pre><code>double closest(vector&lt;P&gt;&amp; p) {
     sort(p.begin(), p.end(), [](P a, P b){ return a.x &lt; b.x; });
     vector&lt;P&gt; tmp(p.size());
     function&lt;double(int,int)&gt; solve = [&amp;](int l, int r) -&gt; double {
-       if (r - l &lt;= 3) {
-           double d = 1e100;
-           for (int i = l; i &lt;= r; ++i)
-              for (int j = i+1; j &lt;= r; ++j)
-                  d = min(d, dist(p[i],p[j]));
-           sort(p.begin()+l, p.begin()+r+1,
-               [](P a,P b){ return a.y &lt; b.y; });
-           return d;
-       }
-       int mid = (l+r)&gt;&gt;1; double mx = p[mid].x;
-       double d = min(solve(l,mid), solve(mid+1,r));
-       inplace_merge(p.begin()+l, p.begin()+mid+1, p.begin()+r+1,
-                   [](P a,P b){ return a.y &lt; b.y; });
-       vector&lt;P&gt; strip;
-       for (int i = l; i &lt;= r; ++i)
-           if (fabs(p[i].x - mx) &lt; d) strip.push_back(p[i]);
-       for (int i = 0; i &lt; (int)strip.size(); ++i)
-           for (int j = i+1;
-               j &lt; (int)strip.size() &amp;&amp;
-               strip[j].y-strip[i].y &lt; d; ++j)
-              d = min(d, dist(strip[i], strip[j]));
-       return d;
+        if (r - l &lt;= 3) {
+            double d = 1e100;
+            for (int i = l; i &lt;= r; ++i)
+                for (int j = i+1; j &lt;= r; ++j)
+                    d = min(d, dist(p[i],p[j]));
+            sort(p.begin()+l, p.begin()+r+1,
+                 [](P a,P b){ return a.y &lt; b.y; });
+            return d;
+        }
+        int mid = (l+r)&gt;&gt;1; double mx = p[mid].x;
+        double d = min(solve(l,mid), solve(mid+1,r));
+        inplace_merge(p.begin()+l, p.begin()+mid+1, p.begin()+r+1,
+                      [](P a,P b){ return a.y &lt; b.y; });
+        vector&lt;P&gt; strip;
+        for (int i = l; i &lt;= r; ++i)
+            if (fabs(p[i].x - mx) &lt; d) strip.push_back(p[i]);
+        for (int i = 0; i &lt; (int)strip.size(); ++i)
+            for (int j = i+1;
+                 j &lt; (int)strip.size() &amp;&amp;
+                 strip[j].y-strip[i].y &lt; d; ++j)
+                d = min(d, dist(strip[i], strip[j]));
+        return d;
     };
     return solve(0, p.size()-1);
 }</code></pre>
-<p class="para">分治时左右递归返回后，数组已按y 有序，用inplace_merge 合并，避免每层重新排序。strip 中每个点最多与后面7 个点比较（几何性质），所以内层是常数。</p>
-<p class="para">合并前，左右两半必须都已按y 排序；递归边界的小段要手动排序。</p>
-<p class="para">跨中线的最近点对只需在带状区域内按y 扫描。设当前已知最小距离为d，对任意一个候选点，与它纵向差小于d 的点都落在一个宽2d、高d 的矩形内。把该矩形沿中线和两条水平线分成若干个边长为d/2 的小方格；同一半侧的每个小方格内不可能有两个点，否则它们的距离小于d，与左右两半内部的递归结论矛盾。因此每个点只需检查后续常数个点，常见上界为7。分治递推为T(n) = 2T(n/2) + O(n)，故总复杂度为O(n log n)。若存在重合点，递归边界会得到距离0 并立即返回。</p>
+<p class="para">分治时左右递归返回后，数组已按 y 有序，用 inplace_merge 合并，避免每层重新排序。strip 中每个点最多与后面 7 个点比较（几何性质），所以内层是常数。</p>
+<p class="para">合并前，左右两半必须都已按 y 排序；递归边界的小段要手动排序。</p>
+<p class="para">跨中线的最近点对只需在带状区域内按 y 扫描。设当前已知最小距离为 \(d\)，对任意一个候选点，与它纵向差小于 \(d\) 的点都落在一个宽 \(2d\)、高 \(d\) 的矩形内。把该矩形沿中线和两条水平线分成若干个边长为 \(d/2\) 的小方格；同一半侧的每个小方格内不可能有两个点，否则它们的距离小于 \(d\)，与左右两半内部的递归结论矛盾。因此每个点只需检查后续常数个点，常见上界为 7。分治递推为 \(T(n) = 2T(n/2) + O(n)\)，故总复杂度为 \(O(n\mathrm{log} n)\)。若存在重合点，递归边界会得到距离 0 并立即返回。</p>
 <h3 class="section-title">55.2 平面扫描线与矩形并/周长</h3>
-<p class="para">扫描线把矩形并面积转成“沿x 扫描，维护y 方向被覆盖的长度”。每个矩形拆成两条事件：左边界+1、右边界-1；线段树维护y 区间被覆盖的长度和覆盖次数，面积增加= 当前覆盖长度×x 差。</p>
+<p class="para">扫描线把矩形并面积转成“沿 x 扫描，维护 y 方向被覆盖的长度”。每个矩形拆成两条事件：左边界+1、右边界-1；线段树维护 y 区间被覆盖的长度和覆盖次数，面积增加=当前覆盖长度\(\times \mathrm{x}\)差。</p>
 <pre><code>struct Event { double x, y1, y2; int type; };
 struct Seg { int cover; double len; };
 vector&lt;Seg&gt; st;
@@ -74,9 +73,9 @@ vector&lt;double&gt; ys;
 void update(int p, int l, int r, int ql, int qr, int v) {
     if (ql &lt;= l &amp;&amp; r &lt;= qr) st[p].cover += v;
     else {
-       int mid = (l+r)&gt;&gt;1;
-       if (ql &lt;= mid) update(p&lt;&lt;1,l,mid,ql,qr,v);
-       if (qr &gt; mid) update(p&lt;&lt;1|1,mid+1,r,ql,qr,v);
+        int mid = (l+r)&gt;&gt;1;
+        if (ql &lt;= mid) update(p&lt;&lt;1,l,mid,ql,qr,v);
+        if (qr &gt; mid) update(p&lt;&lt;1|1,mid+1,r,ql,qr,v);
     }
     if (st[p].cover) st[p].len = ys[r+1]-ys[l];
     else if (l == r) st[p].len = 0;
@@ -85,30 +84,30 @@ void update(int p, int l, int r, int ql, int qr, int v) {
 double unionArea(vector&lt;array&lt;double,4&gt;&gt; rect) {
     vector&lt;Event&gt; e;
     for (auto &amp;r : rect) {
-       e.push_back({r[0],r[1],r[3],1});
-       e.push_back({r[2],r[1],r[3],-1});
-       ys.push_back(r[1]); ys.push_back(r[3]);
+        e.push_back({r[0],r[1],r[3],1});
+        e.push_back({r[2],r[1],r[3],-1});
+        ys.push_back(r[1]); ys.push_back(r[3]);
     }
     sort(ys.begin(), ys.end());
     ys.erase(unique(ys.begin(),ys.end()),ys.end());
     sort(e.begin(), e.end(),
-        [](Event a,Event b){ return a.x &lt; b.x; });
+         [](Event a,Event b){ return a.x &lt; b.x; });
     int m = ys.size(); st.assign(4*m, {0,0});
     double ans = 0, last = e[0].x;
     for (auto &amp;ev : e) {
-       ans += st[1].len * (ev.x - last); last = ev.x;
-       int l = lower_bound(ys.begin(),ys.end(),ev.y1)-ys.begin();
-       int r = lower_bound(ys.begin(),ys.end(),ev.y2)-ys.begin()-1;
-       if (l &lt;= r) update(1,0,m-2,l,r,ev.type);
+        ans += st[1].len * (ev.x - last); last = ev.x;
+        int l = lower_bound(ys.begin(),ys.end(),ev.y1)-ys.begin();
+        int r = lower_bound(ys.begin(),ys.end(),ev.y2)-ys.begin()-1;
+        if (l &lt;= r) update(1,0,m-2,l,r,ev.type);
     }
     return ans;
 }</code></pre>
-<p class="para">矩形并周长把“覆盖长度”换成“覆盖长度+ 线段数”，每次事件后增加|∆len|+2× ∆段数× ∆x（∆x为本次事件的横坐标差）。扫描线也用于求矩形覆盖面积、最大重叠矩形、离散化后的二维问题。</p>
-<p class="commentary">讲解扫描线的线段树下标是“离散化后的区间”，叶子对应ys[i]..ys[i+1]，所以m 个y 只有m-1 个叶子。更新时r 要减1。</p>
-<p class="para">离散化后线段树的每个叶子代表一个高度为yi+1 −yi 的初等区间，覆盖次数只需要维护区间整体的cover；cover 降为0 时，有效长度由两个儿子的长度相加得到，不需要下传懒标记。面积按相邻事件横坐标之间的条带累计，同一横坐标上的多个事件顺序不改变面积，因为该位置宽度为0。计算周长时，竖直边长度应在同一x 的全部增删事件处理前后比较覆盖长度；水平边则由相邻条带的覆盖段数和横坐标差得到，不能把每个矩形的边直接累加，否则重合边会重复计数。</p>
+<p class="para">矩形并周长把“覆盖长度”换成“覆盖长度+ 线段数”，每次事件后增加|\(\Delta \)len|+2\(\times \Delta \) 段数\(\times \Delta \mathrm{x}\)（\(\Delta \mathrm{x}\)为本次事件的横坐标差）。扫描线也用于求矩形覆盖面积、最大重叠矩形、离散化后的二维问题。</p>
+<p class="commentary">讲解扫描线的线段树下标是“离散化后的区间”，叶子对应 ys[i]..ys[i+1]，所以 m 个 y 只有 m-1 个叶子。更新时 r 要减 1。</p>
+<p class="para">离散化后线段树的每个叶子代表一个高度为 \(y_{i+1}-y_{i}\)的初等区间，覆盖次数只需要维护区间整体的cover；cover 降为 0 时，有效长度由两个儿子的长度相加得到，不需要下传懒标记。面积按相邻事件横坐标之间的条带累计，同一横坐标上的多个事件顺序不改变面积，因为该位置宽度为 0。计算周长时，竖直边长度应在同一 \(x\) 的全部增删事件处理前后比较覆盖长度；水平边则由相邻条带的覆盖段数和横坐标差得到，不能把每个矩形的边直接累加，否则重合边会重复计数。</p>
 <h3 class="section-title">55.3 半平面交</h3>
 <p class="para">检查队尾/队首的交点是否在新线右侧，若是就弹出。</p>
-<p class="para">步骤：1. 把每条直线方向统一（例如从左到右），按角度排序；2. 去重平行线，保留更靠左的；3. 依次加入，维护deque；4. 最后用相邻直线交点组成多边形。复杂度O(n log n)。</p>
+<p class="para">步骤：1.把每条直线方向统一（例如从左到右），按角度排序；2.去重平行线，保留更靠左的；3.依次加入，维护 deque；4.最后用相邻直线交点组成多边形。复杂度 \(O(n\mathrm{log} n)\)。</p>
 <pre><code>struct Line { P p, v; double ang; };
 P inter(Line a, Line b) {
     double t = ((b.p - a.p) ^ b.v) / (a.v ^ b.v);
@@ -117,52 +116,52 @@ P inter(Line a, Line b) {
 bool onLeft(Line l, P p) { return ((p - l.p) ^ l.v) &gt;= -1e-9; }
 vector&lt;P&gt; halfPlane(vector&lt;Line&gt; L) {
     sort(L.begin(), L.end(),
-        [](Line a, Line b){ return a.ang &lt; b.ang; });
+         [](Line a, Line b){ return a.ang &lt; b.ang; });
     deque&lt;Line&gt; q; deque&lt;P&gt; p;
     for (auto l : L) {
-       while (p.size() &amp;&amp; !onLeft(l, p.back())) {
-           p.pop_back(); q.pop_back();
-       }
-       while (p.size() &amp;&amp; !onLeft(l, p.front())) {
-           p.pop_front(); q.pop_front();
-       }
-       if (q.size() &amp;&amp; fabs(q.back().v ^ l.v) &lt; 1e-9) {
-           if (((l.p - q.back().p) ^ l.v) &gt; 0) q.back() = l;
-           continue;
-       }
-       if (q.size()) p.push_back(inter(q.back(), l));
-       q.push_back(l);
+        while (p.size() &amp;&amp; !onLeft(l, p.back())) {
+            p.pop_back(); q.pop_back();
+        }
+        while (p.size() &amp;&amp; !onLeft(l, p.front())) {
+            p.pop_front(); q.pop_front();
+        }
+        if (q.size() &amp;&amp; fabs(q.back().v ^ l.v) &lt; 1e-9) {
+            if (((l.p - q.back().p) ^ l.v) &gt; 0) q.back() = l;
+            continue;
+        }
+        if (q.size()) p.push_back(inter(q.back(), l));
+        q.push_back(l);
     }
     while (p.size() &amp;&amp; !onLeft(q.front(), p.back())) {
-       p.pop_back(); q.pop_back();
+        p.pop_back(); q.pop_back();
     }
     if (q.size() &lt; 3) return {};
     p.push_back(inter(q.back(), q.front()));
     return vector&lt;P&gt;(p.begin(), p.end());
 }</code></pre>
-<p class="para">半平面交的边界很多：平行同向线要保留更靠内的，平行反向线可能无解；最后要用队首线检查队尾交点。若只需要判断半平面交是否非空/求面积，可以在最后对p 做多边形面积。</p>
+<p class="para">半平面交的边界很多：平行同向线要保留更靠内的，平行反向线可能无解；最后要用队首线检查队尾交点。若只需要判断半平面交是否非空/求面积，可以在最后对 p 做多边形面积。</p>
 <p class="commentary">讲解半平面交的“左侧”约定必须统一；若题目给的是右侧，把直线方向取反。排序后角度相同的线只保留约束更强的那条，否则队列会出现平行线交点。</p>
 <p class="para">双端队列中相邻直线的交点构成当前可行边界的候选顶点。加入新直线时，若队尾交点位于新直线右侧，最后一条边界已被新约束截断，应弹出队尾；队首同理。角度有序保证每条直线至多入队、出队一次，因此排序后的处理为线性时间。所有直线加入后还要用队首约束检查队尾、用队尾约束检查队首，以处理闭合处的弹出。若最终队列少于三条直线，交集为空、退化为点、线段或无界区域，需按题意决定是否补包围盒。</p>
 <p class="para">半平面交的新算法及其精度处理见国家集训队论文《半平面交的新算法及其实用价值》[97]。</p>
 <h3 class="section-title">55.4 最小圆覆盖与随机增量</h3>
-<p class="para">最小圆覆盖：随机打乱点，维护当前最小圆；若点i 不在圆内，令圆为以i 为圆心、半径0，再枚举j&lt;i，若j 不在圆内，令圆为i,j 的中垂圆；再枚举k&lt;j，若k 不在圆内，令圆为i,j,k 的外接圆。期望O(n)。</p>
+<p class="para">最小圆覆盖：随机打乱点，维护当前最小圆；若点 i 不在圆内，令圆为以 i 为圆心、半径 0，再枚举 j&lt;i，若 j 不在圆内，令圆为 i,j 的中垂圆；再枚举 k&lt;j，若 k 不在圆内，令圆为 i,j,k 的外接圆。期望 O(n)。</p>
 <pre><code>struct Circle { P c; double r; };
 bool inCircle(Circle a, P p) { return dist(a.c,p) &lt;= a.r + 1e-9; }
 Circle circle2(P a, P b) {
     P c{(a.x+b.x)/2, (a.y+b.y)/2};
     return {c, dist(a,b)/2};
-}</code></pre>
-<pre><code>Circle circle3(P a, P b, P c) {
+}
+Circle circle3(P a, P b, P c) {
     P u = b-a, v = c-a;
     double d = 2 * (u ^ v);
+                                           // 三点共线：取最远两点的圆
     if (fabs(d) &lt; 1e-12) {
-                                      // 三点共线：取最远两点的圆
-       Circle best = circle2(a, b);
-       Circle t = circle2(a, c);
-       if (t.r &gt; best.r) best = t;
-       t = circle2(b, c);
-       if (t.r &gt; best.r) best = t;
-       return best;
+        Circle best = circle2(a, b);
+        Circle t = circle2(a, c);
+        if (t.r &gt; best.r) best = t;
+        t = circle2(b, c);
+        if (t.r &gt; best.r) best = t;
+        return best;
     }
     P o{(v.y*(u*u) - u.y*(v*v))/d, (u.x*(v*v) - v.x*(u*u))/d};
     return {a+o, len(o)};
@@ -171,50 +170,38 @@ Circle minCircle(vector&lt;P&gt; p) {
     shuffle(p.begin(), p.end(), mt19937(time(0)));
     Circle c{{0,0}, -1};
     for (int i = 0; i &lt; (int)p.size(); ++i) if (!inCircle(c,p[i])) {
-       c = {p[i], 0};
-       for (int j = 0; j &lt; i; ++j) if (!inCircle(c,p[j])) {
-           c = circle2(p[i],p[j]);
-           for (int k = 0; k &lt; j; ++k) if (!inCircle(c,p[k]))
-              c = circle3(p[i],p[j],p[k]);
-       }
+        c = {p[i], 0};
+        for (int j = 0; j &lt; i; ++j) if (!inCircle(c,p[j])) {
+            c = circle2(p[i],p[j]);
+            for (int k = 0; k &lt; j; ++k) if (!inCircle(c,p[k]))
+                c = circle3(p[i],p[j],p[k]);
+        }
     }
     return c;
 }</code></pre>
-<p class="para">随机增量法的正确性依赖“每次扩张后的圆覆盖已处理点”这一不变量；随机打乱保证期望线性。三点外接圆公式在三点共线时分母为0，而随机增量过程中确实可能遇到三点共线（例如点落在直径圆外）；实现时必须在circle3 中特判叉积为0，返回最远两点的circle2，否则会除零。</p>
-<p class="para">期望复杂度可用边界点概率分析。最小圆最多由三个边界点确定；在随机排列中，第i 个点成为扩张时新边界点的概率不超过3/i。一层循环的期望工作量按该概率触发内层循环，两层求和后仍为O(n)。该结论是期望时间，不依赖点的坐标分布；最坏排列下的实现耗时可能更高，因此随机打乱不能省略。</p>
-<p class="commentary">讲解最小圆覆盖的eps 很关键：inCircle 用&lt;=r+eps，否则边界点会被误判为外。三点外接圆公式的d=2*(u×v)，不应漏2。</p>
+<p class="para">随机增量法的正确性依赖“每次扩张后的圆覆盖已处理点”这一不变量；随机打乱保证期望线性。三点外接圆公式在三点共线时分母为 0，而随机增量过程中确实可能遇到三点共线（例如点落在直径圆外）；实现时必须在 circle3 中特判叉积为 0，返回最远两点的 circle2，否则会除零。</p>
+<p class="para">期望复杂度可用边界点概率分析。最小圆最多由三个边界点确定；在随机排列中，第 \(i\) 个点成为扩张时新边界点的概率不超过 \(3/i\)。一层循环的期望工作量按该概率触发内层循环，两层求和后仍为 \(O(n)\)。该结论是期望时间，不依赖点的坐标分布；最坏排列下的实现耗时可能更高，因此随机打乱不能省略。</p>
+<p class="commentary">讲解最小圆覆盖的 eps 很关键：inCircle 用&lt;=r+eps，否则边界点会被误判为外。三点外接圆公式的d=2*(u\(\times \mathrm{v)}\)，不应漏 2。</p>
 <p class="para">随机化思想在几何问题中的应用见国家集训队论文《浅谈随机化思想在几何问题中的应用》[98]。</p>
 <h3 class="section-title">55.5 圆与多边形、面积并</h3>
-<p class="para">圆与多边形面积交：把多边形每条边与圆求交，把可见部分拆成“三角形+ 扇形”；圆面积并可以用Green 公式/自适应Simpson。竞赛中更常见的是“圆与矩形面积交”“圆与三角形面积交”，按圆心到边的距离分类讨论。</p>
-<p class="para">自适应Simpson 求</p>
-<div class="formula-block">
-<p class="formula-line">∫</p>
-</div>
-<p class="para">f(x)dx：把区间二分，比较Simpson(l,r) 与Simpson(l,mid)+Simpson(mid,r)，若误差足够小就返回。它适合被积函数光滑、边界不复杂的情况；遇到尖点要手动分段。</p>
-<p class="para">圆与多边形的精确面积交可按有向边分解。把圆心平移到原点，对每条有向边A →B 解线段与圆的交点方程</p>
-<div class="formula-block">
-<p class="formula-line">|A + t(B −A)|2 = r2,0 ≤t ≤1.</p>
-</div>
-<p class="para">交点把边分成若干段：位于圆内的部分与圆心构成三角形，面积取有向叉积的一半；位于圆外的部分用两端射线之间的有向扇形面积r2∆θ/2，其中∆θ 用atan2 计算并保持与边方向一致。对所有边的有向贡献求和后取绝对值，即得到交集面积。该方法同时适用于凸、凹多边形；多边形顶点顺序改变时，有向面积的符号整体反转。只有在边界由圆弧、折线等组成且无法逐段求交时，才使用自适应Simpson，并应在交点和尖点处预先分段。</p>
-<p class="commentary">讲解圆与多边形面积交的边界是“圆心在不在多边形内”“边与圆是否相交”。先判包含/相离，再处理相交；不应直接套Simpson，尖点会误差很大。</p>
+<p class="para">圆与多边形面积交：把多边形每条边与圆求交，把可见部分拆成“三角形+扇形”；圆面积并可以用Green 公式/自适应 Simpson。竞赛中更常见的是“圆与矩形面积交”“圆与三角形面积交”，按圆心到边的距离分类讨论。</p>
+<div class="formula-block">\[ \int  \]</div>
+<p class="para">自适应 Simpson 求 f(x)dx：把区间二分，比较 Simpson(l,r)与 Simpson(l,mid)+Simpson(mid,r)，若误差足够小就返回。它适合被积函数光滑、边界不复杂的情况；遇到尖点要手动分段。</p>
+<p class="para">圆与多边形的精确面积交可按有向边分解。把圆心平移到原点，对每条有向边 \(A \to B\) 解线段与圆的交点方程</p>
+<div class="formula-block">\[ |A + t(B -A)|^{2}= r^{2},0 \le t \le 1. \]</div>
+<p class="para">交点把边分成若干段：位于圆内的部分与圆心构成三角形，面积取有向叉积的一半；位于圆外的部分用两端射线之间的有向扇形面积 \(r^{2}\Delta \theta /2\)，其中\(\Delta \theta \) 用 atan2 计算并保持与边方向一致。对所有边的有向贡献求和后取绝对值，即得到交集面积。该方法同时适用于凸、凹多边形；多边形顶点顺序改变时，有向面积的符号整体反转。只有在边界由圆弧、折线等组成且无法逐段求交时，才使用自适应 Simpson，并应在交点和尖点处预先分段。</p>
+<p class="commentary">讲解圆与多边形面积交的边界是“圆心在不在多边形内”“边与圆是否相交”。先判包含/相离，再处理相交；不应直接套 Simpson，尖点会误差很大。</p>
 <h4 class="subsection-title">55.5.1 两圆交点与公切线</h4>
-<p class="para">设两圆圆心为c1, c2，半径为r1, r2，圆心距d = |c2 −c1|。若d &gt; r1 + r2 或d &lt; |r1 −r2|，两圆相离或内含，无交点；若d = 0 且r1 = r2，两圆重合，交点无穷多，应单独处理；若d = r1 + r2 或d = |r1 −r2|，两圆相切，交点为c1 + r1 d (c2 −c1)（外切）或按内切方向取点。一般情形下，交点在连心线上投影到c1 的距离为</p>
-<div class="formula-block">
-<p class="formula-line">a = r2</p>
-<p class="formula-line">1 −r2 2 + d2</p>
-<p class="formula-line">2d,h =</p>
-<p class="formula-line">√</p>
-<p class="formula-line">r2</p>
-<p class="formula-line">1 −a2.</p>
-</div>
-<p class="para">垂足p = c1+ a d(c2−c1)，沿垂直于连心线方向平移h 得到两个交点：p± h d(−dy, dx)，其中(dx, dy) = c2−c1。</p>
+<p class="para">设两圆圆心为 \(c_{1}, c_{2}\)，半径为 \(r_{1}, r_{2}\)，圆心距 \(d = |c_{2} -c_{1}|\)。若 \(d > r_{1} + r_{2}\)或 \(d < |r_{1} -r_{2}|\)，两圆相离或内含，无交点；若 \(d = 0\) 且 \(r_{1}= r_{2}\)，两圆重合，交点无穷多，应单独处理；若 \(d = r_{1} + r_{2}\)或 \(d = |r_{1} -r_{2}|\)，两圆相切，交点为 \(c_{1} +_{d}^{r_{1}}(c_{2} -c_{1})\)（外切）或按内切方向取点。一般情形下，交点在连心线上投影到 \(c_{1}\)的距离为</p>
+<div class="formula-block">\[ a =\frac{r_{1}^{2}-r_{2}^{2}+ d^{2}}{2d},h =\sqrt{r_{1}^{2}-a^{2}.} \]</div>
+<p class="para">垂足 \(p = c_{1}+_{d}^{a}(c_{2}-c_{1})\)，沿垂直于连心线方向平移 \(h\) 得到两个交点：\(p\pm _{d}h(-dy, dx)\)，其中\((dx, dy) = c_{2}-c_{1}\)。</p>
 <pre><code>vector&lt;P&gt; circle_intersection(Circle a, Circle b) {
     P d = b.c - a.c;
     double dis = len(d);
     vector&lt;P&gt; res;
     const double eps = 1e-9;
+                                            // 重合或同心
     if (dis &lt; eps) return res;
-                                       // 重合或同心
     if (dis &gt; a.r + b.r + eps) return res;
     if (dis &lt; fabs(a.r - b.r) - eps) return res;
     double x = (a.r * a.r - b.r * b.r + dis * dis) / (2 * dis);
@@ -228,55 +215,53 @@ Circle minCircle(vector&lt;P&gt; p) {
     if (h &gt; eps) res.push_back(p - n * h);
     return res;
 }</code></pre>
-<p class="para">公切线分外公切线与内公切线。外公切线在连心线同侧，切线方向与连心线夹角满足sin θ = (r1−r2)/d；内公切线满足sin θ = (r1 +r2)/d，且要求d ≥r1 +r2。实现时可把“求两圆公切线”转化为“求点p 到圆的切线”：外公切线的交点（位似中心）为c1+r1 r1−r2 (c2−c1)（r1̸ = r2），内公切线的位似中心为c1+r1 r1+r2 (c2−c1)；再用直角三角形求切点。两圆半径相等时外公切线平行，不能套位似中心公式，应按方向向量平移半径直接构造。</p>
-<p class="para">求点到圆的切点：设点p、圆心c、半径r，d = |p−c|。若d &lt; r 无切线；否则切点满足(t−c)·(t−p) = 0且|t −c| = r。令u = (p −c)/d，切点可写成c + r(</p>
-<div class="formula-block">
-<p class="formula-line">r du ±</p>
-<p class="formula-line">√</p>
-<p class="formula-line">1 −r2 d2 u⊥</p>
-</div>
-<p class="para">)，其中u⊥= (−uy, ux)。d = r 时只有一个切点，公式中根号为0。</p>
-<p class="commentary">讲解圆交点的核心是“连心线+ 勾股定理”：先求投影长度a，再求垂距h，最后沿法向量平移。不要用解二次方程求x, y，那样容易丢根且难判相切。几何题中所有长度比较都应加eps：相切、共线、重合在浮点下常表现为“差一点”，不加会在切点处得到两个几乎相同的点或误判无解。两圆重合时交点不是两个，题目若要求公切线也应输出无穷多或按题意特判。</p>
+<p class="para">公切线分外公切线与内公切线。外公切线在连心线同侧，切线方向与连心线夹角满足 sin\( \theta = (r_{1}-r_{2})/d\)；内公切线满足 sin\( \theta = (r_{1} +r_{2})/d\)，且要求 \(d \ge r_{1} +r_{2}\)。实现时可把“求两圆公切线”转化为“求点 \(p\) 到圆的切线”：外公切线的交点（位似中心）为 \(c_{1}+^{r_{1}}(c_{2}-c_{1})\)（\(r_{1}̸= r_{2}\)），内公切线的位似中心为 \(c_{1}+^{r_{1}}(c_{2}-c_{1})\)；</p>
+<div class="formula-block">\[ r_{1}-r_{2}r_{1}+r_{2} \]</div>
+<p class="para">再用直角三角形求切点。两圆半径相等时外公切线平行，不能套位似中心公式，应按方向向量平移半径直接构造。</p>
+<p class="para">求点到圆的切点：设点 \(p\)、圆心 \(c\)、半径 \(r\)，\(d = |p-c|\)。若 \(d < r\) 无切线；否则切点满足\((t-c)\cdot (t-p) = 0\)</p>
+<div class="formula-block">\[ (\surd ) \]</div>
+<p class="para">且\(|t -c| = r\)。令 \(u = (p -c)/d\)，切点可写成 \(c + r_{d}^{r}u \pm 1 -_{d^{2}}^{r^{2}} u^{\perp}\)，其中 \(u^{\perp}= (-u_{y}, u_{x})\)。\(d = r\) 时只有一个切点，公式中根号为 0。</p>
+<p class="commentary">讲解圆交点的核心是“连心线+勾股定理”：先求投影长度 \(a\)，再求垂距 \(h\)，最后沿法向量平移。不要用解二次方程求 \(x, y\)，那样容易丢根且难判相切。几何题中所有长度比较都应加 eps：相切、共线、重合在浮点下常表现为“差一点”，不加会在切点处得到两个几乎相同的点或误判无解。两圆重合时交点不是两个，题目若要求公切线也应输出无穷多或按题意特判。</p>
 <h3 class="section-title">55.6 闵可夫斯基和与凸包合并</h3>
-<p class="para">两个点集的闵可夫斯基和定义为A ⊕B = {a + b | a ∈A, b ∈B}。若A, B 都是凸多边形，结果仍是凸多边形，且边数不超过|A| + |B|。几何意义是把B 沿着A 的边界“平移一圈”扫出的区域，因此结果多边形的每条边都来自A 或B，且极角顺序不变。</p>
-<p class="para">计算方法是归并：先把两个凸包调整成逆时针、去掉共线点，并旋转到“最左下点”在首位；然后从a0 + b0 出发，同时扫描两条边链，每次比较当前边的极角，取较小的那条前进，把新顶点加入结果。整个过程O(n + m)，比暴力O(nm) 快一个量级。</p>
+<p class="para">两个点集的闵可夫斯基和定义为 \(A \oplus B= {a + b | a \in A, b \in B}\)。若 \(A, B\) 都是凸多边形，结果仍是凸多边形，且边数不超过\(|A| + |B|\)。几何意义是把 \(B\) 沿着 \(A\) 的边界“平移一圈”扫出的区域，因此结果多边形的每条边都来自 \(A\) 或 \(B\)，且极角顺序不变。</p>
+<p class="para">计算方法是归并：先把两个凸包调整成逆时针、去掉共线点，并旋转到“最左下点”在首位；然后从\(a + b_{0}\)出发，同时扫描两条边链，每次比较当前边的极角，取较小的那条前进，把新顶点加入结果。整个过程 \(O(n + m)\)，比暴力 \(O(nm)\)快一个量级。</p>
 <pre><code>vector&lt;Point&gt; minkowski(vector&lt;Point&gt; A, vector&lt;Point&gt; B) {
     // both ccw, no collinear points, A[0], B[0] are lowest-left
     vector&lt;Point&gt; C;
     C.push_back(A[0] + B[0]);
     int n = A.size(), m = B.size(), i = 0, j = 0;
     while (i &lt; n || j &lt; m) {
-       Point ea = A[(i+1)%n] - A[i];
-       Point eb = B[(j+1)%m] - B[j];
-       if (j == m || (i &lt; n &amp;&amp; cross(ea, eb) &gt;= 0)) {
-           C.push_back(C.back() + ea); ++i;
-       } else {
-           C.push_back(C.back() + eb); ++j;
-       }
+        Point ea = A[(i+1)%n] - A[i];
+        Point eb = B[(j+1)%m] - B[j];
+        if (j == m || (i &lt; n &amp;&amp; cross(ea, eb) &gt;= 0)) {
+            C.push_back(C.back() + ea); ++i;
+        } else {
+            C.push_back(C.back() + eb); ++j;
+        }
     }
     C.pop_back();
-                                  // last equals first
+                                       // last equals first
     return C;
 }</code></pre>
-<p class="para">最常见的应用是“两凸包是否相交”。把B 取反得到−B，则A 与B 相交当且仅当原点0 ∈A ⊕(−B)；判断点是否在凸多边形内用二分或“叉积同号”即可，总复杂度O((n + m) log n)。洛谷P4557（战争）就是这一模型：判断两个凸包是否有公共点。</p>
-<p class="para">第二个应用是凸序列的max-plus 卷积。若f, g 都是凹序列（差分单调），它们的max-plus 卷积的差分等于两个差分序列归并排序，几何上就是两条凸链的闵可夫斯基和，可以O(n + m) 完成。斜率优化、凸包合并、带权二分里的“凸函数相加仍是凸函数”，背后都是这个性质。</p>
-<p class="example">例55.1（凸包判定，洛谷P4557）给定两个凸包，多组询问判断是否相交。对每组做一次闵可夫斯基和再判原点包含，或预处理A ⊕(−B) 后O(log n) 回答。</p>
-<p class="commentary">讲解闵可夫斯基和的实现有三个前提：两个多边形必须逆时针、必须去掉共线点、必须从“最左下点”开始扫描。少一个，归并时极角顺序就乱，结果会出现自交或漏边。cross(ea,eb)&gt;=0 取等号的方向决定了共线边的处理，若不去共线点，结果会多出零点几长度的碎边，后续判定容易出错。第三，结果多边形可能退化成一个点或一条线段（两个点集都很扁时），使用前要特判。最后，若只需要判断相交，不必显式建出和，只需检查原点是否在A ⊕(−B) 内，但预处理版本在询问很多时更划算。</p>
+<p class="para">最常见的应用是“两凸包是否相交”。把 \(B\) 取反得到\(-B\)，则 \(A\) 与 \(B\) 相交当且仅当原点 \(0 \in A \oplus (-B)\)；判断点是否在凸多边形内用二分或“叉积同号”即可，总复杂度 \(O((n + m)\mathrm{log} n)\)。洛谷 P4557（战争）就是这一模型：判断两个凸包是否有公共点。</p>
+<p class="para">第二个应用是凸序列的 max-plus 卷积。若 \(f, g\) 都是凹序列（差分单调），它们的 max-plus 卷积的差分等于两个差分序列归并排序，几何上就是两条凸链的闵可夫斯基和，可以 \(O(n + m)\)完成。斜率优化、凸包合并、带权二分里的“凸函数相加仍是凸函数”，背后都是这个性质。</p>
+<p class="example">例 55.1（凸包判定，洛谷 P4557）给定两个凸包，多组询问判断是否相交。对每组做一次闵可夫斯基和再判原点包含，或预处理 \(A \oplus (-B)\)后 \(O(\mathrm{log} n)\)回答。</p>
+<p class="commentary">讲解闵可夫斯基和的实现有三个前提：两个多边形必须逆时针、必须去掉共线点、必须从“最左下点”开始扫描。少一个，归并时极角顺序就乱，结果会出现自交或漏边。cross(ea,eb)&gt;=0 取等号的方向决定了共线边的处理，若不去共线点，结果会多出零点几长度的碎边，后续判定容易出错。第三，结果多边形可能退化成一个点或一条线段（两个点集都很扁时），使用前要特判。最后，若只需要判断相交，不必显式建出和，只需检查原点是否在 \(A \oplus (-B)\)内，但预处理版本在询问很多时更划算。</p>
 <h3 class="section-title">55.7 习题</h3>
-<p class="list-item">1. 最近点对。</p>
-<p class="list-item">2. 矩形并面积。</p>
-<p class="list-item">3. 矩形并周长。</p>
-<p class="list-item">4. 半平面交求面积。</p>
-<p class="list-item">5. 最小圆覆盖。</p>
-<p class="list-item">6. 圆与矩形面积交。</p>
-<p class="commentary">讲解几何进阶题先写小数据暴力（枚举点对/像素），再对拍。浮点题输出误差按题目要求，不应盲目保留2 位。</p>
+<p class="list-item">1.最近点对。</p>
+<p class="list-item">2.矩形并面积。</p>
+<p class="list-item">3.矩形并周长。</p>
+<p class="list-item">4.半平面交求面积。</p>
+<p class="list-item">5.最小圆覆盖。</p>
+<p class="list-item">6.圆与矩形面积交。</p>
+<p class="commentary">讲解几何进阶题先写小数据暴力（枚举点对/像素），再对拍。浮点题输出误差按题目要求，不应盲目保留 2 位。</p>
 <h4 class="subsection-title">补充题（简单、中等、困难乱序）</h4>
-<p class="para">以下6 题为OJ 题或编者自拟，难度为编者估计，顺序故意打乱；OJ 题只概述考点，细节以原题面为准。</p>
-<p class="list-item">1.（中等）洛谷P5490 【模板】扫描线&amp; 矩形面积并：求矩形面积并。说明扫描线、离散化与线段树维护覆盖长度。</p>
-<p class="list-item">2.（简单）洛谷P1742 最小圆覆盖：随机增量法求最小覆盖圆。说明点的随机顺序与期望复杂度。</p>
+<p class="para">以下 6 题为 OJ 题或编者自拟，难度为编者估计，顺序故意打乱；OJ 题只概述考点，细节以原题面为准。</p>
+<p class="list-item">1.（中等）洛谷 P5490 【模板】扫描线&amp;矩形面积并：求矩形面积并。说明扫描线、离散化与线段树维护覆盖长度。</p>
+<p class="list-item">2.（简单）洛谷 P1742 最小圆覆盖：随机增量法求最小覆盖圆。说明点的随机顺序与期望复杂度。</p>
 <p class="list-item">3.（困难）自拟：半平面交：写出有向直线表示、排序、双端队列维护与面积计算，并处理无界/空集。</p>
 <p class="list-item">4.（简单）自拟：矩形并周长：扫描线如何同时维护横向与纵向周长？说明与面积并的差别。</p>
-<p class="list-item">5.（困难）自拟：闵可夫斯基和：两个凸包的Minkowski 和如何用归并边向量构造？说明共线边处理。</p>
+<p class="list-item">5.（困难）自拟：闵可夫斯基和：两个凸包的 Minkowski 和如何用归并边向量构造？说明共线边处理。</p>
 <p class="list-item">6.（中等）自拟：两圆交点与公切线：写出圆心距与半径关系，分类讨论内含、外离、相切。</p>
 </div>
   </div>

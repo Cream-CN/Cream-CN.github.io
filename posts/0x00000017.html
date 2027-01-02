@@ -28,107 +28,80 @@
 <p class="note"><a href="../columns.html">← 返回专栏</a> · 信息学专栏 · <code>0x00000017</code> · 2027-01-01</p>
 <h2>第20章 最短路与最小生成树</h2>
 <div class="post-body col-informatics">
-<p class="lead">本章导引本章覆盖最短路与最小生成树的主干：松弛、Dijkstra、Bellman–Ford、SPFA、Floyd、Johnson、Kruskal、Prim、最小树形图、次小生成树与k 短路。应能根据边权与负环选择算法。</p>
+<p class="lead">本章导引本章覆盖最短路与最小生成树的主干：松弛、Dijkstra、Bellman–Ford、SPFA、Floyd、Johnson、Kruskal、Prim、最小树形图、次小生成树与 k 短路。应能根据边权与负环选择算法。</p>
 <p class="para">最短路回答“从一点到另一点最少花多少”，最小生成树回答“用最少的边把全部点连起来”。两个问题看似无关，却共享同一套工具：割、环、松弛与贪心。本章按“单源—全源—生成树—树形图”的顺序展开，每个算法给出适用条件、正确性依据与实现要点，最后讨论次小生成树这类“第二优”问题。</p>
 <h3 class="section-title">20.1 松弛、最优子结构与算法版图</h3>
-<p class="para">设d(s,v) 为s 到v 的最短路长度，则对任意边(u,v) 有d(s,v)≤d(s,u)+w(u,v)，这一性质称为三角不等式。算法维护的估计值distv 始终是某条实际路径的长度，因此不小于真值；每次用distu+w(u,v) 更新distv 称为松弛。当所有点都无法再松弛时，估计值满足三角不等式，也就等于真值。</p>
-<p class="para">最短路有一个容易被忽略的结构：把所有“被松弛成功的边”留下，得到一棵以s 为根的最短路树，树上路径就是最短路。许多题目要求输出具体方案，距离只是中间量，此时维护父亲指针即可；若最短路不唯一，父亲的选择决定输出的方案，需要按字典序或编号另行规定。</p>
-<p class="para">负权边会破坏贪心，但不破坏三角不等式；负权环则使最短路无定义，因为绕环一圈可以无限变小。因此所有算法都要么假设非负权，要么具备检测负环的能力。常见算法的适用条件见表20.1。</p>
-<div class="table-block" role="group" aria-label="表20.1 最短路算法的适用条件">
-<p class="table-caption">表20.1 最短路算法的适用条件</p>
-<p class="table-row">算法适用复杂度负环</p>
-<p class="table-row">Dijkstra 非负权 O((n+m)log n)不适用</p>
-<p class="table-row">Bellman–Ford 任意权 O(nm)可检测</p>
-<p class="table-row">SPFA 任意权最坏O(nm)可检测</p>
-<p class="table-row">Floyd 任意权、全源 O(n3)可检测</p>
-<p class="table-row">Johnson 任意权、全源 O(nm log n)可检测</p>
-</div>
-<p class="para">“被成功松弛的边”留下来，树上路径就是最短路。负权边不会破坏三角不等式，但会破坏Dijkstra 的贪心；负权环会让最短路无定义，因为可以绕环无限变小。看一道最短路题，先判断边权符号和是否有负环，再选算法。</p>
+<p class="para">设 d(s,v)为 s 到 v 的最短路长度，则对任意边(u,v)有 d(s,v)\(\le \mathrm{d(s,u)+w(u,v)}\)，这一性质称为三角不等式。算法维护的估计值 dist\(v\) 始终是某条实际路径的长度，因此不小于真值；每次用 dist\(_{u}\mathrm{+w(u,v)}\)更新dist\(v\) 称为松弛。当所有点都无法再松弛时，估计值满足三角不等式，也就等于真值。</p>
+<p class="para">最短路有一个容易被忽略的结构：把所有“被松弛成功的边”留下，得到一棵以 s 为根的最短路树，树上路径就是最短路。许多题目要求输出具体方案，距离只是中间量，此时维护父亲指针即可；若最短路不唯一，父亲的选择决定输出的方案，需要按字典序或编号另行规定。</p>
+<p class="para">负权边会破坏贪心，但不破坏三角不等式；负权环则使最短路无定义，因为绕环一圈可以无限变小。因此所有算法都要么假设非负权，要么具备检测负环的能力。常见算法的适用条件见表 20.1。</p>
+<p class="table-caption">表 20.1 最短路算法的适用条件</p>
+<div class="table-block"><table class="post-table"><tr><th>算法</th><th>适用</th><th>复杂度</th><th>负环</th></tr><tr><td>Dijkstra</td><td>非负权</td><td>O((n+m)log n)</td><td>不适用</td></tr><tr><td>Bellman–Ford</td><td>任意权</td><td>O(nm)</td><td>可检测</td></tr><tr><td>SPFA</td><td>任意权</td><td>最坏 O(nm)</td><td>可检测</td></tr><tr><td>Floyd</td><td>任意权、全源</td><td>O(\(n^{3})\)</td><td>可检测</td></tr><tr><td>Johnson</td><td>任意权、全源</td><td>O(nm log n)</td><td>可检测</td></tr></table></div>
+<p class="para">“被成功松弛的边”留下来，树上路径就是最短路。负权边不会破坏三角不等式，但会破坏 Dijkstra 的贪心；负权环会让最短路无定义，因为可以绕环无限变小。看一道最短路题，先判断边权符号和是否有负环，再选算法。</p>
 <h3 class="section-title">20.2 Dijkstra 算法</h3>
-<p class="para">Dijkstra 把点集1分成“已定标号”与“未定标号”两部分，每轮从未定标号中取出dist 最小的点，宣布它的距离已确定，再用它松弛邻居。正确性用归纳证明：若取出的点u 的距离不是真值，则实际的最短路在第一次离开已定标号集合时经过某条边(x,y)，由非负权知disty ≤d(s, y) ≤d(s, u) &lt; distu，与u 的最小性矛盾。证明中“非负权”只用了一次，却不可省。</p>
-<p class="para">朴素实现每轮扫全部点找最小，复杂度O(n2)，在稠密图上反而比堆快；堆优化把取最小降到O(log n)，总复杂度O((n+m)log n)。若用斐波那契堆，理论界可到O(m+n log n)，但常数大，竞赛中一般不用。</p>
-<p class="para">Dijkstra 还有一个“势能”视角：若把边权改为w(u,v)+hu-hv，其中h 是任意势函数，则任意路径的长度只差一个端点项，最短路不变。取hv=dist(s,v) 可使所有边权非负，这构成Johnson 算法与费用流势能法的共同基础。</p>
+<p class="para">Dijkstra 把点集1分成“已定标号”与“未定标号”两部分，每轮从未定标号中取出 dist 最小的点，宣布它的距离已确定，再用它松弛邻居。正确性用归纳证明：若取出的点 u 的距离不是真值，则实际的最短路在第一次离开已定标号集合时经过某条边(x,y)，由非负权知 dist\(_{y}\le d(s, y) \le d(s, u) <\mathrm{dist}_{u}\)，与 u 的最小性矛盾。证明中“非负权”只用了一次，却不可省。</p>
+<p class="para">朴素实现每轮扫全部点找最小，复杂度 O(\(n^{2})\)，在稠密图上反而比堆快；堆优化把取最小降到 \(O(\mathrm{log} n)\)，总复杂度 O((n+m)log n)。若用斐波那契堆，理论界可到 O(m+n log n)，但常数大，竞赛中一般不用。</p>
+<p class="para">Dijkstra 还有一个“势能”视角：若把边权改为 w(u,v)+\(h_{u}-h_{v}\)，其中 h 是任意势函数，则任意路径的长度只差一个端点项，最短路不变。取 \(h_{v}\mathrm{=dist(s,v)}\)可使所有边权非负，这构成 Johnson 算法与费用流势能法的共同基础。</p>
 <pre><code>priority_queue&lt;pair&lt;long long,int&gt;,
-             vector&lt;pair&lt;long long,int&gt;&gt;,</code></pre>
-<p class="para">Edsger W. Dijkstra，荷兰计算机科学家，1959 年提出该非负权最短路算法。</p>
-<pre><code>             greater&lt;&gt;&gt; pq;
+               vector&lt;pair&lt;long long,int&gt;&gt;,</code></pre>
+<p class="para">1Edsger W. Dijkstra，荷兰计算机科学家，1959 年提出该非负权最短路算法。</p>
+<pre><code>               greater&lt;&gt;&gt; pq;
 dist[s] = 0; pq.push({0, s});
 while (!pq.empty()) {
     auto [d, u] = pq.top(); pq.pop();
     if (d != dist[u]) continue;
     for (int e = head[u]; e; e = nxt[e]) {
-       int v = to[e];
-       if (dist[v] &gt; d + w[e]) {
-           dist[v] = d + w[e];
-           pq.push({dist[v], v});
-       }
+        int v = to[e];
+        if (dist[v] &gt; d + w[e]) {
+            dist[v] = d + w[e];
+            pq.push({dist[v], v});
+        }
     }
 }</code></pre>
-<p class="commentary">讲解Dijkstra 的正确性靠“已定标号点的距离不会再被改进”。证明时取第一个被错误定标的点u，实际的最短路在离开已定标号集合时经过边(x,y)，由非负权得dist[y]≤d(s,y)≤d(s,u)&lt;dist[u]，与u 的最小性矛盾。这个证明只用了一次“非负权”，但缺了它就不成立。堆优化是O((n+m)log n)，稠密图朴素O(n2)反而常数更小；斐波那契堆理论更优，竞赛中很少用。</p>
+<p class="commentary">讲解 Dijkstra 的正确性靠“已定标号点的距离不会再被改进”。证明时取第一个被错误定标的点 u，实际的最短路在离开已定标号集合时经过边(x,y)，由非负权得 dist[y]\(\le \mathrm{d(s,y)}\le \)d(s,u)&lt;dist[u]，与 u 的最小性矛盾。这个证明只用了一次“非负权”，但缺了它就不成立。堆优化是 O((n+m)log n)，稠密图朴素 O(\(n^{2})\)反而常数更小；斐波那契堆理论更优，竞赛中很少用。</p>
 <h3 class="section-title">20.3 Bellman–Ford、SPFA 与差分约束</h3>
-<p class="para">Bellman–Ford 反复做2“对每条边松弛一次”，共n-1 轮。第k 轮结束时，所有边数不超过k 的最短路都已正确，归纳即得。若第n 轮仍能松弛，说明存在负环。复杂度O(nm)，适合边数不大或需要判负环的场合。</p>
-<p class="para">最坏仍是O(nm)：构造一条链加若干回边即可让它反复入队。SLF、LLL 等优化只改常数，不改最坏界。遇到出题人刻意卡SPFA 的数据，应换Dijkstra（非负权）或Johnson。</p>
-<p class="para">差分约束把一组形如xv-xu ≤w 的不等式变成边(u,v,w)。求x 的最大值，连边后跑最短路：distv ≤distu + w 恰好是不等式的形式，若存在负环则无解。求最小值则把不等号反向，跑最长路。所有变量加上同一常数仍是解，因此通常固定一个变量为0。</p>
+<p class="para">Bellman–Ford 反复做2“对每条边松弛一次”，共 n-1 轮。第 k 轮结束时，所有边数不超过 k 的最短路都已正确，归纳即得。若第 n 轮仍能松弛，说明存在负环。复杂度 O(nm)，适合边数不大或需要判负环的场合。</p>
+<p class="para">最坏仍是 O(nm)：构造一条链加若干回边即可让它反复入队。SLF、LLL 等优化只改常数，不改最坏界。遇到出题人刻意卡 SPFA 的数据，应换 Dijkstra（非负权）或 Johnson。</p>
+<p class="para">差分约束把一组形如 \(x_{v}-x_{u}\le \mathrm{w}\)的不等式变成边(u,v,w)。求 x 的最大值，连边后跑最短路：dist\(_{v}\le \)dist\(_{u} + w\) 恰好是不等式的形式，若存在负环则无解。求最小值则把不等号反向，跑最长路。所有变量加上同一常数仍是解，因此通常固定一个变量为 0。</p>
 <pre><code>bool spfa(int n) {
     for (int i = 1; i &lt;= n; ++i) { dist[i] = 0; q.push(i); in[i] = 1; }
     while (!q.empty()) {
-       int u = q.front(); q.pop(); in[u] = 0;
-       for (int e = head[u]; e; e = nxt[e]) {
-           int v = to[e];
-           if (dist[v] &gt; dist[u] + w[e]) {
-              dist[v] = dist[u] + w[e];
-              cnt[v] = cnt[u] + 1;
-              if (cnt[v] &gt;= n) return false;
-                                           // 负环
-              if (!in[v]) { in[v] = 1; q.push(v); }
-           }
-       }
+        int u = q.front(); q.pop(); in[u] = 0;
+        for (int e = head[u]; e; e = nxt[e]) {
+            int v = to[e];
+            if (dist[v] &gt; dist[u] + w[e]) {
+                dist[v] = dist[u] + w[e];
+                cnt[v] = cnt[u] + 1;
+                if (cnt[v] &gt;= n) return false; // 负环
+                if (!in[v]) { in[v] = 1; q.push(v); }
+            }
+        }
     }
     return true;
 }</code></pre>
-<p class="commentary">讲解Bellman–Ford 做n-1 轮松弛，第n 轮还能松弛就说明有负环。SPFA 是它的队列优化：只有被松弛过的点才可能继续松弛邻居。SPFA 在随机图上很快，但最坏O(nm)，出题人可以构造链式数据卡它。差分约束把xv ≤xu+w 看成边u→v，求最短路得到一组最大解；若要求最小解，则改求最长路或取反。负环对应约束矛盾。</p>
-<p class="para">例题归程（NOI2018D1T1，洛谷P4768，LOJ#2718，题面简化）给定n 个点、m 条边的无向连通图。第i 条边连接ui 与vi，带两个参数：长度li 与海拔ai。记dist[u] 为u 到节点1 的最短路长度，边Richard Bellman 与Lester R. Ford Jr.，处理带负权边最短路的经典算法。</p>
-<p class="para">权取li，步行可经过任意边。</p>
-<p class="para">对水位线p，只保留海拔严格大于p 的边，得到诱导子图Gp。Gp 的每个连通块称为通车区域：同一区域内的任意两点可以只靠车互相到达，步行代价为0。</p>
-<p class="para">共Q 次询问，另给全局系数K∈{0,1} 与水位上限S。第t 次询问读入初始参数v0、p0，与上次答案lastans（第1 次询问前为0）一起解密出实际的起点与水位：</p>
-<p class="para">v =((v0 + K · lastans −1) mod n)</p>
-<div class="formula-block">
-<p class="formula-line">+ 1,</p>
-<p class="formula-line">p =</p>
-</div>
-<p class="para">((p0 + K · lastans) mod (S + 1)).</p>
-<p class="para">记S(v,p) 为Gp 中包含v 的连通块的点集，本次询问的答案是ans=min dist[x] 随后令lastans←ans，按输入顺序输出全部答案。K=1 时询问被加密，只能在线回答；K=0 时可以离线。这条区别决定了下面几种做法的可行性。</p>
-<p class="para">≤2×105、m=n-1、Q≤105，图是一棵树；12–14 与17–20 号点n≤2×105、m≤4×105、Q≤105，无特殊形态，且树可能是菊花形，其中17–20 强制在线。</p>
-<p class="para">思考：</p>
-<p class="para">做法一（SPFA 加暴力）：先跑一遍SPFA 求出dist：队列里只放被松弛过的点，随机图上接近线性，最坏仍是O(nm)。每次询问从v 出发，在只保留海拔大于p 的边的图上做一次DFS，扫遍整个连通块取dist的最小值，单次O(n+m)。总复杂度O(nm+Q(n+m))。瓶颈不在SPFA，而在每个询问都要重建一次Gp：</p>
-<p class="para">m 上百万时，光判断每条边的海拔就要Qm 次比较。这个写法只能过链那一档，链上的连通块是一段区间，扫描成本极低。</p>
-<p class="para">做法二（可持久化并查集）：把边按海拔从大到小排序，依次加入。每加入一条边就形成一个新版本，版本i对应“只保留前i 条边”的连通状况；由于阈值p 只落在相邻两个海拔之间，按海拔二分就能定位到唯一版本。用可持久化并查集维护连通块，每次合并只改动O(log n) 个结点；每个块再记一个块内dist 的最小值，合并时取小。询问时二分出版本，在该版本上查v 的根，读它记下的最小值。建树O(n log m + m log n)、单次询问O(log2 n)，合计O(n log m + m log n + Q log2 n)。完整写法见[25]。</p>
-<p class="para">代价是空间：可持久化数组要存下每次合并新产生的O(log n) 个结点，总数O(m log n)，m 大时很容易MLE。这一做法直接、易于实现，但并非出题人期望的形态：它把“每个阈值下的连通块”逐个保存，而这件事不必保存。</p>
-<p class="para">做法三（Kruskal 重构树，正解）：仍然是按海拔降序加边，但不存版本。每当一条边(u, v, a) 把两个不同的连通块并起来，就新建一个结点x，令w(x)=a，把两个块原来的根分别接成x 的左右儿子。m 条边加完，得到的是一棵有2n-1 个结点的二叉树：叶子恰好是原图的n 个点，内部结点对应一次合并。这棵树称为Kruskal 重构树。</p>
-<p class="para">它把连通性变成了树上的祖先关系：原图两点u、v 在Gp 中连通，当且仅当它们在重构树上的LCA 权值大于p。于是“Gp 中包含v 的连通块”就是，从v 往上跳到最浅的、权值仍大于p 的祖先x，x 子树里的全部叶子。再预处理每个结点子树的dist 最小值mn(x)，询问答案就是mn(x)。</p>
-<p class="para">上跳用倍增：f[k][x] 记x 的2k 级祖先，k 从大到小试，只要该祖先存在且权值大于p 就上跳。单次询问O(log n)，既不用二分版本，也不用把并查集持久化。</p>
-<p class="para">总复杂度：边排序O(m log m)，并查集建树O(mα(n))，Dijkstra 求dist O(m log n)，倍增预处理O(n log n)，询问O(Q log n)，空间O(n + m)。与可持久化并查集相比，这里省掉了O(m log n) 的空间，单次询问也从O(log2 n) 降到O(log n)。</p>
-<p class="para">两个细节。其一，阈值是严格大于，权值恰好等于p 的那次合并不能算进来，倍增的判断必须写w(祖先)&gt;p，写成≥会把本不通车的区域并进去。其二，重构树的复杂度与树形无关：链、菊花、随机树都是O(log n) 一次询问，所以“树可能是菊花形”这一条对重构树没有影响，它针对的是那些按深度或按子树大小取巧的写法。</p>
-<p class="para">由此可知，所有阈值下的连通块共享同一棵合并树，只需保存这一棵树。凡是“只保留权值大于阈值的边、询问连通块信息”的题，均可先考虑Kruskal 重构树：它把“阈值”从查询参数变为树上的祖先关系，较可持久化并查集更为简洁。</p>
+<p class="commentary">讲解 Bellman–Ford 做 n-1 轮松弛，第 n 轮还能松弛就说明有负环。SPFA 是它的队列优化：只有被松弛过的点才可能继续松弛邻居。SPFA 在随机图上很快，但最坏 O(nm)，出题人可以构造链式数据卡它。差分约束把 \(x^{v}\le x^{u}\mathrm{+w}\)看成边 u\(\to \mathrm{v}\)，求最短路得到一组最大解；若要求最小解，则改求最长路或取反。负环对应约束矛盾。</p>
+<p class="para">例题归程（NOI2018D1T1，洛谷 P4768，LOJ#2718，题面简化）给定 n 个点、m 条边的无向连通图。第 i 条边连接 \(u_{i}\)与 \(v_{i}\)，带两个参数：长度 \(l_{i}\)与海拔 \(a_{i}\)。记 dist[u]为 u 到节点 1 的最短路长度，边2Richard Bellman 与 Lester R. Ford Jr.，处理带负权边最短路的经典算法。权取 \(l_{i}\)，步行可经过任意边。</p>
+<p class="para">对水位线 p，只保留海拔严格大于 p 的边，得到诱导子图 \(G_{p}\)。\(G_{p}\)的每个连通块称为通车区域：同一区域内的任意两点可以只靠车互相到达，步行代价为 0。</p>
+<p class="para">共 Q 次询问，另给全局系数 K\(\in \){0,1}与水位上限 S。第 t 次询问读入初始参数 \(v_{0}\)、\(p_{0}\)，与上次答案lastans（第 1 次询问前为 0）一起解密出实际的起点与水位：</p>
+<div class="formula-block">\[ \begin{gathered}v=((v_{0} + K \cdot  lastans -1)\mathrm{mod} n)+ 1, \\ p =((p_{0} + K \cdot  lastans)\mathrm{mod} (S + 1)).\end{gathered} \]</div>
+<p class="para">记 S(v,p)为 \(G_{p}\)中包含 v 的连通块的点集，本次询问的答案是 ans\(=\mathrm{min}\) dist\([x]\)随后令 lastans\(\leftarrow \mathrm{ans}\)，按输入顺序输出全部答案。K=1 时询问被加密，只能在线回答；K=0 时可以离线。这条区别决定了下面几种做法的可行性。</p>
+<p class="para">\(\le 2\times 10^{5}\)、m=n-1、Q\(\le 10^{5}\)，图是一棵树；12–14 与 17–20 号点 n\(\le 2\times 10^{5}\)、m\(\le 4\times 10^{5}\)、Q\(\le 10^{5}\)，无特殊形态，且树可能是菊花形，其中 17–20 强制在线。思考：做法一（SPFA 加暴力）：先跑一遍 SPFA 求出 dist：队列里只放被松弛过的点，随机图上接近线性，最坏仍是 O(nm)。每次询问从 v 出发，在只保留海拔大于 p 的边的图上做一次 DFS，扫遍整个连通块取 dist的最小值，单次 O(n+m)。总复杂度 O(nm+Q(n+m))。瓶颈不在 SPFA，而在每个询问都要重建一次 \(G_{p}\)：m 上百万时，光判断每条边的海拔就要 Qm 次比较。这个写法只能过链那一档，链上的连通块是一段区间，扫描成本极低。做法二（可持久化并查集）：把边按海拔从大到小排序，依次加入。每加入一条边就形成一个新版本，版本 i对应“只保留前 i 条边”的连通状况；由于阈值 p 只落在相邻两个海拔之间，按海拔二分就能定位到唯一版本。用可持久化并查集维护连通块，每次合并只改动 \(O(\mathrm{log} n)\)个结点；每个块再记一个块内 dist 的最小值，合并时取小。询问时二分出版本，在该版本上查 v 的根，读它记下的最小值。建树\(O(n\mathrm{log} m + m\mathrm{log} n)\)、单次询问 \(O(\mathrm{log}^{2}n)\)，合计 \(O(n\mathrm{log} m + m\mathrm{log} n + Q\mathrm{log}^{2}n)\)。完整写法见[25]。代价是空间：可持久化数组要存下每次合并新产生的 \(O(\mathrm{log} n)\)个结点，总数 O(m log n)，m 大时很容易MLE。这一做法直接、易于实现，但并非出题人期望的形态：它把“每个阈值下的连通块”逐个保存，而这件事不必保存。做法三（Kruskal 重构树，正解）：仍然是按海拔降序加边，但不存版本。每当一条边(u, v, a)把两个不同的连通块并起来，就新建一个结点 x，令 w(x)=a，把两个块原来的根分别接成 x 的左右儿子。m 条边加完，得到的是一棵有 2n-1 个结点的二叉树：叶子恰好是原图的 n 个点，内部结点对应一次合并。这棵树称为 Kruskal 重构树。它把连通性变成了树上的祖先关系：原图两点 u、v 在 \(G_{p}\)中连通，当且仅当它们在重构树上的 LCA 权值大于 p。于是“\(G_{p}\)中包含 v 的连通块”就是，从 v 往上跳到最浅的、权值仍大于 p 的祖先 x，x 子树里的全部叶子。再预处理每个结点子树的 dist 最小值 mn(x)，询问答案就是 mn(x)。上跳用倍增：f[k][x]记 x 的 \(2^{k}\)级祖先，k 从大到小试，只要该祖先存在且权值大于 p 就上跳。单次询问\(O(\mathrm{log} n)\)，既不用二分版本，也不用把并查集持久化。总复杂度：边排序 \(O(m\mathrm{log} m)\)，并查集建树 \(O(m\alpha (n))\)，Dijkstra 求 dist \(O(m\mathrm{log} n)\)，倍增预处理\(O(n\mathrm{log} n)\)，询问 \(O(Q\mathrm{log} n)\)，空间 \(O(n + m)\)。与可持久化并查集相比，这里省掉了 \(O(m\mathrm{log} n)\)的空间，单次询问也从 \(O(\mathrm{log}^{2}n)\)降到 \(O(\mathrm{log} n)\)。两个细节。其一，阈值是严格大于，权值恰好等于 p 的那次合并不能算进来，倍增的判断必须写 w(祖先)&gt;p，写成\(\ge \) 会把本不通车的区域并进去。其二，重构树的复杂度与树形无关：链、菊花、随机树都是\(O(\mathrm{log} n)\)一次询问，所以“树可能是菊花形”这一条对重构树没有影响，它针对的是那些按深度或按子树大小取巧的写法。由此可知，所有阈值下的连通块共享同一棵合并树，只需保存这一棵树。凡是“只保留权值大于阈值的边、询问连通块信息”的题，均可先考虑 Kruskal 重构树：它把“阈值”从查询参数变为树上的祖先关系，较可持久化并查集更为简洁。</p>
 <p class="para">SPFA 的实用优化见国家集训队论文《SPFA 算法的优化及应用》[40]；差分约束的建模与判环见《数与图的完美结合——浅析差分约束系统》[41]。</p>
-<h3 class="section-title">20.4 Floyd–Warshall、传递闭包与Johnson</h3>
-<p class="para">Floyd 的本质是区间DP：设fk,i,j 为只允许经过前k 个点作为中间点时i 到j 的最短路，则fk,i,j=min(fk−1,i,j,fk−1,i,k+fk−1,k,j)。把第一维滚掉，得到三重循环。k 必须写在外层，因为它是“阶段”；若写在最内层，等价于允许一条路径反复更换中间点，结果不再正确。</p>
-<p class="para">初始化时fi,i=0，有边则取边权的最小值。跑完后若存在fi,i&lt;0，说明有负环。传递闭包把加法换成逻辑与、取小换成逻辑或，用bitset 压位可把O(n3) 降到O(n3/64)，在n=2000 时仍可接受。</p>
-<p class="para">Johnson 处理稀疏图3的全源最短路：先加一个超级源向所有点连零边，跑Bellman–Ford 求出势hv，再把边权重赋为w(u,v)+hu-hv，此时所有边非负，对每个点跑一次Dijkstra。总复杂度O(nm log n)，比Floyd 更适合稀疏图。</p>
+<h3 class="section-title">20.4 Floyd–Warshall、传递闭包与 Johnson</h3>
+<p class="para">Floyd 的本质是区间 DP：设 \(f_{k,i,j}\)为只允许经过前 k 个点作为中间点时 i 到 j 的最短路，则 \(f_{k,i,j}\mathrm{=min}\)(\(f_{k-1,i,j},f_{k-1,i,k}+f_{k-1,k,j})\)。把第一维滚掉，得到三重循环。k 必须写在外层，因为它是“阶段”；若写在最内层，等价于允许一条路径反复更换中间点，结果不再正确。</p>
+<p class="para">初始化时 \(f_{i,i}=0\)，有边则取边权的最小值。跑完后若存在 \(f_{i,i}<0\)，说明有负环。传递闭包把加法换成逻辑与、取小换成逻辑或，用 bitset 压位可把 O(\(n^{3})\)降到 O(\(n^{3}/64)\)，在 n=2000 时仍可接受。</p>
+<p class="para">Johnson 处理稀疏图3的全源最短路：先加一个超级源向所有点连零边，跑 Bellman–Ford 求出势 \(h_{v}\)，再把边权重赋为 w(u,v)+\(h_{u}-h_{v}\)，此时所有边非负，对每个点跑一次 Dijkstra。总复杂度 O(nm log n)，比Floyd 更适合稀疏图。</p>
 <pre><code>for (int k = 1; k &lt;= n; ++k)
     for (int i = 1; i &lt;= n; ++i)
-       for (int j = 1; j &lt;= n; ++j)
-           f[i][j] = min(f[i][j], f[i][k] + f[k][j]);
+        for (int j = 1; j &lt;= n; ++j)
+            f[i][j] = min(f[i][j], f[i][k] + f[k][j]);
 // bitset 传递闭包
 for (int k = 1; k &lt;= n; ++k)
     for (int i = 1; i &lt;= n; ++i)
-       if (g[i][k]) g[i] |= g[k];</code></pre>
-<p class="commentary">讲解Floyd 的枚举顺序4必须是“先中间点k，再i、j”，因为f[k][i][j] 表示只允许前k 个点作为中间点。</p>
-<p class="para">写反了i、j、k 的循环，算法就退化成错误的多源松弛。传递闭包把“可达”当成布尔最短路，用bitset 可以加速。Johnson 用一次Bellman–Ford 求势能h，把边权改成w+h[u]-h[v] 后非负，再对每个点跑Dijkstra，适合稀疏图带负权。</p>
+        if (g[i][k]) g[i] |= g[k];</code></pre>
+<p class="commentary">讲解 Floyd 的枚举顺序4必须是“先中间点 k，再 i、j”，因为 f[k][i][j]表示只允许前 k 个点作为中间点。写反了 i、j、k 的循环，算法就退化成错误的多源松弛。传递闭包把“可达”当成布尔最短路，用 bitset 可以加速。Johnson 用一次 Bellman–Ford 求势能 h，把边权改成 w+h[u]-h[v]后非负，再对每个点跑 Dijkstra，适合稀疏图带负权。</p>
 <h3 class="section-title">20.5 最小生成树</h3>
-<p class="para">定理20.1（割性质）对任意割(S, V\S)，横跨割的最小边必属于某棵最小生成树。证明用交换：若某棵MST 不含这条边，把边加入会成环，环上必有一条横跨割的边，用它替换不增权重。环性质与之对偶：</p>
-<p class="para">对任意环，环上最大边必不属于某棵MST。两条性质分别支撑Prim 与Kruskal。</p>
-<p class="para">Kruskal 把边按权5排序，依次加入不形成环的边，用并查集判环，复杂度O(m log m)，适合稀疏图与边已排序的场合。Prim 从一6个点出发，每次加入连接“已选集合”与“未选集合”的最小边，堆优化后O(m log n)，适合稠密图。两者都输出n-1 条边；若图不连通，输出的是最小生成森林。</p>
+<p class="para">定理 20.1（割性质）对任意割(S, V\(\\mathrm{S)}\)，横跨割的最小边必属于某棵最小生成树。证明用交换：若某棵 MST 不含这条边，把边加入会成环，环上必有一条横跨割的边，用它替换不增权重。环性质与之对偶：对任意环，环上最大边必不属于某棵 MST。两条性质分别支撑 Prim 与 Kruskal。</p>
+<p class="para">Kruskal 把边按权5排序，依次加入不形成环的边，用并查集判环，复杂度 O(m log m)，适合稀疏图与边已排序的场合。Prim 从一6个点出发，每次加入连接“已选集合”与“未选集合”的最小边，堆优化后 O(m log n)，适合稠密图。两者都输出 n-1 条边；若图不连通，输出的是最小生成森林。</p>
 <p class="para">求最大生成树时，把边权取负或把排序方向反过来即可；瓶颈生成树（使最大边最小）与最小生成树的关系是：最小生成树一定是瓶颈生成树，反之不然；Kruskal 第一次连通全图时加入的边即瓶颈值。</p>
 <pre><code>sort(e + 1, e + m + 1, [](Edge a, Edge b) { return a.w &lt; b.w; });
 for (int i = 1; i &lt;= n; ++i) fa[i] = i;
@@ -139,35 +112,30 @@ for (int i = 1; i &lt;= m; ++i) {
     fa[u] = v; ans += e[i].w;
     if (++cnt == n - 1) break;
 }</code></pre>
-<p class="para">Donald B. Johnson，1977 年提出基于势能变换的全源最短路算法。</p>
-<p class="para">Robert W. Floyd 与Stephen Warshall，1962 年提出，用于全源最短路与传递闭包。</p>
-<p class="para">Joseph B. Kruskal Jr.，美国统计学家，1956 年提出按边权贪心选取的最小生成树算法。</p>
-<p class="para">Robert C. Prim，美国计算机科学家，1957 年提出从单点出发扩张的最小生成树算法。</p>
-<p class="commentary">讲解MST 的两个基本性质是切性质与环性质：任意割的最小横跨边一定属于某棵MST；任意环上的最大边一定不属于某棵MST。Kruskal 按边权排序，用并查集判断是否成环；Prim 从一个点出发，每次选连接已选集合的最小边。两者都正确，选择看图的稠密程度。MST 不唯一时，题目若要求“字典序最小”或“边权和最小且编号最小”，需要在排序键上做文章。</p>
+<p class="para">3Donald B. Johnson，1977 年提出基于势能变换的全源最短路算法。4Robert W. Floyd 与 Stephen Warshall，1962 年提出，用于全源最短路与传递闭包。5Joseph B. Kruskal Jr.，美国统计学家，1956 年提出按边权贪心选取的最小生成树算法。6Robert C. Prim，美国计算机科学家，1957 年提出从单点出发扩张的最小生成树算法。</p>
+<p class="commentary">讲解 MST 的两个基本性质是切性质与环性质：任意割的最小横跨边一定属于某棵 MST；任意环上的最大边一定不属于某棵 MST。Kruskal 按边权排序，用并查集判断是否成环；Prim 从一个点出发，每次选连接已选集合的最小边。两者都正确，选择看图的稠密程度。MST 不唯一时，题目若要求“字典序最小”或“边权和最小且编号最小”，需要在排序键上做文章。</p>
 <p class="para">最小生成树的性质、构造与变形见国家集训队论文《最小生成树算法及其应用》[42]。</p>
 <h3 class="section-title">20.6 最小树形图</h3>
-<p class="para">定义20.1 给定有向图与根r，若一棵以r 为根的有向树中每个非根点恰有一条入边，且所有点都从r可达，称为以r 为根的树形图。边权和最小的树形图称为最小树形图。它与MST 的区别在于方向：MST只要求连通，树形图要求“从根能走遍”。</p>
-<p class="para">朱刘算法（Edmonds）分三步。第一步，为每个非根点选一条最小入边；若某个点没有入边则无解。第二步，若选出的边不构成环，则它们就是答案。第三步，否则把每个环缩成一个点，环上点v 的入边权改为w(u,v)-inv，再递归求解，最后把环展开。缩点后每条边代表“换一条入边”的额外代价，这一构造与MST的替换思想同源。</p>
-<p class="para">复杂度O(nm)，实现时用并查集或时间戳找环即可。常见错误是缩点后忘记更新点编号，导致下一轮访问到已删除的点。</p>
+<p class="para">定义 20.1 给定有向图与根 r，若一棵以 r 为根的有向树中每个非根点恰有一条入边，且所有点都从 r可达，称为以 r 为根的树形图。边权和最小的树形图称为最小树形图。它与 MST 的区别在于方向：MST只要求连通，树形图要求“从根能走遍”。</p>
+<p class="para">朱刘算法（Edmonds）分三步。第一步，为每个非根点选一条最小入边；若某个点没有入边则无解。第二步，若选出的边不构成环，则它们就是答案。第三步，否则把每个环缩成一个点，环上点 v 的入边权改为w(u,v)-i\(n_{v}\)，再递归求解，最后把环展开。缩点后每条边代表“换一条入边”的额外代价，这一构造与 MST的替换思想同源。</p>
+<p class="para">复杂度 O(nm)，实现时用并查集或时间戳找环即可。常见错误是缩点后忘记更新点编号，导致下一轮访问到已删除的点。</p>
 <pre><code>// 朱刘算法骨架
 while (true) {
     fill(in, in + n + 1, INF);
     for (每条边(u,v,w)) if (u != v &amp;&amp; w &lt; in[v]) {
-       in[v] = w; pre[v] = u;
+        in[v] = w; pre[v] = u;
     }
     for (int i = 1; i &lt;= n; ++i)
-       if (i != rt &amp;&amp; in[i] == INF) return -1;
-                                            // 无解
+        if (i != rt &amp;&amp; in[i] == INF) return -1; // 无解
     int cnt = 0; fill(id, id + n + 1, 0); fill(vis, vis + n + 1, 0);
     in[rt] = 0;
     for (int i = 1; i &lt;= n; ++i) {
-       ans += in[i]; int v = i;
-       while (vis[v] != i &amp;&amp; !id[v] &amp;&amp; v != rt) { vis[v] = i; v = pre[v]; }
-       if (v != rt &amp;&amp; !id[v]) {
-                                     // 找到环
-           id[v] = ++cnt;
-           for (int u = pre[v]; u != v; u = pre[u]) id[u] = cnt;
-       }
+        ans += in[i]; int v = i;
+        while (vis[v] != i &amp;&amp; !id[v] &amp;&amp; v != rt) { vis[v] = i; v = pre[v]; }
+        if (v != rt &amp;&amp; !id[v]) { // 找到环
+            id[v] = ++cnt;
+            for (int u = pre[v]; u != v; u = pre[u]) id[u] = cnt;
+        }
     }
     if (!cnt) break;
     for (int i = 1; i &lt;= n; ++i) if (!id[i]) id[i] = ++cnt;
@@ -176,27 +144,24 @@ while (true) {
 }</code></pre>
 <p class="commentary">讲解最小树形图是“有向图的最小生成树”：从根出发能到达所有点，每个非根点恰有一条入边。Chu–Liu/Edmonds 算法7先给每个非根点选最小入边，若形成环就缩环，把环上边的权值减去入边权，再递归求解。缩环是难点：要保留“换入边”的增量代价。根不固定时，可以加一个虚拟根，向所有点连足够大的边，再判断是否选到虚拟边。</p>
 <h3 class="section-title">20.7 次小生成树</h3>
-<p class="para">次小生成树分非严格与严格两种：前者允许权值和等于最小生成树，后者要求严格大于。做法都是先求一棵MST，再枚举每条非树边(u,v,w)，把它加入后形成环，替换后树的权值为MST-mx+w（mx 为环上除它之外的最大边），对所有非树边取这个值的最小者；若mx=w，则得到的是权值相同的另一棵生成树。</p>
-<p class="para">朱永津与刘振宏，1965 年提出，用于求最小树形图。</p>
-<p class="para">严格次小要求替换后严格变大，因此需要同时维护路径上的最大边与次大边。</p>
-<p class="para">路径最大边用倍增维护：mxk,v 表示v 向上2k 步路径上的最大边权，查询时沿LCA 两侧合并。总复杂度O(m log n)。若只需要非严格次小，维护一个最大值即可；严格次小时，当最大值等于w 时要退而取次大值。</p>
+<p class="para">次小生成树分非严格与严格两种：前者允许权值和等于最小生成树，后者要求严格大于。做法都是先求一棵 MST，再枚举每条非树边(u,v,w)，把它加入后形成环，替换后树的权值为 MST-mx+w（mx 为环上除它之外的最大边），对所有非树边取这个值的最小者；若 mx=w，则得到的是权值相同的另一棵生成树。7朱永津与刘振宏，1965 年提出，用于求最小树形图。严格次小要求替换后严格变大，因此需要同时维护路径上的最大边与次大边。</p>
+<p class="para">路径最大边用倍增维护：m\(x_{k,v}\)表示 v 向上 \(2^{k}\)步路径上的最大边权，查询时沿 LCA 两侧合并。总复杂度 O(m log n)。若只需要非严格次小，维护一个最大值即可；严格次小时，当最大值等于 w 时要退而取次大值。</p>
 <pre><code>// 倍增维护路径最大、次大边权
 int query(int u, int v, int w) {
     int best = 0, second = 0;
     auto merge = [&amp;](int x) {
-       if (x &gt; best) { second = best; best = x; }
-       else if (x &lt; best &amp;&amp; x &gt; second) second = x;
+        if (x &gt; best) { second = best; best = x; }
+        else if (x &lt; best &amp;&amp; x &gt; second) second = x;
     };
-    // 沿u、v 到LCA 逐段合并mx[k][x]
+    // 沿 u、 v 到LCA 逐段合并 mx[k][x]
     return best &lt; w ? best : (second &lt; w ? second : -1);
 }</code></pre>
-<p class="commentary">讲解次小生成树分“非严格”和“严格”：非严格允许权值和等于最小生成树，严格要求更大。常用做法是先求MST，再枚举每条非树边(u,v,w)，把它加入后形成环，删掉环上除它以外的最大边；用LCA/倍增维护路径最大值。严格次小还要维护次大值，以防最大边与加入边相等。注意重边和相同权值会让“唯一最大边”不唯一。</p>
-<h3 class="section-title">20.8 k 短路：A* 与可持久化左偏树</h3>
-<p class="para">第k 短路不是“第k 条最短的简单路径”这么简单：若允许重复经过点，路径集合是无限的；若要求简单路径，问题要难得多，竞赛中几乎不出现。竞赛里通常默认“允许重复经过点”，用A* 或Eppstein 算法。</p>
-<p class="para">设h(v) 为v 到t 的最短距离（在反图上跑一次Dijkstra）。把状态定为“当前点u、已走代价g”，优先级为f=g+h(u)。每次取出f 最小的状态，扩展它的出边；对每个点记录弹出次数，第k 次弹出t 时的g就是第k 短路。</p>
-<p class="para">f 弹出，t 的第k 次弹出必然对应第k 小的完整路径代价。允许重复点时，同一个点可以入队多次，因此不能用普通的closed 表，只能按“弹出次数≤k”限制。</p>
-<pre><code>vector&lt;long long&gt; h = dijkstra_rev(t);
-                                    // 非负权
+<p class="commentary">讲解次小生成树分“非严格”和“严格”：非严格允许权值和等于最小生成树，严格要求更大。常用做法是先求 MST，再枚举每条非树边(u,v,w)，把它加入后形成环，删掉环上除它以外的最大边；用 LCA/倍增维护路径最大值。严格次小还要维护次大值，以防最大边与加入边相等。注意重边和相同权值会让“唯一最大边”不唯一。</p>
+<h3 class="section-title">20.8 k 短路：A*与可持久化左偏树</h3>
+<p class="para">第 k 短路不是“第 k 条最短的简单路径”这么简单：若允许重复经过点，路径集合是无限的；若要求简单路径，问题要难得多，竞赛中几乎不出现。竞赛里通常默认“允许重复经过点”，用 A*或 Eppstein 算法。</p>
+<p class="para">设 h(v)为 v 到 t 的最短距离（在反图上跑一次 Dijkstra）。把状态定为“当前点 u、已走代价 g”，优先级为 f=g+h(u)。每次取出 f 最小的状态，扩展它的出边；对每个点记录弹出次数，第 k 次弹出 t 时的 g就是第 k 短路。</p>
+<p class="para">f 弹出，t 的第 k 次弹出必然对应第 k 小的完整路径代价。允许重复点时，同一个点可以入队多次，因此不能用普通的 closed 表，只能按“弹出次数\(\le \mathrm{k}\)”限制。</p>
+<pre><code>vector&lt;long long&gt; h = dijkstra_rev(t); // 非负权
 using State = tuple&lt;long long,long long,int&gt;; // f,g,u
 priority_queue&lt;State, vector&lt;State&gt;, greater&lt;State&gt;&gt; pq;
 vector&lt;int&gt; cnt(n, 0);
@@ -206,21 +171,19 @@ while (!pq.empty()) {
     if (++cnt[u] &gt; k) continue;
     if (u == t &amp;&amp; cnt[u] == k) return g;
     for (auto [v, w] : gph[u])
-       if (cnt[v] &lt; k) pq.push({g + w + h[v], g + w, v});
+        if (cnt[v] &lt; k) pq.push({g + w + h[v], g + w, v});
 }
 return -1;</code></pre>
-<p class="para">复杂度最坏O(k m log(kn))，k 小的时候很实用；k 大时用Eppstein：先建最短路树，把每条非树边看成“绕路”，用可持久化左偏堆维护从每个点出发的绕路集合，再在堆上做k 次弹出，复杂度O(m+n log n+k log k)。Eppstein 能处理k 达到105 的场合，但实现量是A* 的十倍。</p>
-<p class="para">例k=2 时，A* 第一次弹出t 得到最短路；第二次弹出t 之前，所有f 值小于第二短路的结点都已展开，所以第二次的g 就是第二短路。同一结点可能被弹出多次，不能一进队就标记closed。</p>
-<p class="para">易错点：h 必须用反图最短路，不能随手写曼哈顿；有负权时Dijkstra 失效，要改用Bellman–Ford/SPFA求h；k=1 时就是普通最短路；若题目要求简单路径，A* 的“允许重复点”会给出不符合要求的答案。</p>
-<p class="commentary">讲解k 短路有两种常见问法：k 短“路径”（点不重复）和k 短“walk”（允许重复经过点/边）。A* 做法从终点反向求h，然后按f=g+h 弹出，第k 次弹出终点即第k 短；它适合k 小、图不大的情况。可持久化左偏树做法把每个点的出边建成堆，沿着最短路树扩展，能在O((n+m)log n+k log k) 内求k 短walk。</p>
-<p class="para">先看清题目允许不允许重复点，否则两种模型会答错。</p>
+<p class="para">复杂度最坏 O(k m log(kn))，k 小的时候很实用；k 大时用 Eppstein：先建最短路树，把每条非树边看成“绕路”，用可持久化左偏堆维护从每个点出发的绕路集合，再在堆上做 k 次弹出，复杂度 O(m+n log n+k log k)。Eppstein 能处理 k 达到 \(10^{5}\)的场合，但实现量是 A*的十倍。</p>
+<p class="example">例 k=2 时，A*第一次弹出 t 得到最短路；第二次弹出 t 之前，所有 f 值小于第二短路的结点都已展开，所以第二次的 g 就是第二短路。同一结点可能被弹出多次，不能一进队就标记 closed。</p>
+<p class="para">易错点：h 必须用反图最短路，不能随手写曼哈顿；有负权时 Dijkstra 失效，要改用 Bellman–Ford/SPFA求 h；k=1 时就是普通最短路；若题目要求简单路径，A*的“允许重复点”会给出不符合要求的答案。</p>
+<p class="commentary">讲解 k 短路有两种常见问法：k 短“路径”（点不重复）和 k 短“walk”（允许重复经过点/边）。A*做法从终点反向求 h，然后按 f=g+h 弹出，第 k 次弹出终点即第 k 短；它适合 k 小、图不大的情况。可持久化左偏树做法把每个点的出边建成堆，沿着最短路树扩展，能在 O((n+m)log n+k log k)内求 k 短 walk。先看清题目允许不允许重复点，否则两种模型会答错。</p>
 <h3 class="section-title">20.9 最小生成树的替换边与灵敏度</h3>
-<p class="para">最小生成树求完后，常见追问是：某条树边加长/缩短多少会改变MST？某条非树边能不能替换树边？</p>
-<p class="para">MST 是否唯一？这些问题都归结为“每条树边的最小替换边”。</p>
-<p class="para">对一条树边e，删去它后树分成两个连通块；所有横跨这个割的非树边都可以替换e，其中权值最小的一条就是e 的最佳替换边。若e 的权为w，替换边权为w’，则e 的权增大到w’之前MST 不变；增大到w’时出现另一棵MST。</p>
-<p class="para">离线做法很漂亮：把所有非树边按权从小到大排序，依次处理(u,v,w)。这条边可以替换树上u→v 路径上的每一条树边；由于按权排序，第一次覆盖某条树边的非树边就是它的最小替换边。用并查集“跳过一个已经覆盖的点”来路径染色，每条树边只被赋值一次。</p>
+<p class="para">最小生成树求完后，常见追问是：某条树边加长/缩短多少会改变 MST？某条非树边能不能替换树边？MST 是否唯一？这些问题都归结为“每条树边的最小替换边”。</p>
+<p class="para">对一条树边 e，删去它后树分成两个连通块；所有横跨这个割的非树边都可以替换 e，其中权值最小的一条就是 e 的最佳替换边。若 e 的权为 w，替换边权为 w’，则 e 的权增大到 w’之前 MST 不变；增大到w’时出现另一棵 MST。</p>
+<p class="para">离线做法很漂亮：把所有非树边按权从小到大排序，依次处理(u,v,w)。这条边可以替换树上 u\(\to \mathrm{v}\)路径上的每一条树边；由于按权排序，第一次覆盖某条树边的非树边就是它的最小替换边。用并查集“跳过一个已经覆盖的点”来路径染色，每条树边只被赋值一次。</p>
 <pre><code>sort(extra.begin(), extra.end(),
-    [](auto &amp;a, auto &amp;b){ return get&lt;2&gt;(a) &lt; get&lt;2&gt;(b); });
+     [](auto &amp;a, auto &amp;b){ return get&lt;2&gt;(a) &lt; get&lt;2&gt;(b); });
 for (int i = 1; i &lt;= n; ++i) dsu[i] = i;
 function&lt;int(int)&gt; find = [&amp;](int x) {
     return dsu[x] == x ? x : dsu[x] = find(dsu[x]);
@@ -228,24 +191,20 @@ function&lt;int(int)&gt; find = [&amp;](int x) {
 for (auto [u, v, w] : extra) {
     u = find(u); v = find(v);
     while (u != v) {
-       if (dep[u] &lt; dep[v]) swap(u, v);
-       repl[u] = w;
-                                // 树边u-parent[u] 的替换边
-       dsu[u] = find(fa[u]);
-       u = find(u);
+        if (dep[u] &lt; dep[v]) swap(u, v);
+                                     // 树边u-parent[u] 的替换边
+        repl[u] = w;
+        dsu[u] = find(fa[u]);
+        u = find(u);
     }
 }</code></pre>
-<p class="para">MST 唯一性用同一套信息判断：对每条非树边(u,v,w)，求树上u→v 路径的最大边权mx；若mx=w，则把最大边换成这条非树边仍得到MST，故不唯一。路径最大边用倍增或树剖维护，复杂度O((n+m)log n)。</p>
-<p class="para">例某树边e 权5，最小替换边权8：e 增到7 时MST 仍可保留e；增到8 时出现等权替换，MST 不唯一；超过8 后e 被替换。若没有替换边，e 是桥，增大它的权只会让MST 变重，e 不能被别的边替换。</p>
-<p class="para">边界：图不连通时求的是最小生成森林，替换边只在同一棵树内找；重边要按边编号区分；替换边可能不存在，此时该树边是桥，增大它的权只会让MST 变重，不能把它换掉。路径染色并查集的复杂度是O((n+m)α(n))，比逐条路径剖分更适合“只求最小替换边”的场合。</p>
-<p class="commentary">讲解MST 的灵敏度分析问：某条边权变化多少，MST 会改变？对非树边，它加入会形成环，能替代环上最大的树边；对树边，删掉后会把树分成两个连通块，替代它的是横跨该割的最小非树边。用LCA/倍增维护路径最大边，就能O(log n) 回答一次询问。若要求“替换后仍最小”，比较时要用严格大于/小于，处理相同权值要小心。</p>
+<p class="para">MST 唯一性用同一套信息判断：对每条非树边(u,v,w)，求树上 u\(\to \mathrm{v}\)路径的最大边权 mx；若 mx=w，则把最大边换成这条非树边仍得到 MST，故不唯一。路径最大边用倍增或树剖维护，复杂度 O((n+m)log n)。</p>
+<p class="para">例某树边 e 权 5，最小替换边权 8：e 增到 7 时 MST 仍可保留 e；增到 8 时出现等权替换，MST 不唯一；超过 8 后 e 被替换。若没有替换边，e 是桥，增大它的权只会让 MST 变重，e 不能被别的边替换。</p>
+<p class="para">边界：图不连通时求的是最小生成森林，替换边只在同一棵树内找；重边要按边编号区分；替换边可能不存在，此时该树边是桥，增大它的权只会让 MST 变重，不能把它换掉。路径染色并查集的复杂度是O((n+m)\(\alpha \mathrm{(n))}\)，比逐条路径剖分更适合“只求最小替换边”的场合。</p>
+<p class="commentary">讲解 MST 的灵敏度分析问：某条边权变化多少，MST 会改变？对非树边，它加入会形成环，能替代环上最大的树边；对树边，删掉后会把树分成两个连通块，替代它的是横跨该割的最小非树边。用 LCA/倍增维护路径最大边，就能 \(O(\mathrm{log} n)\)回答一次询问。若要求“替换后仍最小”，比较时要用严格大于/小于，处理相同权值要小心。</p>
 <h3 class="section-title">20.10 例题精解</h3>
-<p class="example">例20.1（单源最短路径，标准版，洛谷P4779）n ≤105，m ≤2 × 105，边权非负题意简述给定n 个点、m 条带非负边权的有向边，求从s 到每个点的最短路长度。</p>
-<p class="para">思考：</p>
-<p class="para">部分分做法：对n ≤500 的小数据用Floyd，三重循环直接求任意两点最短路；对n, m 较小的数据用Bellman–Ford，做n −1 轮松弛。两种做法实现简单，分别能通过对应的小规模数据。</p>
-<p class="para">正解：边权非负，用Dijkstra。堆中存(du, u)，每次取出当前距离最小的未确定点，沿出边松弛。</p>
-<p class="para">每个点第一次出堆时距离已经最小；每条边至多被松弛一次成功。复杂度O((n + m) log n)。</p>
-<p class="para">注意long long 的取值范围，并正确处理堆中的过期元素。</p>
+<p class="example">例 20.1（单源最短路径，标准版，洛谷 P4779）\(n \le 10^{5}\)，\(m \le 2 \times  10^{5}\)，边权非负</p>
+<p class="para">题意简述给定 \(n\) 个点、\(m\) 条带非负边权的有向边，求从 \(s\) 到每个点的最短路长度。思考：部分分做法：对 \(n \le 500\) 的小数据用 Floyd，三重循环直接求任意两点最短路；对 \(n, m\) 较小的数据用Bellman–Ford，做 \(n -1\) 轮松弛。两种做法实现简单，分别能通过对应的小规模数据。正解：边权非负，用 Dijkstra。堆中存\((d_{u}, u)\)，每次取出当前距离最小的未确定点，沿出边松弛。每个点第一次出堆时距离已经最小；每条边至多被松弛一次成功。复杂度 \(O((n + m)\mathrm{log} n)\)。注意 long long 的取值范围，并正确处理堆中的过期元素。</p>
 <pre><code>#include &lt;bits/stdc++.h&gt;
 using namespace std;
 using ll = long long;
@@ -256,68 +215,57 @@ int main() {
     cin &gt;&gt; n &gt;&gt; m &gt;&gt; s;
     vector&lt;vector&lt;pair&lt;int, int&gt;&gt;&gt; g(n + 1);
     for (int i = 0; i &lt; m; ++i) {
-       int u, v, w;
-       cin &gt;&gt; u &gt;&gt; v &gt;&gt; w;
-       g[u].push_back({v, w});
+        int u, v, w;
+        cin &gt;&gt; u &gt;&gt; v &gt;&gt; w;
+        g[u].push_back({v, w});
     }
 
     const ll INF = (1LL &lt;&lt; 62);
     vector&lt;ll&gt; d(n + 1, INF);
     vector&lt;char&gt; done(n + 1, false);
     priority_queue&lt;pair&lt;ll, int&gt;, vector&lt;pair&lt;ll, int&gt;&gt;,
-                 greater&lt;pair&lt;ll, int&gt;&gt;&gt; pq;
+                   greater&lt;pair&lt;ll, int&gt;&gt;&gt; pq;
     d[s] = 0;
     pq.push({0, s});
     while (!pq.empty()) {
-       auto [du, u] = pq.top();
-       pq.pop();
-       if (done[u]) continue;
-       done[u] = true;
-       for (auto [v, w] : g[u]) {
-           if (d[v] &gt; du + w) {
-              d[v] = du + w;
-              pq.push({d[v], v});
-           }
-       }
+        auto [du, u] = pq.top();
+        pq.pop();
+        if (done[u]) continue;
+        done[u] = true;
+        for (auto [v, w] : g[u]) {
+            if (d[v] &gt; du + w) {
+                d[v] = du + w;
+                pq.push({d[v], v});
+            }
+        }
     }
     for (int i = 1; i &lt;= n; ++i) cout &lt;&lt; d[i] &lt;&lt; " \n"[i == n];
     return 0;
 }</code></pre>
-<p class="example">例20.2（货车运输，NOIP 2013 提高组，洛谷P1967）n 个点、m 条带权限制的无向边，q 次询问：</p>
-<p class="para">求从x 到y 的所有路径中最小边权的最大值；不连通输出−1。</p>
-<p class="para">思考：</p>
-<p class="para">最大生成树保留最大瓶颈路径：按边权从大到小做Kruskal，得到最大生成森林；若x 与y 连通，树上x到y 路径的最小边权即为答案。</p>
-<p class="para">用倍增维护upk,u（u 向上的第2k 个祖先）与mnk,u（u 到该祖先路径上的最小边权）。</p>
-<p class="para">查询时先把两点调到同一深度并合并路径最小值，再同步上跳到LCA，最后合并剩余两段。</p>
-<p class="para">连通性由Kruskal 使用的并查集判定。</p>
-<p class="para">复杂度排序边O(m log m)，Kruskal 为O(mα(n))，倍增预处理O(n log n)，单次询问O(log n)，总O(m log m + (n + q) log n)。重边可以保留，自环在Kruskal 前删除；相同边权不影响最大生成树的瓶颈性质。初始化mn0,u 为u 到父亲的边权，根的值为+∞，同步上跳时不能漏算端点所在边的值。</p>
-<p class="example">例20.3（逛公园，NOIP 2017 提高组，洛谷P3953）n≤105、m≤2 × 105 的带非负边权有向图，1号点为入口，n 号点为出口。设1 到n 的最短路为d，统计长度不超过d+K（K≤50）的路径条数，对P 取模；若合法路径有无穷多条，输出−1。</p>
-<p class="para">思考：</p>
-<p class="para">在正图和反图上分别跑Dijkstra，得到从1 出发的最短路dist1 与到n 的最短路distn。对边u→v（权w），定义增量</p>
-<div class="formula-block">
-<p class="formula-line">∆(u, v) = dist1[u] + w −dist1[v] ≥0.</p>
-</div>
-<p class="para">沿一条从1 到n 的路径，∑ ∆= 路径长度−dist1[n]，故长度不超过d + K 等价于总增量不超过K。</p>
-<p class="para">设dp[u][j] 为从1 到u、长度恰为dist1[u] + j 的路径条数，初值dp[1][0] = 1；对边u→v，若j + ∆(u, v) ≤K，则把dp[u][j] 累加到dp[v][j + ∆(u, v)] 中。</p>
-<p class="para">答案为∑K j=0 dp[n][j]。</p>
-<p class="para">环与无穷解由于∆≥0，状态图按j 分层；若某个可达且能通向n 的状态层内出现零增量环（环上所有边∆= 0），则可在环上重复任意次，合法路径数无穷，输出−1。实现时可先删去满足dist1[u]+distn[u] &gt; d+K的顶点，再检查每个j 层内由∆= 0 边构成的强连通分量，或对状态(u,j) 做三色DFS 并检测回边；确认无环后按j 从小到大（同一j 内按拓扑序）递推。</p>
-<p class="para">复杂度两次Dijkstra 为O((n + m) log n)，状态数为K(n + 1)，转移总数为O(Km)，总时间O((n +m) log n + Km)，空间O(Kn + m)。模数P 可达109，累加时使用long long 并在每次加法后取模。</p>
+<p class="example">例 20.2（货车运输，NOIP 2013 提高组，洛谷 P1967）n 个点、m 条带权限制的无向边，q 次询问：求从 x 到 y 的所有路径中最小边权的最大值；不连通输出\(-1\)。思考：最大生成树保留最大瓶颈路径：按边权从大到小做 Kruskal，得到最大生成森林；若 x 与 y 连通，树上 x到 y 路径的最小边权即为答案。用倍增维护 up\(k,u\)（u 向上的第 \(2^{k}\)个祖先）与 mn\(k,u\)（u 到该祖先路径上的最小边权）。查询时先把两点调到同一深度并合并路径最小值，再同步上跳到 LCA，最后合并剩余两段。连通性由 Kruskal 使用的并查集判定。</p>
+<p class="para">复杂度排序边 \(O(m\mathrm{log} m)\)，Kruskal 为 \(O(m\alpha (n))\)，倍增预处理 \(O(n\mathrm{log} n)\)，单次询问 \(O(\mathrm{log} n)\)，总\(O(m\mathrm{log} m + (n + q)\mathrm{log} n)\)。重边可以保留，自环在 Kruskal 前删除；相同边权不影响最大生成树的瓶颈性质。初始化 mn\(0,u\) 为 u 到父亲的边权，根的值为\(+\infty \)，同步上跳时不能漏算端点所在边的值。</p>
+<p class="example">例 20.3（逛公园，NOIP 2017 提高组，洛谷 P3953）n\(\le 10^{5}\)、m\(\le 2 \times  10^{5}\)的带非负边权有向图，1号点为入口，n 号点为出口。设 1 到 n 的最短路为 d，统计长度不超过 d+K（K\(\le 50\)）的路径条数，对 P 取模；若合法路径有无穷多条，输出\(-1\)。思考：在正图和反图上分别跑 Dijkstra，得到从 1 出发的最短路 dist1 与到 n 的最短路 distn。对边 u→v（权 w），定义增量</p>
+<div class="formula-block">\[ \Delta (u, v) = dist_{1}[u] + w -dist_{1}[v] \ge 0. \]</div>
+<p class="para">沿一条从 1 到 n 的路径，\(\sum \Delta =\) 路径长度\(-dist_{1}[n]\)，故长度不超过 \(d + K\) 等价于总增量不超过 K。设 \(dp[u][j]\)为从 1 到 u、长度恰为 \(dist_{1}[u] + j\) 的路径条数，初值 \(dp[1][0] = 1\)；对边 u→v，若\(j + \Delta (u, v) \le K\)，则把 \(dp[u][j]\)累加到 \(dp[v][j + \Delta (u, v)]\)中。答案为\(\sum _{K}\)</p>
+<div class="formula-block">\[ _{j=0}dp[n][j]。 \]</div>
+<p class="para">环与无穷解由于\(\Delta \ge 0\)，状态图按 j 分层；若某个可达且能通向 n 的状态层内出现零增量环（环上所有边\(\Delta = 0\)），则可在环上重复任意次，合法路径数无穷，输出\(-1\)。实现时可先删去满足 \(dist_{1}[u]+dist_{n}[u] > d+K\)的顶点，再检查每个 j 层内由\(\Delta = 0\) 边构成的强连通分量，或对状态(u,j)做三色 DFS 并检测回边；确认无环后按 j 从小到大（同一 j 内按拓扑序）递推。</p>
+<p class="para">复杂度两次 Dijkstra 为 \(O((n + m)\mathrm{log} n)\)，状态数为 \(K(n + 1)\)，转移总数为 \(O(Km)\)，总时间 \(O((n +\)\(m)\mathrm{log} n + Km)\)，空间 \(O(Kn + m)\)。模数 P 可达 \(10^{9}\)，累加时使用 long long 并在每次加法后取模。</p>
 <h3 class="section-title">20.11 习题</h3>
-<p class="list-item">20.1 证明Dijkstra 在存在零权边时仍正确，在存在负权边时给出一个反例。</p>
-<p class="list-item">20.2 构造一组数据使SPFA 达到O(nm)，并说明为什么此时Dijkstra 仍然更快。</p>
-<p class="list-item">20.3 把差分约束xi-xj ≥c 转化为最长路模型，写出源点与边的构造。</p>
-<p class="list-item">20.4 说明Floyd 的三重循环为什么必须把k 放在最外层，给出一个内层放k 会算错的例子。</p>
+<p class="list-item">20.1 证明 Dijkstra 在存在零权边时仍正确，在存在负权边时给出一个反例。</p>
+<p class="list-item">20.2 构造一组数据使 SPFA 达到 O(nm)，并说明为什么此时 Dijkstra 仍然更快。</p>
+<p class="list-item">20.3 把差分约束 \(x_{i}-x_{j}\ge \mathrm{c}\)转化为最长路模型，写出源点与边的构造。</p>
+<p class="list-item">20.4 说明 Floyd 的三重循环为什么必须把 k 放在最外层，给出一个内层放 k 会算错的例子。</p>
 <p class="list-item">20.5 证明割性质与环性质互为对偶，并各举一个用其证明算法正确性的例子。</p>
-<p class="list-item">20.6 给定一张带权无向图，求边权和最小的生成树，使指定点s 的度数不超过k。设计算法并分析复杂度。</p>
+<p class="list-item">20.6 给定一张带权无向图，求边权和最小的生成树，使指定点 s 的度数不超过 k。设计算法并分析复杂度。</p>
 <p class="list-item">20.7 说明朱刘算法中“入边权减去环上入边”为什么等价于换一条入边的额外代价。</p>
-<p class="list-item">20.8 设计O(m log n) 的算法求严格次小生成树，并说明如何处理最大边等于非树边权的情形。</p>
+<p class="list-item">20.8 设计 O(m log n)的算法求严格次小生成树，并说明如何处理最大边等于非树边权的情形。</p>
 <h4 class="subsection-title">补充题（简单、中等、困难乱序）</h4>
-<p class="para">以下6 题为OJ 题或编者自拟，难度为编者估计，顺序故意打乱；OJ 题只概述考点，细节以原题面为准。</p>
-<p class="list-item">1.（中等）洛谷P3366 【模板】最小生成树：用Kruskal 与Prim 各实现一次，比较复杂度；说明割性质与环性质如何保证正确性。</p>
-<p class="list-item">2.（简单）自拟：用堆优化Dijkstra 求单源最短路；给出一个含负权边的反例，说明Dijkstra 为什么会错。</p>
-<p class="list-item">3.（困难）自拟：把差分约束xi −xj ≥c 转化为最长路模型，写出源点与边的构造；说明如何判定无解。</p>
-<p class="list-item">4.（简单）自拟：解释Floyd 的三重循环为什么必须把k 放在最外层，并给出一个把k 放内层会算错的例子。</p>
-<p class="list-item">5.（困难）自拟：设计O(m log n) 求严格次小生成树，说明非树边替换时如何处理最大边等于非树边权的情形。</p>
+<p class="para">以下 6 题为 OJ 题或编者自拟，难度为编者估计，顺序故意打乱；OJ 题只概述考点，细节以原题面为准。</p>
+<p class="list-item">1.（中等）洛谷 P3366 【模板】最小生成树：用 Kruskal 与 Prim 各实现一次，比较复杂度；说明割性质与环性质如何保证正确性。</p>
+<p class="list-item">2.（简单）自拟：用堆优化 Dijkstra 求单源最短路；给出一个含负权边的反例，说明 Dijkstra 为什么会错。</p>
+<p class="list-item">3.（困难）自拟：把差分约束 \(x_{i} -x_{j}\ge c\) 转化为最长路模型，写出源点与边的构造；说明如何判定无解。</p>
+<p class="list-item">4.（简单）自拟：解释 Floyd 的三重循环为什么必须把 \(k\) 放在最外层，并给出一个把 \(k\) 放内层会算错的例子。</p>
+<p class="list-item">5.（困难）自拟：设计 \(O(m\mathrm{log} n)\)求严格次小生成树，说明非树边替换时如何处理最大边等于非树边权的情形。</p>
 <p class="list-item">6.（中等）自拟：说明朱刘算法中“入边权减去环上入边权”为什么等价于换一条入边的额外代价，并写出缩环后的边权。</p>
 </div>
   </div>

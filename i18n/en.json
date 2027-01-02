@@ -25,8 +25,8 @@
   },
   "lang_label": "Language: ",
   "notfound": {
-    "home_href": "/",
-    "en_href": "/en/"
+    "home_href": "/blogTemplate/",
+    "en_href": "/blogTemplate/en/"
   },
   "columns": {
     "id": "Post ID",
@@ -34,7 +34,16 @@
     "date": "Date",
     "empty": "No posts yet.",
     "back": "← Back to columns",
-    "source": "Original"
+    "source": "Original",
+    "nav_label": "Column quick navigation",
+    "search_placeholder": "Search title, ID or summary…",
+    "search_count": "Showing {shown} / {total} posts",
+    "search_empty": "No matching posts.",
+    "total": "{total} posts",
+    "toggle_hide": "Collapse",
+    "toggle_show": "Expand",
+    "back_top": "Back to top",
+    "clear": "Clear search"
   },
   "sidebar": [
     {

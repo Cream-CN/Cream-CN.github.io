@@ -28,131 +28,120 @@
 <p class="note"><a href="../../en/columns.html">← Back to columns</a> · Informatics Column · <code>0x00000018</code> · 2027-01-01</p>
 <h2>第21章 树上算法与进阶结构</h2>
 <div class="post-body col-informatics">
-<p class="lead">本章导引本章讨论树上算法与进阶结构：直径、重心、LCA、树上差分、树链剖分、支配树、LCT、点分治与DSU on tree。主线是将树分解为可维护的链、子树或重心。</p>
+<p class="lead">本章导引本章讨论树上算法与进阶结构：直径、重心、LCA、树上差分、树链剖分、支配树、LCT、点分治与 DSU on tree。主线是将树分解为可维护的链、子树或重心。</p>
 <p class="para">树是没有环的连通图，这一条性质让许多在一般图上很难的问题变得可做：路径唯一，子树不相交，父子关系天然给出拓扑序。本章先处理树上的基本量（直径、重心、LCA、差分），再讲两种把树“拍平”的结构（树链剖分、动态树），最后讲支配树，它把“必经点”从树推广到有向图。</p>
 <h3 class="section-title">21.1 树的直径与重心</h3>
-<p class="para">定义21.1 树上最远两点间的距离称为直径，直径的端点称为直径端点；删去点u 后最大连通块最小的点称为重心。</p>
-<p class="para">非负权树上，从任意点出发找到最远点a，再从a 出发找到最远点b，a,b 就是一对直径端点。正确性依赖“最远点必是某条直径的端点”：若存在更长的路径，用a 替换其一端不会变短。两次DFS 复杂度O(n)，但不能处理负权；负权要用树形DP：fu 为u 向下走的最长路，用两条最长的儿子链拼接更新答案。</p>
-<p class="para">重心至多有两个，且删去重心后每个连通块大小不超过n/2。求法是一次DFS 统计子树大小，取“最大子树最小”的点。重心常用于点分治与“最小化最大子树”的构造题。</p>
+<p class="para">定义 21.1 树上最远两点间的距离称为直径，直径的端点称为直径端点；删去点 u 后最大连通块最小的点称为重心。</p>
+<p class="para">非负权树上，从任意点出发找到最远点 a，再从 a 出发找到最远点 b，a,b 就是一对直径端点。正确性依赖“最远点必是某条直径的端点”：若存在更长的路径，用 a 替换其一端不会变短。两次 DFS 复杂度 O(n)，但不能处理负权；负权要用树形 DP：\(f_{u}\)为 u 向下走的最长路，用两条最长的儿子链拼接更新答案。</p>
+<p class="para">重心至多有两个，且删去重心后每个连通块大小不超过 n/2。求法是一次 DFS 统计子树大小，取“最大子树最小”的点。重心常用于点分治与“最小化最大子树”的构造题。</p>
 <pre><code>void dfs(int u, int fa) {
     sz[u] = 1;
     int mx = 0;
     for (int v : g[u]) if (v != fa) {
-       dfs(v, u); sz[u] += sz[v];
-       mx = max(mx, sz[v]);
-                                   // 最大子树
+        dfs(v, u); sz[u] += sz[v];
+        mx = max(mx, sz[v]); // 最大子树
     }
-    mx = max(mx, n - sz[u]);
-                                   // 向上的部分
+    mx = max(mx, n - sz[u]); // 向上的部分
     if (mx &lt; best) best = mx, cen = u;
 }</code></pre>
-<p class="commentary">讲解树的直径可以用两次BFS/DFS：从任一点找最远点u，再从u 找最远点v，u-v 就是直径。带权树同样成立，但边权要非负。树的重心是删掉后最大子树最小的点，最多有两个，可以用一次DFS 求子树大小后找。直径常用于“树上最远点对”“路径长度”；重心常用于点分治和“最小化最大子树”。两者都不应和“树的中心”（到最远点距离最小）混淆。</p>
+<p class="commentary">讲解树的直径可以用两次 BFS/DFS：从任一点找最远点 u，再从 u 找最远点 v，u-v 就是直径。带权树同样成立，但边权要非负。树的重心是删掉后最大子树最小的点，最多有两个，可以用一次 DFS 求子树大小后找。直径常用于“树上最远点对”“路径长度”；重心常用于点分治和“最小化最大子树”。两者都不应和“树的中心”（到最远点距离最小）混淆。</p>
 <h3 class="section-title">21.2 最近公共祖先</h3>
-<p class="para">LCA 有三种常用求法，差别在预处理、单次查询与适用场景。倍增：预处理O(n log n)，查询O(log n)，实现简单，能顺带维护路径最大/最小边。欧拉序加ST 表：预处理O(n log n)，查询O(1)，适合查询次数远多于修改的场景。Tarjan 离线：把所有询问挂到点上，一次DFS 用并查集回答，O(n+mα)，适合询问已知且不需要在线。</p>
-<p class="para">倍增的实现：先按深度差把两点提到同一层，再从高位到低位同时上跳，若跳到的点不同则一起跳，最后再上一步即为LCA。up 表示v 向上2k 步的点，递推式为upk,v = upk−1,upk−1,v.</p>
+<p class="para">LCA 有三种常用求法，差别在预处理、单次查询与适用场景。倍增：预处理 \(O(n\mathrm{log} n)\)，查询 \(O(\mathrm{log} n)\)，实现简单，能顺带维护路径最大/最小边。欧拉序加 ST 表：预处理 \(O(n\mathrm{log} n)\)，查询 O(1)，适合查询次数远多于修改的场景。Tarjan 离线：把所有询问挂到点上，一次 DFS 用并查集回答，O(n+m\(\alpha )\)，适合询问已知且不需要在线。</p>
+<p class="para">倍增的实现：先按深度差把两点提到同一层，再从高位到低位同时上跳，若跳到的点不同则一起跳，最后再上一步即为 LCA。up 表示 v 向上 \(2^{k}\)步的点，递推式为</p>
+<div class="formula-block">\[ up_{k,v}= up_{k-1,up_{k-1,v}}. \]</div>
 <pre><code>int lca(int u, int v) {
     if (dep[u] &lt; dep[v]) swap(u, v);
     for (int k = 20; k &gt;= 0; --k)
-       if (dep[u] - (1 &lt;&lt; k) &gt;= dep[v]) u = up[k][u];</code></pre>
-<div class="table-block" role="group" aria-label="表21.1 树上结构的对照">
-<p class="table-caption">表21.1 树上结构的对照</p>
-<p class="table-row">结构预处理单次操作适用</p>
-<p class="table-row">倍增LCA O(n log n)O(log n)通用、可维护路径信息</p>
-<p class="table-row">欧拉序ST O(n log n)O(1)静态、查询多</p>
-<p class="table-row">树链剖分 O(n)O(log2 n)路径修改与查询</p>
-<p class="table-row">Link-Cut Tree 均摊O(log n)均摊O(log n)动态加边删边</p>
-</div>
+        if (dep[u] - (1 &lt;&lt; k) &gt;= dep[v]) u = up[k][u];</code></pre>
+<p class="table-caption">表 21.1 树上结构的对照</p>
+<div class="table-block"><table class="post-table"><tr><th>结构</th><th>预处理</th><th>单次操作</th><th>适用</th></tr><tr><td>倍增 LCA</td><td>\(O(n\mathrm{log} n)\)</td><td>\(O(\mathrm{log} n)\)</td><td>通用、可维护路径信息</td></tr><tr><td>欧拉序 ST</td><td>\(O(n\mathrm{log} n)\)</td><td>O(1)</td><td>静态、查询多</td></tr><tr><td>树链剖分</td><td>\(O(n)\)</td><td>\(O(\mathrm{log}^{2}n)\)</td><td>路径修改与查询</td></tr><tr><td>Link-Cut Tree</td><td>均摊 \(O(\mathrm{log} n)\)</td><td>均摊 \(O(\mathrm{log} n)\)</td><td>动态加边删边</td></tr></table></div>
 <pre><code>    if (u == v) return u;
     for (int k = 20; k &gt;= 0; --k)
-       if (up[k][u] != up[k][v]) u = up[k][u], v = up[k][v];
+        if (up[k][u] != up[k][v]) u = up[k][u], v = up[k][v];
     return up[0][u];
 }</code></pre>
-<p class="commentary">讲解LCA 的倍增做法预处理up[k][u] 和深度，查询时先把深的点跳到同深度，再一起向上跳。预处理O(n log n)，查询O(log n)。Euler 序+RMQ 可以做到O(1) 查询，但空间和实现更复杂；Tarjan 离线适合一次性大量查询。倍增的边界是根的父亲设为自己，跳2k 时不应越界；多组数据要清空up 表。</p>
-<p class="para">RMQ 与LCA 的算法及其相互转化见国家集训队论文《RMQ 与LCA 问题》[43]。</p>
-<h3 class="section-title">21.3 笛卡尔树与RMQ</h3>
+<p class="commentary">讲解 LCA 的倍增做法预处理 up[k][u]和深度，查询时先把深的点跳到同深度，再一起向上跳。预处理\(O(n\mathrm{log} n)\)，查询 \(O(\mathrm{log} n)\)。Euler 序+RMQ 可以做到 O(1)查询，但空间和实现更复杂；Tarjan 离线适合一次性大量查询。倍增的边界是根的父亲设为自己，跳 \(2^{k}\)时不应越界；多组数据要清空 up 表。</p>
+<p class="para">RMQ 与 LCA 的算法及其相互转化见国家集训队论文《RMQ 与 LCA 问题》[43]。</p>
+<h3 class="section-title">21.3 笛卡尔树与 RMQ</h3>
 <p class="para">笛卡尔树把一个序列“翻译”成一棵二叉树：中序遍历恰好是原序列，且每个结点的权值不大于它的两个儿子（小根堆）。元素互不相同时这棵树唯一；有相等元素时，“相等算大”还是“相等算小”会得到不同形态，做题时要先固定一种约定。</p>
-<p class="para">构造只需要一个单调栈，维护当前树的右链（从根一路向右走得到的链）。扫描到ai 时，弹掉右链上所有比它大的点，最后一个被弹掉的点成为它的左儿子，它自己接到剩余栈顶的右儿子上。每个点入栈、出栈各一次，总复杂度O(n)。</p>
+<p class="para">构造只需要一个单调栈，维护当前树的右链（从根一路向右走得到的链）。扫描到 \(a_{i}\)时，弹掉右链上所有比它大的点，最后一个被弹掉的点成为它的左儿子，它自己接到剩余栈顶的右儿子上。每个点入栈、出栈各一次，总复杂度 \(O(n)\)。</p>
 <pre><code>int stk[N], top, lc[N], rc[N];
 void build(int n, int a[]) {
     top = 0;
     for (int i = 1; i &lt;= n; ++i) {
-       int last = 0;
-       while (top &amp;&amp; a[stk[top]] &gt; a[i]) last = stk[top--];
-       lc[i] = last;
-       if (top) rc[stk[top]] = i;
-       stk[++top] = i;
+        int last = 0;
+        while (top &amp;&amp; a[stk[top]] &gt; a[i]) last = stk[top--];
+        lc[i] = last;
+        if (top) rc[stk[top]] = i;
+        stk[++top] = i;
     }
     // root is stk[1]
 }</code></pre>
-<p class="para">笛卡尔树最重要的性质是把“区间最值”变成“树上LCA”：[l, r] 的最小值，就是l 与r 在笛卡尔树上的LCA 的权值。原因是中序遍历保序，LCA 的子树恰好覆盖[l, r] 这一段，而小根堆保证LCA 是这段里的最小者。于是RMQ 可以转成LCA：先O(n) 建树，再用欧拉序加ST 表做到O(1) 查询；反过来LCA也能转成RMQ。这条等价关系就是“RMQ 与LCA 互为归约”的标准证明，也是许多O(1) RMQ 实现的底层结构。</p>
-<p class="para">第二个用途是把区间DP 的划分点固定下来。以区间最小值为划分点的分治，就是在笛卡尔树上递归：</p>
-<p class="para">每个结点管一段区间，左子树是它左边的一段，右子树是右边的一段。很多“枚举最小值位置、统计区间贡献”的题，直接在笛卡尔树上做树形DP，复杂度就从O(n2) 降到O(n)。</p>
-<p class="example">例21.1（直方图最大矩形）给定n 个宽度为1 的柱子高度hi，求最大矩形面积。以最小值为划分点，区间[l, r] 的答案等于hi × (r −l + 1)（i 为最小值位置）与左右子树答案的最大值。在笛卡尔树上，结点i的子树区间就是它能“管住”的最长区间，面积直接是hi × (szi)，一次DFS 取最大即可，O(n)。</p>
-<p class="example">例21.2（区间最小值之和，洛谷P3246）求所有子区间最小值的和。设结点u 的子树大小为su，左右儿子为lc, rc，则以u 为最小值的区间数为(slc + 1)(src + 1)，贡献为au 乘这个数，递归求和即可。同样的思路可扩展到“所有子区间最大值之和”“所有子区间最小值乘长度之和”等变体。</p>
-<p class="commentary">讲解写笛卡尔树要注意三点。其一，弹出条件是“严格大于”还是“大于等于”，决定了相等元素挂在左边还是右边；若题目要求区间最小值取最左或最右，比较符必须与之一致，否则答案会在相等元素处偏一位。其二，栈里存下标不存值，比较时写a[stk[top]]。其三，建完树根是栈底stk[1]，不应想当然认为1 号点是根。笛卡尔树不保证树高，单调递增的序列会退化成一条右链，所以不应在上面做依赖树高的操作；需要平衡时用Treap，它就是“优先级随机”的笛卡尔树，这也是Treap 的另一种理解方式。</p>
+<p class="para">笛卡尔树最重要的性质是把“区间最值”变成“树上 LCA”：\([l, r]\)的最小值，就是 \(l\) 与 \(r\) 在笛卡尔树上的 LCA 的权值。原因是中序遍历保序，LCA 的子树恰好覆盖\([l, r]\)这一段，而小根堆保证 LCA 是这段里的最小者。于是 RMQ 可以转成 LCA：先 \(O(n)\)建树，再用欧拉序加 ST 表做到 \(O(1)\)查询；反过来 LCA也能转成 RMQ。这条等价关系就是“RMQ 与 LCA 互为归约”的标准证明，也是许多 \(O(1)\mathrm{RMQ}\)实现的底层结构。</p>
+<p class="para">第二个用途是把区间 DP 的划分点固定下来。以区间最小值为划分点的分治，就是在笛卡尔树上递归：每个结点管一段区间，左子树是它左边的一段，右子树是右边的一段。很多“枚举最小值位置、统计区间贡献”的题，直接在笛卡尔树上做树形 DP，复杂度就从 \(O(n^{2})\)降到 \(O(n)\)。</p>
+<p class="example">例 21.1（直方图最大矩形）给定 \(n\) 个宽度为 1 的柱子高度 \(h_{i}\)，求最大矩形面积。以最小值为划分点，区间\([l, r]\)的答案等于 \(h_{i} \times  (r -l + 1)\)（\(i\) 为最小值位置）与左右子树答案的最大值。在笛卡尔树上，结点 \(i\)的子树区间就是它能“管住”的最长区间，面积直接是 \(h_{i} \times  (sz_{i})\)，一次 DFS 取最大即可，\(O(n)\)。</p>
+<p class="example">例 21.2（区间最小值之和，洛谷 P3246）求所有子区间最小值的和。设结点 \(u\) 的子树大小为 \(s_{u}\)，左右儿子为 \(lc, rc\)，则以 \(u\) 为最小值的区间数为\((s_{lc} + 1)(s_{rc} + 1)\)，贡献为 \(a_{u}\)乘这个数，递归求和即可。同样的思路可扩展到“所有子区间最大值之和”“所有子区间最小值乘长度之和”等变体。</p>
+<p class="commentary">讲解写笛卡尔树要注意三点。其一，弹出条件是“严格大于”还是“大于等于”，决定了相等元素挂在左边还是右边；若题目要求区间最小值取最左或最右，比较符必须与之一致，否则答案会在相等元素处偏一位。其二，栈里存下标不存值，比较时写 a[stk[top]]。其三，建完树根是栈底 stk[1]，不应想当然认为 1 号点是根。笛卡尔树不保证树高，单调递增的序列会退化成一条右链，所以不应在上面做依赖树高的操作；需要平衡时用 Treap，它就是“优先级随机”的笛卡尔树，这也是 Treap 的另一种理解方式。</p>
 <h3 class="section-title">21.4 树上差分</h3>
-<p class="para">路径加、最后统一询问，用差分可以把O(n) 次修改降为O(1) 次。点差分：给u,v 加x，令du+=x，dv+=x，dlca-=x，dfa(lca)-=x，最后子树求和即为每个点的值。边差分：把边权记到儿子上，令du+=x，dv+=x，dlca-=2x，子树和即为边权。</p>
-<p class="para">差分与DFS 序结合可以支持在线查询：把子树拍成区间，用树状数组维护区间加、单点查；路径加则转成四个单点修改。若同时要路径求和，需要树链剖分或LCT，单靠差分不够。</p>
+<p class="para">路径加、最后统一询问，用差分可以把 O(n)次修改降为 O(1)次。点差分：给 u,v 加 x，令 \(d_{u}\mathrm{+=x}\)，\(d_{v}\mathrm{+=x}\)，\(d_{lca}\mathrm{-=x}\)，\(d_{fa(lca)}\mathrm{-=x}\)，最后子树求和即为每个点的值。边差分：把边权记到儿子上，令 \(d_{u}\mathrm{+=x}\)，\(d_{v}\mathrm{+=x}\)，\(d_{lca}\mathrm{-=2x}\)，子树和即为边权。</p>
+<p class="para">差分与 DFS 序结合可以支持在线查询：把子树拍成区间，用树状数组维护区间加、单点查；路径加则转成四个单点修改。若同时要路径求和，需要树链剖分或 LCT，单靠差分不够。</p>
 <pre><code>void add_path(int u, int v, int x) {
     int w = lca(u, v);
     d[u] += x; d[v] += x;
-    d[w] -= x; if (fa[w]) d[fa[w]] -= x;
-                                      // 点差分
+    d[w] -= x; if (fa[w]) d[fa[w]] -= x; // 点差分
 }
+                                            // 子树求和
 void pushup(int u) {
-                                       // 子树求和
     for (int v : g[u]) if (v != fa[u]) {
-       pushup(v); d[u] += d[v];
+        pushup(v); d[u] += d[v];
     }
 }</code></pre>
-<p class="commentary">讲解树上差分把“路径加/点加”变成端点修改，最后一次DFS 前缀和还原。点差分：diff[u]++, diff[v]++, diff[lca]–, diff[parent(lca)]–；边差分：diff[u]++, diff[v]++,diff[lca]-=2。边差分把边权挂到深度较大的点上。</p>
-<p class="para">最后从叶子向根累加，得到每个点/边的覆盖次数。注意LCA 本身是否被算入，取决于题目是点权还是边权。</p>
+<p class="commentary">讲解树上差分把“路径加/点加”变成端点修改，最后一次 DFS 前缀和还原。点差分：diff[u]++, diff[v]++,diff[lca]–, diff[parent(lca)]–；边差分：diff[u]++, diff[v]++,diff[lca]-=2。边差分把边权挂到深度较大的点上。最后从叶子向根累加，得到每个点/边的覆盖次数。注意 LCA 本身是否被算入，取决于题目是点权还是边权。</p>
 <h3 class="section-title">21.5 树链剖分</h3>
-<p class="para">树链剖分按“重儿子”把树拆成若干条链：子树最大的儿子称为重儿子，连向它的边称为重边，其余为轻边。从根到任意点经过的轻边不超过O(log n) 条，因此任意路径被拆成O(log n) 段连续区间。把每条链按DFS 序放进线段树，路径修改与查询就变成O(log2 n) 次区间操作。</p>
-<p class="para">实现分两遍DFS：第一遍求子树大小与重儿子，第二遍优先走重儿子，分配dfn 与链顶top。路径操作时，若两点不在同一链，把top 较深的点跳到其父节点，并对[dfntop,dfnu] 做区间操作；同链后处理两点之间的区间。</p>
-<p class="para">树剖的常数比倍增LCA 大，但能维护路径上的可合并信息（和、最值、矩阵），是“树上路径修改+查询”的通用解法。若只需LCA，不必上树剖。</p>
+<p class="para">树链剖分按“重儿子”把树拆成若干条链：子树最大的儿子称为重儿子，连向它的边称为重边，其余为轻边。从根到任意点经过的轻边不超过 \(O(\mathrm{log} n)\)条，因此任意路径被拆成 \(O(\mathrm{log} n)\)段连续区间。把每条链按 DFS 序放进线段树，路径修改与查询就变成 \(O(\mathrm{log}^{2}n)\)次区间操作。</p>
+<p class="para">实现分两遍 DFS：第一遍求子树大小与重儿子，第二遍优先走重儿子，分配 dfn 与链顶 top。路径操作时，若两点不在同一链，把 top 较深的点跳到其父节点，并对[dfn\(_{top}\mathrm{,dfn}_{u}\)]做区间操作；同链后处理两点之间的区间。</p>
+<p class="para">树剖的常数比倍增 LCA 大，但能维护路径上的可合并信息（和、最值、矩阵），是“树上路径修改+查询”的通用解法。若只需 LCA，不必上树剖。</p>
 <pre><code>void path(int u, int v) {
     while (top[u] != top[v]) {
-       if (dep[top[u]] &lt; dep[top[v]]) swap(u, v);
-       seg.modify(1, dfn[top[u]], dfn[u]);
-       u = fa[top[u]];
+        if (dep[top[u]] &lt; dep[top[v]]) swap(u, v);
+        seg.modify(1, dfn[top[u]], dfn[u]);
+        u = fa[top[u]];
     }
     if (dep[u] &gt; dep[v]) swap(u, v);
     seg.modify(1, dfn[u], dfn[v]);
 }</code></pre>
-<p class="commentary">讲解树链剖分按“重儿子”把树分成若干条重链，保证每个点到根的路径最多经过O(log n) 条链。每条链在DFS 序上连续，于是路径查询/修改可以拆成若干段区间，用线段树维护。复杂度O(log2 n)。实现时要先求子树大小、重儿子，再分配dfn；查询时比较两条链顶的深度，深的先跳。注意边权下放到点后，LCA 的点权不能算进路径。</p>
+<p class="commentary">讲解树链剖分按“重儿子”把树分成若干条重链，保证每个点到根的路径最多经过 \(O(\mathrm{log} n)\)条链。每条链在 DFS 序上连续，于是路径查询/修改可以拆成若干段区间，用线段树维护。复杂度 \(O(\mathrm{log}^{2}n)\)。实现时要先求子树大小、重儿子，再分配 dfn；查询时比较两条链顶的深度，深的先跳。注意边权下放到点后，LCA 的点权不能算进路径。</p>
 <h3 class="section-title">21.6 支配树</h3>
-<p class="para">定义21.2 在有向图以r 为起点的DFS 树中，若从r 到v 的每条路径都经过u，称u 支配v。每个点v̸=r 的唯一“最近支配点”称为idom(v)，所有v→idom(v) 构成支配树。</p>
-<p class="para">取dfn 最小者。把v 挂到semiv 的桶里，用带权并查集查询路径上的最小semi，最后求出idom。复杂度O((n+m)α(n))，实现约六十行。</p>
+<p class="para">定义 21.2 在有向图以 r 为起点的 DFS 树中，若从 r 到 v 的每条路径都经过 u，称 u 支配 v。每个点v\(≠\)r 的唯一“最近支配点”称为 idom(v)，所有 v\(\to \mathrm{idom(v)}\)构成支配树。</p>
+<p class="para">取 dfn 最小者。把 v 挂到 semi\(v\) 的桶里，用带权并查集查询路径上的最小 semi，最后求出 idom。复杂度 O((n+m)\(\alpha \mathrm{(n))}\)，实现约六十行。</p>
 <p class="para">支配树的应用集中在“必经点”：从起点到终点的所有路径都经过哪些点、删除哪个点使终点不可达、编译器中的控制依赖分析。它与割点的区别在于有向且固定起点，不能混用。</p>
-<pre><code>// Lengauer–Tarjan 核心：按dfn 逆序处理
+<pre><code>// Lengauer–Tarjan 核心：按 dfn 逆序处理
 for (int i = timer; i &gt;= 2; --i) {
     int u = rev[i];
-    for (int v : pred[u]) {
-                                 // 所有指向u 的点
-       int w = find(v);
-       if (dfn[semi[w]] &lt; dfn[semi[u]]) semi[u] = semi[w];
+    for (int v : pred[u]) { // 所有指向u 的点
+        int w = find(v);
+        if (dfn[semi[w]] &lt; dfn[semi[u]]) semi[u] = semi[w];
     }
     bucket[semi[u]].push_back(u);
     link(fa[u], u);
     for (int v : bucket[fa[u]]) {
-       int w = find(v);
-       idom[v] = (semi[w] == semi[v]) ? semi[v] : w;
+        int w = find(v);
+        idom[v] = (semi[w] == semi[v]) ? semi[v] : w;
     }
     bucket[fa[u]].clear();
 }</code></pre>
-<p class="commentary">讲解支配树回答“从起点到某点必须经过哪些点”。在有向图中，若所有到v 的路径都经过u，则u 支配v；每个点最近的支配点构成一棵树。DAG 上可以用拓扑序+LCA 求；一般图用Lengauer–Tarjan 算法，借助DFS 树、半支配点和并查集。支配树常用于编译优化、程序必经点、网络关键节点。实现复杂，先确认题目是否只问DAG。</p>
+<p class="commentary">讲解支配树回答“从起点到某点必须经过哪些点”。在有向图中，若所有到 v 的路径都经过 u，则 u 支配 v；每个点最近的支配点构成一棵树。DAG 上可以用拓扑序+LCA 求；一般图用 Lengauer–Tarjan 算法1，借助 DFS 树、半支配点和并查集。支配树常用于编译优化、程序必经点、网络关键节点。实现复杂，先确认题目是否只问 DAG。</p>
 <p class="para">Lengauer–Tarjan 算法与支配树的应用见国家集训队论文《浅谈支配树及其应用》[44]。</p>
-<h3 class="section-title">21.7 动态树与Link-CutTree</h3>
-<p class="para">需要在线加边、删边、改点权、查路径时，静态的树剖不够用。LCT 用splay 维护“偏好路径”，每条路径是一棵辅助树，树与树之间用路径父亲连接。核心操作access(u) 把根到u 的路径变成一条偏好路径，其余操作都由它组合出来。</p>
-<p class="para">makeroot(u) 先access(u) 再splay(u)，然后翻转整棵splay 的左右儿子，使u 成为原树的根；findroot(u)沿最左儿子找；link(u,v) 先makeroot(u)，若findroot(v) 不同则令fa[u]=v；cut(u,v) 先makeroot(u)、ac-cess(v)，确认相邻后断开。所有操作均摊O(log n)。</p>
-<p class="para">LCT 的代码长、细节多，常见错误是pushdown 顺序与rev 标记的传递。写完后先用随机小数据与暴力对拍，再上大数据。</p>
+<h3 class="section-title">21.7 动态树与 Link-CutTree</h3>
+<p class="para">需要在线加边、删边、改点权、查路径时，静态的树剖不够用。LCT 用 splay 维护“偏好路径”，每条路径是一棵辅助树，树与树之间用路径父亲连接。核心操作 access(u)把根到 u 的路径变成一条偏好路径，其余操作都由它组合出来。</p>
+<p class="para">makeroot(u) 先 access(u) 再 splay(u)，然后翻转整棵 splay 的左右儿子，使 u 成为原树的根；findroot(u)沿最左儿子找；link(u,v)先 makeroot(u)，若 findroot(v)不同则令 fa[u]=v；cut(u,v)先 makeroot(u)、ac-cess(v)，确认相邻后断开。所有操作均摊 \(O(\mathrm{log} n)\)。</p>
+<p class="para">LCT 的代码长、细节多，常见错误是 pushdown 顺序与 rev 标记的传递。写完后先用随机小数据与暴力对拍，再上大数据。</p>
 <pre><code>void access(int x) {
     for (int y = 0; x; y = x, x = fa[x]) {
-       splay(x); ch[x][1] = y; pushup(x);
+        splay(x); ch[x][1] = y; pushup(x);
     }
 }</code></pre>
-<p class="para">Thomas Lengauer 与Robert Endre Tarjan，1979 年提出，用于支配树构造。</p>
+<p class="para">1Thomas Lengauer 与 Robert Endre Tarjan，1979 年提出，用于支配树构造。</p>
 <pre><code>void makeroot(int x) { access(x); splay(x); rev[x] ^= 1; }
 int findroot(int x) {
     access(x); splay(x);
@@ -164,17 +153,16 @@ void cut(int x, int y) {
     makeroot(x); access(y); splay(y);
     if (ch[y][0] == x &amp;&amp; !ch[x][1]) ch[y][0] = fa[x] = 0, pushup(y);
 }</code></pre>
-<p class="commentary">讲解LCT 用splay 维护“偏好路径”，支持动态加边、删边、换根、路径查询。核心操作是access(u)：把u 到根的路径变成一条偏好路径；makeroot 通过access+splay+ 翻转实现；link/cut 先makeroot 再连/断。</p>
-<p class="para">LCT 的复杂度是均摊O(log n)，但常数大、细节多。它适合边会变的树；若树结构静态，树剖更简单。</p>
+<p class="commentary">讲解 LCT 用 splay 维护“偏好路径”，支持动态加边、删边、换根、路径查询。核心操作是 access(u)：把u 到根的路径变成一条偏好路径；makeroot 通过 access+splay+翻转实现；link/cut 先 makeroot 再连/断。LCT 的复杂度是均摊 \(O(\mathrm{log} n)\)，但常数大、细节多。它适合边会变的树；若树结构静态，树剖更简单。</p>
 <p class="para">动态树的基本操作、access 与路径维护见国家集训队论文《动态树及其应用》[45]。</p>
 <h3 class="section-title">21.8 点分治与点分树</h3>
-<p class="para">树上路径计数如果对每个点都做一次DFS，复杂度O(n2)。点分治把树按重心递归拆开，使每一层规模减半，路径要么经过当前重心、要么完全落在某个子树里，前者当场统计，后者递归。</p>
-<p class="para">重心是删去后最大子树最小的点，可以用一次DFS 求出。统计“经过重心u 的路径”时，先算所有点到u 的距离，排序后双指针数出距离和≤K 的点对；再对每个子树内部做同样的统计并减去，因为这些路径不经过u。</p>
+<p class="para">树上路径计数如果对每个点都做一次 DFS，复杂度 O(\(n^{2})\)。点分治把树按重心递归拆开，使每一层规模减半，路径要么经过当前重心、要么完全落在某个子树里，前者当场统计，后者递归。</p>
+<p class="para">重心是删去后最大子树最小的点，可以用一次 DFS 求出。统计“经过重心 u 的路径”时，先算所有点到 u 的距离，排序后双指针数出距离和\(\le \mathrm{K}\)的点对；再对每个子树内部做同样的统计并减去，因为这些路径不经过 u。</p>
 <pre><code>void getroot(int u, int p, int tot, int &amp;rt) {
     siz[u] = 1; int mx = 0;
     for (int v : g[u]) if (v != p &amp;&amp; !vis[v]) {
-       getroot(v, u, tot, rt); siz[u] += siz[v];
-       mx = max(mx, siz[v]);
+        getroot(v, u, tot, rt); siz[u] += siz[v];
+        mx = max(mx, siz[v]);
     }
     mx = max(mx, tot - siz[u]);
     if (mx &lt; best) best = mx, rt = u;
@@ -182,184 +170,152 @@ void cut(int x, int y) {
 void solve(int u) {
     vis[u] = 1; calc(u, 0, 1);
     for (int v : g[u]) if (!vis[v]) {
-       calc(v, w(u, v), -1);
-       best = INF; getroot(v, u, siz[v], rt); solve(rt);
+        calc(v, w(u, v), -1);
+        best = INF; getroot(v, u, siz[v], rt); solve(rt);
     }
 }</code></pre>
-<p class="para">calc(u, d, sign) 负责收集子树内到u 距离为d 的点、排序、双指针计数，再乘sign 加到答案；sign=-1就是容斥减去同一子树内的路径。距离要开long long，K 可能很大；vis 标记的是“已经被选为重心”的点，递归时不再进入。</p>
-<p class="para">复杂度：每层O(n log n)（排序）或O(n)（桶/双指针），共O(log n) 层，总O(n log2 n)；若用归并或基数排序可降到O(n log n)。点分树把重心按递归顺序连成一棵树，支持“动态修改点权、查询到某点距离≤K 的权值和”，每个点只挂在O(log n) 个重心上。</p>
-<p class="para">例链1-2-⋯-n：重心把链分成两半，递归深度O(log n)；每层统计跨重心路径时排序O(n log n)，总O(n log2 n)。菊花图的重心是中心，递归一层就结束。</p>
-<p class="para">常见错误：重心求完后没有用新的子树大小；统计时把“经过重心的路径”和“同一子树内的路径”重复计算；递归时vis 置得太早/太晚；K 小于0 时没有直接返回。先用链、菊花、二叉树对拍。</p>
-<p class="commentary">讲解点分治每次找到当前树的重心，处理经过重心的路径，再递归处理各子树。因为每层子树大小减半，总复杂度O(n log n)。处理路径时常用“到重心的距离+ 容斥”：先算所有点对的贡献，再减去同一子树内部的贡献。点分树把重心按递归关系连成一棵树，支持动态修改/查询；每个点在点分树上的深度是O(log n)。</p>
-<p class="para">注意递归时要标记已删除的重心。</p>
+<p class="para">calc(u, d, sign)负责收集子树内到 u 距离为 d 的点、排序、双指针计数，再乘 sign 加到答案；sign=-1就是容斥减去同一子树内的路径。距离要开 long long，K 可能很大；vis 标记的是“已经被选为重心”的点，递归时不再进入。</p>
+<p class="para">复杂度：每层 \(O(n\mathrm{log} n)\)（排序）或 \(O(n)\)（桶/双指针），共 \(O(\mathrm{log} n)\)层，总 \(O(n\mathrm{log}^{2}n)\)；若用归并或基数排序可降到 \(O(n\mathrm{log} n)\)。点分树把重心按递归顺序连成一棵树，支持“动态修改点权、查询到某点距离\(\le \mathrm{K}\)的权值和”，每个点只挂在 \(O(\mathrm{log} n)\)个重心上。</p>
+<p class="para">例链 1-2-⋯-n：重心把链分成两半，递归深度 \(O(\mathrm{log} n)\)；每层统计跨重心路径时排序 \(O(n\mathrm{log} n)\)，总\(O(n\mathrm{log}^{2}n)\)。菊花图的重心是中心，递归一层就结束。</p>
+<p class="para">常见错误：重心求完后没有用新的子树大小；统计时把“经过重心的路径”和“同一子树内的路径”重复计算；递归时 vis 置得太早/太晚；K 小于 0 时没有直接返回。先用链、菊花、二叉树对拍。</p>
+<p class="commentary">讲解点分治每次找到当前树的重心，处理经过重心的路径，再递归处理各子树。因为每层子树大小减半，总复杂度 \(O(n\mathrm{log} n)\)。处理路径时常用“到重心的距离+ 容斥”：先算所有点对的贡献，再减去同一子树内部的贡献。点分树把重心按递归关系连成一棵树，支持动态修改/查询；每个点在点分树上的深度是 \(O(\mathrm{log} n)\)。注意递归时要标记已删除的重心。</p>
 <p class="para">点分治与树分治在路径问题中的应用见国家集训队论文《分治算法在树的路径问题中的应用》[46]。</p>
 <h3 class="section-title">21.9 边分治与三度化</h3>
-<p class="para">点分治按“点”把树拆开，边分治按“边”拆开：每次选一条边，使删去它后两侧较大的连通块最小（重心边），分别处理两侧，再处理跨过这条边的路径，递归下去。选重心边保证每层规模减半，复杂度O(n log n)。</p>
-<p class="para">边分治的实现难点在于节点度数：如果树是一个菊花，每次删一条边只削掉一个叶子，递归深度退化成O(n)，总复杂度变成O(n2)。解决办法是三度化：把每个度数大于3 的点拆成若干虚点，用权值为0 的边串起来，使每个点的度数不超过3。虚点只用于连接，不参与答案统计。三度化后结点数不超过2n，边分治的复杂度才稳定在O(n log n)。</p>
+<p class="para">点分治按“点”把树拆开，边分治按“边”拆开：每次选一条边，使删去它后两侧较大的连通块最小（重心边），分别处理两侧，再处理跨过这条边的路径，递归下去。选重心边保证每层规模减半，复杂度 \(O(n\mathrm{log} n)\)。</p>
+<p class="para">边分治的实现难点在于节点度数：如果树是一个菊花，每次删一条边只削掉一个叶子，递归深度退化成\(O(n)\)，总复杂度变成 \(O(n^{2})\)。解决办法是三度化：把每个度数大于 3 的点拆成若干虚点，用权值为 0 的边串起来，使每个点的度数不超过 3。虚点只用于连接，不参与答案统计。三度化后结点数不超过 \(2n\)，边分治的复杂度才稳定在 \(O(n\mathrm{log} n)\)。</p>
 <pre><code>int sz[N], head[N], nxt[E], to[E], w[E], ecnt = 1;
 bool ban[E];
 void getsz(int u, int fa) {
     sz[u] = 1;
     for (int i = head[u]; i; i = nxt[i]) {
-       int v = to[i];
-       if (v == fa || ban[i]) continue;
-       getsz(v, u); sz[u] += sz[v];
+        int v = to[i];
+        if (v == fa || ban[i]) continue;
+        getsz(v, u); sz[u] += sz[v];
     }
 }
 int all, best, ce;
 void findedge(int u, int fa) {
     for (int i = head[u]; i; i = nxt[i]) {
-       int v = to[i];
-       if (v == fa || ban[i]) continue;
-       int s = sz[v];
-       if (max(s, all - s) &lt; best) { best = max(s, all - s); ce = i; }
-       findedge(v, u);
+        int v = to[i];
+        if (v == fa || ban[i]) continue;
+        int s = sz[v];
+        if (max(s, all - s) &lt; best) { best = max(s, all - s); ce = i; }
+        findedge(v, u);
     }
 }</code></pre>
-<p class="para">找到重心边后，把这条边与它的反向边标记为不可走，从两端分别收集路径信息，统计“跨过这条边”的答案，再对两侧递归。跨边统计通常把一侧的距离排序，另一侧用双指针或二分查配对，单层O(s log s)，总O(n log2 n)；若距离值域小，可以用桶做到单层O(s)。</p>
-<p class="para">边分治与点分治的取舍：点分治每层要减去“同一子树内”的重复计数，边分治天然分成两半，不需要容斥，常数更小；但边分治必须三度化，建图过程较繁琐，而且只适合“路径统计”这类可以按边切开的问题。路径计数、距离为k 的点对、路径异或和这类题两者都能做，边分治往往更快；涉及子树信息的题（如子树内颜色数）只能用点分治或DSU on tree。</p>
-<p class="example">例21.3（距离为k 的点对）给定带权树，统计距离恰为k 的点对。边分治每层从重心边两侧收集所有点的距离，一侧排序后对另一侧二分查k −d，累加后递归；三度化保证层数O(log n)。</p>
-<p class="commentary">讲解三度化的常见写法是：对每个点，把它原来的儿子依次接到一条虚点链上，链上相邻点用0 权边连接，最后一个虚点接原儿子。注意虚点的sz 要计入规模（否则重心边选偏），但统计答案时不能把虚点当成真实结点。边分治删除边时要同时标记正向与反向（ban[i] 与ban[i^1]），只标一个方向会让DFS 绕回来。最后，边分治的递归入口是“边的两个端点”，不是单个点，写递归时不应把参数搞混。</p>
+<p class="para">找到重心边后，把这条边与它的反向边标记为不可走，从两端分别收集路径信息，统计“跨过这条边”的答案，再对两侧递归。跨边统计通常把一侧的距离排序，另一侧用双指针或二分查配对，单层 \(O(s\mathrm{log} s)\)，总 \(O(n\mathrm{log}^{2}n)\)；若距离值域小，可以用桶做到单层 \(O(s)\)。</p>
+<p class="para">边分治与点分治的取舍：点分治每层要减去“同一子树内”的重复计数，边分治天然分成两半，不需要容斥，常数更小；但边分治必须三度化，建图过程较繁琐，而且只适合“路径统计”这类可以按边切开的问题。路径计数、距离为 \(k\) 的点对、路径异或和这类题两者都能做，边分治往往更快；涉及子树信息的题（如子树内颜色数）只能用点分治或 DSU on tree。</p>
+<p class="example">例 21.3（距离为 \(k\) 的点对）给定带权树，统计距离恰为 \(k\) 的点对。边分治每层从重心边两侧收集所有点的距离，一侧排序后对另一侧二分查 \(k -d\)，累加后递归；三度化保证层数 \(O(\mathrm{log} n)\)。</p>
+<p class="commentary">讲解三度化的常见写法是：对每个点，把它原来的儿子依次接到一条虚点链上，链上相邻点用 0 权边连接，最后一个虚点接原儿子。注意虚点的 \(sz\) 要计入规模（否则重心边选偏），但统计答案时不能把虚点当成真实结点。边分治删除边时要同时标记正向与反向（ban[i]与 ban[i^1]），只标一个方向会让 DFS 绕回来。最后，边分治的递归入口是“边的两个端点”，不是单个点，写递归时不应把参数搞混。</p>
 <h3 class="section-title">21.10 树上分块与根号分治</h3>
-<p class="para">序列上的分块靠“下标连续”切段，树上没有天然的顺序，需要人为构造块。最常用的是王室联邦分块：</p>
-<p class="para">DFS 时维护一个栈，回溯到一个点时，若从进入该子树起栈里新增的点数达到B，就把这些点弹出来组成一块，并把当前点记为这一块的“省会”。</p>
+<p class="para">序列上的分块靠“下标连续”切段，树上没有天然的顺序，需要人为构造块。最常用的是王室联邦分块：DFS 时维护一个栈，回溯到一个点时，若从进入该子树起栈里新增的点数达到 \(B\)，就把这些点弹出来组成一块，并把当前点记为这一块的“省会”。</p>
 <pre><code>int stk[N], top, B, cnt, bel[N], cap[N];
 void dfs(int u, int fa) {
     int bot = top;
     for (int v : g[u]) if (v != fa) {
-       dfs(v, u);
-       if (top - bot &gt;= B) {
-           cap[++cnt] = u;
-           while (top &gt; bot) bel[stk[--top]] = cnt;
-       }
+        dfs(v, u);
+        if (top - bot &gt;= B) {
+            cap[++cnt] = u;
+            while (top &gt; bot) bel[stk[--top]] = cnt;
+        }
     }
     stk[top++] = u;
 }
 // 调用结束后若栈非空：全部归入最后一块，cap[++cnt] = 根</code></pre>
-<p class="para">这样每块的大小落在[B, 3B] 内，块数O(n/B)，且有一个关键性质：同一块内的任意点走到省会，路径只经过本块与祖先块，不会绕到别的块里。树上莫队依靠这条性质把路径拆成“块内移动+ 跨块跳转”，块大小取√n 时总复杂度O(n√n)。块状树则利用省会预处理“块内每个点到省会的答案”，查询时整块整块地跳。</p>
-<p class="para">树上根号分治的另一半是度数分治。设阈值B = √m，度数不小于B 的点称为重点，至多2m/B 个；其余为轻点。对重点预处理它到所有点的距离（每次O(n)，总数O(n√m)），回答涉及重点的询问时直接查表；涉及轻点的询问则暴力枚举它的邻居（不超过B 个）。修改与查询的代价被摊到O(√m)。</p>
-<p class="list-item">• 路径查询：把“到u 的距离”按重点/轻点分开维护，改一个点时只更新重点的表，查询时枚举轻点邻居。</p>
-<p class="list-item">• 动态图上的连通性、最短路：按操作数分块，每块内把“不常改”的部分预处理，块末统一重构。</p>
-<p class="list-item">• 树上莫队：按王室联邦的块给询问排序，块大小取√n；带修时块大小取n2/3，再加上时间维。</p>
-<p class="para">典型题目：P6177 Count on a tree II（树上莫队+ bitset 统计颜色）、CF 342E Xenia and Tree（修改点染色、查询最近染色点，按√n 重构并多源BFS）、P5305 旧词（按深度分块的树上统计）。</p>
-<p class="commentary">讲解王室联邦分块的关键是“弹栈的时机”：必须在子树处理完、回到u 时弹，不是进入时；否则同一块会横跨两棵子树，路径性质就不成立。最后剩下的点不足B 个，直接并入最后一块，不应单独成块，单独成块会让块数上界失效。度数分治的阈值不应死记√m，按“预处理O(n) 的次数× 单次代价”与“暴力枚举的代价”平衡来取，实测常在</p>
-<div class="formula-block">
-<p class="formula-line">√</p>
-</div>
-<p class="para">2m 附近。</p>
-<p class="example">例21.4（静态路径异或和）给定n 个点的树与点权，多次询问“u 到根路径上的异或和”，强制在线。</p>
-<p class="para">按深度每B 层分一块，预处理jump[u]（向上B 级祖先）与sx[u]（u 及其向上B −1 个祖先，共B个点的异或和）。询问时先整块跳，每次跳B 层；最后不足B 层逐点走。单次O(n/B + B)，取B = √n（代码里记作BS，避免与王室联邦分块的B 重名）。</p>
-<pre><code>const int BS = 320;
-                               // 实际取sqrt(n)
+<p class="para">这样每块的大小落在\([B, 3B]\)内，块数 \(O(n/B)\)，且有一个关键性质：同一块内的任意点走到省会，路径只经过本块与祖先块，不会绕到别的块里。树上莫队依靠这条性质把路径拆成“块内移动+跨块跳转”，块大小取\(\surd n\) 时总复杂度 \(O(n\surd n)\)。块状树则利用省会预处理“块内每个点到省会的答案”，查询时整块整块地跳。</p>
+<p class="para">树上根号分治的另一半是度数分治。设阈值 \(B=\surd m\)，度数不小于 \(B\) 的点称为重点，至多 \(2m/B\) 个；其余为轻点。对重点预处理它到所有点的距离（每次 \(O(n)\)，总数 \(O(n\surd m)\)），回答涉及重点的询问时直接查表；涉及轻点的询问则暴力枚举它的邻居（不超过 \(B\) 个）。修改与查询的代价被摊到 \(O(\surd m)\)。</p>
+<p class="list-item">•路径查询：把“到 \(u\) 的距离”按重点/轻点分开维护，改一个点时只更新重点的表，查询时枚举轻点邻居。</p>
+<p class="list-item">•动态图上的连通性、最短路：按操作数分块，每块内把“不常改”的部分预处理，块末统一重构。</p>
+<p class="list-item">•树上莫队：按王室联邦的块给询问排序，块大小取\(\surd n\)；带修时块大小取 \(n^{2/3}\)，再加上时间维。</p>
+<p class="para">典型题目：P6177 Count on a tree II（树上莫队+ bitset 统计颜色）、CF 342E Xenia and Tree（修改点染色、查询最近染色点，按\(\surd n\) 重构并多源 BFS）、P5305 旧词（按深度分块的树上统计）。</p>
+<p class="commentary">讲解王室联邦分块的关键是“弹栈的时机”：必须在子树处理完、回到 \(u\) 时弹，不是进入时；否则同一块会横跨两棵子树，路径性质就不成立。最后剩下的点不足 \(B\) 个，直接并入最后一块，不应单独成块，单独成块会让块数上界失效。度数分治的阈值不应死记\(\surd m\)，按“预处理 \(O(n)\)的次数×单次代价”与“暴</p>
+<div class="formula-block">\[ \surd  \]</div>
+<p class="para">力枚举的代价”平衡来取，实测常在 \(2m\) 附近。</p>
+<p class="example">例 21.4（静态路径异或和）给定 \(n\) 个点的树与点权，多次询问“\(u\) 到根路径上的异或和”，强制在线。</p>
+<p class="para">按深度每 \(B\) 层分一块，预处理 jump[u]（向上 \(B\) 级祖先）与 sx[u]（\(u\) 及其向上 \(B -1\) 个祖先，共 \(B\)个点的异或和）。询问时先整块跳，每次跳 \(B\) 层；最后不足 \(B\) 层逐点走。单次 \(O(n/B + B)\)，取 \(B=\surd n\)（代码里记作 BS，避免与王室联邦分块的 B 重名）。</p>
+<pre><code>                                   // 实际取 sqrt(n)
+const int BS = 320;
 int par[N], dep[N], jump[N], sx[N], val[N];
 void dfs(int u, int fa, int d) {
     par[u] = fa; dep[u] = d; jump[u] = 0; sx[u] = 0;
     if (d &gt;= BS) {
-       int x = u;
-       for (int i = 0; i &lt; BS; i++) x = par[x];
-       jump[u] = x;
-       x = u;
-       for (int i = 0; i &lt; BS; i++) { sx[u] ^= val[x]; x = par[x]; }
+        int x = u;
+        for (int i = 0; i &lt; BS; i++) x = par[x];
+        jump[u] = x;
+        x = u;
+        for (int i = 0; i &lt; BS; i++) { sx[u] ^= val[x]; x = par[x]; }
     }
     for (int v : g[u]) if (v != fa) dfs(v, u, d + 1);
 }
 int xor_root(int u) {
-    int res = 0;</code></pre>
-<pre><code>    while (u &amp;&amp; dep[u] &gt;= BS) { res ^= sx[u]; u = jump[u]; }
+    int res = 0;
+    while (u &amp;&amp; dep[u] &gt;= BS) { res ^= sx[u]; u = jump[u]; }
     while (u) { res ^= val[u]; u = par[u]; }
     return res;
 }</code></pre>
-<p class="commentary">讲解sx[u] 的定义要前后一致：这里取“u 及其向上B −1 个祖先”共B 个点，跳到jump[u] 后正好接上、不重不漏；若定义成“不含u”或“含第B 个祖先”，边界会差一个点，链上的答案就会错。B 不应写死320，按√n 取，长链与菊花上都不会退化。</p>
+<p class="commentary">讲解 sx[u]的定义要前后一致：这里取“\(u\) 及其向上 \(B -1\) 个祖先”共 \(B\) 个点，跳到 jump[u]后正好接上、不重不漏；若定义成“不含 \(u\)”或“含第 \(B\) 个祖先”，边界会差一个点，链上的答案就会错。\(B\) 不应写死 320，按\(\surd n\) 取，长链与菊花上都不会退化。</p>
 <h4 class="subsection-title">习题</h4>
-<p class="list-item">1. 证明王室联邦分块中每块大小介于B 与3B 之间，并说明块数为什么是O(n/B)。</p>
-<p class="list-item">2. 用度数分治设计一个结构，支持“单点改颜色、查询与u 相邻的染色点个数”，要求修改O(1)、查询O(√m)。</p>
-<p class="list-item">3. 说明树上莫队为什么把块大小取n2/3 ，不是√n。</p>
+<p class="list-item">1.证明王室联邦分块中每块大小介于 \(B\) 与 \(3B\) 之间，并说明块数为什么是 \(O(n/B)\)。</p>
+<p class="list-item">2.用度数分治设计一个结构，支持“单点改颜色、查询与 \(u\) 相邻的染色点个数”，要求修改 \(O(1)\)、查询</p>
+<div class="formula-block">\[ O(\surd m)。 \]</div>
+<p class="list-item">3.说明树上莫队为什么把块大小取 \(n^{2/3}\)，不是\(\surd n\)。</p>
 <p class="para">树分块的构建算法及其应用见国家集训队论文《浅谈一类树分块的构建算法及其应用》[47]。</p>
 <h3 class="section-title">21.11 DSU on tree：树上启发式合并</h3>
 <h4 class="subsection-title">21.11.1 问题模型与标准模板</h4>
-<p class="para">给一棵有根树，每个点带颜色或权值。询问通常挂在节点u 上，询问子树u 内的一种统计量：出现次数最多的颜色及编号和、不同颜色数、指定深度的字符奇偶性、指定深度的不同名字数等。这类问题的共同点是：统计量不能直接从儿子的答案O(1) 合并（例如“出现次数最多的颜色”需要跨颜色比较），但可以维护一套全局数据结构，支持“加入一个点、删除一个点”。</p>
-<p class="para">先约定两个量：size[u] 是子树大小；heavy[u] 是size 最大的儿子（重儿子），其余儿子为轻儿子。再把树按先序遍历拍平成tin/tout 与euler 数组，使子树对应一段连续区间，于是“把一棵子树的点全部加入/删除”可以用一个循环完成。</p>
+<p class="para">给一棵有根树，每个点带颜色或权值。询问通常挂在节点 \(u\) 上，询问子树 \(u\) 内的一种统计量：出现次数最多的颜色及编号和、不同颜色数、指定深度的字符奇偶性、指定深度的不同名字数等。这类问题的共同点是：统计量不能直接从儿子的答案 \(O(1)\)合并（例如“出现次数最多的颜色”需要跨颜色比较），但可以维护一套全局数据结构，支持“加入一个点、删除一个点”。</p>
+<p class="para">先约定两个量：\(size[u]\)是子树大小；\(heavy[u]\)是 \(size\) 最大的儿子（重儿子），其余儿子为轻儿子。再把树按先序遍历拍平成 \(tin/tout\) 与 \(euler\) 数组，使子树对应一段连续区间，于是“把一棵子树的点全部加入/删除”可以用一个循环完成。</p>
 <pre><code>void add_subtree(int u, int delta) {
     for (int i = tin[u]; i &lt;= tout[u]; ++i)
-       add_node(euler[i], delta);
+        add_node(euler[i], delta);
 }
 
 void dfs(int u, int p, bool keep) {
     for (int v : g[u])
-       if (v != p &amp;&amp; v != heavy[u])
-           dfs(v, u, false);
-                                  // 轻儿子：算完清空
+        if (v != p &amp;&amp; v != heavy[u])
+            dfs(v, u, false); // 轻儿子：算完清空
     if (heavy[u])
-       dfs(heavy[u], u, true);
-                                  // 重儿子：保留贡献
+        dfs(heavy[u], u, true); // 重儿子：保留贡献
     for (int v : g[u])
-       if (v != p &amp;&amp; v != heavy[u])
-           add_subtree(v, +1);
-                                  // 把轻子树补回来
+        if (v != p &amp;&amp; v != heavy[u])
+            add_subtree(v, +1); // 把轻子树补回来
+                                       // 加上自己
     add_node(u, +1);
-                                  // 加上自己
+                                       // 此时全局结构 = 子树 u
     answer_queries(u);
-                                  // 此时全局结构= 子树u
     if (!keep)
-       add_subtree(u, -1);
-                                  // 整棵子树清空
+        add_subtree(u, -1); // 整棵子树清空
 }</code></pre>
-<p class="para">其中add_node(x, delta) 负责把点x 加入或移出全局统计结构，answer_queries(u) 在状态完整时回答挂在u 上的所有询问。keep=true 表示返回后保留这棵子树对全局结构的贡献，keep=false 表示返回后清空。</p>
+<p class="para">其中 add_node(x, delta)负责把点 \(x\) 加入或移出全局统计结构，answer_queries(u)在状态完整时回答挂在 \(u\) 上的所有询问。keep=true 表示返回后保留这棵子树对全局结构的贡献，keep=false 表示返回后清空。</p>
 <h4 class="subsection-title">21.11.2 正确性与摊还证明</h4>
-<p class="para">归纳不变量：调用dfs(u,p,keep) 时，全局结构不含子树u 中的点；返回时，若keep=true，全局结构恰好包含子树u 的全部点；若keep=false，全局结构恢复为空。</p>
-<p class="para">证明按树归纳。轻儿子调用keep=false，返回时按其不变量已清空；重儿子调用keep=true，返回时保留重子树；随后把每个轻子树整棵补入，再加上u，此时正好得到子树u 的全部点。keep=false 时最后一步把整棵子树删除，恢复为空。注意删除必须是整棵子树u，只删u 会留下轻子树的残留。</p>
-<p class="para">复杂度来自“每条轻边使子树大小至少减半”。设x 为任意节点，根到x 的路径上轻边不超过⌊log2 n⌋条。节点x 被加入/删除的时机有三类：自己所在调用中加一次；每个轻边祖先的轻子树批量加入时再加一次；对应的清空时再删除一次。因此每个节点被扫描O(log n) 次，总操作数O(n log n)。若单次add_node的代价是T，总时间为O(n log n · T)；询问q 个，每个在状态完整时回答，总询问时间O(q)。常见情况：</p>
-<p class="list-item">• 维护颜色计数、频率桶、最值：T = O(1)，总时间O(n log n)；</p>
-<p class="list-item">• 维护map/set 等有序容器：T = O(log n)，总时间O(n log2 n)；</p>
-<p class="list-item">• 维护线性基、凸包等结构：总时间再乘对应的单次维护代价。</p>
-<p class="para">空间只需O(n + q) 加全局统计结构；不需要为每个子树保存一份容器，这也是它比“每棵子树建一个map”的写法省内存的地方。退化情形也值得检查：菊花图以叶子为根时，中心是重儿子，其余叶子处理完立即删除，总时间O(n)；链上每个点只有一个儿子，全部保留，也是O(n)。</p>
+<p class="para">归纳不变量：调用 dfs(u,p,keep)时，全局结构不含子树 \(u\) 中的点；返回时，若 keep=true，全局结构恰好包含子树 \(u\) 的全部点；若 keep=false，全局结构恢复为空。</p>
+<p class="para">证明按树归纳。轻儿子调用 keep=false，返回时按其不变量已清空；重儿子调用 keep=true，返回时保留重子树；随后把每个轻子树整棵补入，再加上 \(u\)，此时正好得到子树 \(u\) 的全部点。keep=false 时最后一步把整棵子树删除，恢复为空。注意删除必须是整棵子树 \(u\)，只删 \(u\) 会留下轻子树的残留。</p>
+<p class="para">复杂度来自“每条轻边使子树大小至少减半”。设 \(x\) 为任意节点，根到 \(x\) 的路径上轻边不超过\(\lfloor \mathrm{log}_{2} n\rfloor \)条。节点 \(x\) 被加入/删除的时机有三类：自己所在调用中加一次；每个轻边祖先的轻子树批量加入时再加一次；对应的清空时再删除一次。因此每个节点被扫描 \(O(\mathrm{log} n)\)次，总操作数 \(O(n\mathrm{log} n)\)。若单次 add_node的代价是 \(T\) ，总时间为 \(O(n\mathrm{log} n \cdot  T)\)；询问 \(q\) 个，每个在状态完整时回答，总询问时间 \(O(q)\)。常见情况：</p>
+<p class="list-item">•维护颜色计数、频率桶、最值：\(T= O(1)\)，总时间 \(O(n\mathrm{log} n)\)；</p>
+<p class="list-item">•维护 map/set 等有序容器：\(T= O(\mathrm{log} n)\)，总时间 \(O(n\mathrm{log}^{2}n)\)；</p>
+<p class="list-item">•维护线性基、凸包等结构：总时间再乘对应的单次维护代价。</p>
+<p class="para">空间只需 \(O(n + q)\)加全局统计结构；不需要为每个子树保存一份容器，这也是它比“每棵子树建一个map”的写法省内存的地方。退化情形也值得检查：菊花图以叶子为根时，中心是重儿子，其余叶子处理完立即删除，总时间 \(O(n)\)；链上每个点只有一个儿子，全部保留，也是 \(O(n)\)。</p>
 <h4 class="subsection-title">21.11.3 经典题型与维护要点</h4>
-<p class="list-item">1. CF600E Lomsat gelral：求每个子树内出现次数最多的颜色编号之和。维护cnt[color]、sumFreq[f]（出现次数恰为f 的颜色编号之和）与当前最大频率mx。加入颜色c：若原频率为f，把c 从sumFreq[f]移到sumFreq[f+1]，并更新mx=max(mx,f+1)；删除时反向操作，若sumFreq[mx]==0 就把mx 向下退到非空桶。答案就是sumFreq[mx]。注意颜色编号和可达1010 量级，必须用long long。</p>
-<p class="list-item">2. CF570D Tree Requests：每个询问(v, h) 问子树v 中深度为h 的节点字符能否重排成回文。按深度维护26 位奇偶掩码，加入或删除一个节点就是异或对应的字符位；回答时判断该深度掩码的popcount是否不超过1。这一题的关键是“加入与删除完全对称”，因为异或两次会复原。</p>
-<p class="list-item">3. CF208E Blood Cousins：询问u 的k 级祖先v 的子树中，与u 深度相同的节点数（不含v 自己）。先用倍增找到v，再维护当前子树各深度的节点数，查询cntDepth[depth[u]]。注意同一组(v, h) 的多个询问共用同一个答案，别把计数重复累加。</p>
-<p class="list-item">4. CF246E Blood Cousins Return：询问某节点子树中指定深度的不同名字数。按深度维护每个名字的出现次数，只有从0 变成1 时才把名字计入“不同名字数”；删除时从1 变成0 才减去。不能直接按出现次数累加，否则同一个名字会被重复计数。</p>
-<p class="list-item">5. CF1009F Dominant Indices：求每个子树中出现次数最多的深度（出现次数相同时取深度最小者）。这是“深度”特化的问题，用长链剖分可以在O(n) 时间内完成；用DSU on tree 是O(n log n)，数据范围大时可以进一步换长链剖分。</p>
+<p class="list-item">1. CF600E Lomsat gelral：求每个子树内出现次数最多的颜色编号之和。维护 cnt[color]、sumFreq[f]（出现次数恰为 \(f\) 的颜色编号之和）与当前最大频率 mx。加入颜色 \(c\)：若原频率为 \(f\)，把 \(c\) 从 sumFreq[f]移到 sumFreq[f+1]，并更新 mx=max(mx,f+1)；删除时反向操作，若 sumFreq[mx]==0 就把 mx 向下退到非空桶。答案就是 sumFreq[mx]。注意颜色编号和可达 \(10^{10}\)量级，必须用 long long。</p>
+<p class="list-item">2. CF570D Tree Requests：每个询问\((v, h)\)问子树 \(v\) 中深度为 \(h\) 的节点字符能否重排成回文。按深度维护 26 位奇偶掩码，加入或删除一个节点就是异或对应的字符位；回答时判断该深度掩码的 popcount是否不超过 1。这一题的关键是“加入与删除完全对称”，因为异或两次会复原。</p>
+<p class="list-item">3. CF208E Blood Cousins：询问 \(u\) 的 \(k\) 级祖先 \(v\) 的子树中，与 \(u\) 深度相同的节点数（不含 \(v\) 自己）。先用倍增找到 \(v\)，再维护当前子树各深度的节点数，查询 cntDepth[depth[u]]。注意同一组\((v, h)\)的多个询问共用同一个答案，别把计数重复累加。</p>
+<p class="list-item">4. CF246E Blood Cousins Return：询问某节点子树中指定深度的不同名字数。按深度维护每个名字的出现次数，只有从 0 变成 1 时才把名字计入“不同名字数”；删除时从 1 变成 0 才减去。不能直接按出现次数累加，否则同一个名字会被重复计数。</p>
+<p class="list-item">5. CF1009F Dominant Indices：求每个子树中出现次数最多的深度（出现次数相同时取深度最小者）。这是“深度”特化的问题，用长链剖分可以在 \(O(n)\)时间内完成；用 DSU on tree 是 \(O(n\mathrm{log} n)\)，数据范围大时可以进一步换长链剖分。</p>
 <h4 class="subsection-title">21.11.4 与相邻技术的对照</h4>
-<div class="table-block" role="group" aria-label="技术适用问题复杂度关键差别">
-<p class="table-caption">技术适用问题复杂度关键差别</p>
-<p class="table-row">DSU on tree 子树离线查询，全局统计可</p>
-<p class="table-row">加可删</p>
-<p class="table-row">O(n log n · T)共用一套全局状态，必须支持撤销</p>
-<p class="table-row">small-to-large</p>
-<p class="table-row">合并</p>
-<p class="table-row">子树信息能合并为容器</p>
-<p class="table-row">（map/set）</p>
-<p class="table-row">元素移动</p>
-<p class="table-row">O(n log n)；set 插</p>
-<p class="table-row">入再乘log n</p>
-<p class="table-row">自底向上合并到最大容器，不需要删</p>
-<p class="table-row">除</p>
-<p class="table-row">线段树合并值域统计、最值、计数通常O(n log V )动态线段树按值域合并，适合大值域</p>
-<p class="table-row">长链剖分深度相关的DP/统计部分问题O(n)按最深儿子选重儿子，不是按子树大</p>
-<p class="table-row">小</p>
-<p class="table-row">树上莫队路径查询（也可子树） O((n + q)√n)Euler 2n 序列+ 区间翻转，能处理路</p>
-<p class="table-row">径端点变化</p>
-</div>
-<p class="para">表中的T 是单次加入/删除一个节点维护统计量的代价。不要把DSU on tree 和并查集（Disjoint Set Union）混为一谈：名字里的DSU 只是历史称呼，算法主体是重的子树保留、轻的子树重做，没有find/union。</p>
+<div class="table-block"><table class="post-table"><tr><th>技术</th><th>适用问题</th><th>复杂度</th><th>关键差别</th></tr><tr><td>DSU on tree</td><td>子树离线查询，全局统计可加可删</td><td>\(O(n\mathrm{log} n \cdot  T)\)</td><td>共用一套全局状态，必须支持撤销</td></tr><tr><td>small-to-large</td><td>子树信息能合并为容器</td><td>元素移动</td><td>自底向上合并到最大容器，不需要删</td></tr><tr><td>合并</td><td>（map/set）</td><td>\(O(n\mathrm{log} n)\)；set 插入再乘 log\( n\)</td><td>除</td></tr><tr><td>线段树合并</td><td>值域统计、最值、计数</td><td>通常 \(O(n\mathrm{log} V )\)</td><td>动态线段树按值域合并，适合大值域</td></tr><tr><td>长链剖分</td><td>深度相关的 DP/统计</td><td>部分问题 \(O(n)\)\(\surd \)</td><td>按最深儿子选重儿子，不是按子树大小</td></tr><tr><td>树上莫队</td><td>路径查询（也可子树）</td><td>\(O((n + q)\surd n)\)</td><td>Euler 2n 序列+区间翻转，能处理路径端点变化</td></tr></table></div>
+<p class="para">表中的 \(T\) 是单次加入/删除一个节点维护统计量的代价。不要把 DSU on tree 和并查集（Disjoint Set Union）混为一谈：名字里的 DSU 只是历史称呼，算法主体是重的子树保留、轻的子树重做，没有 find/union。</p>
 <h4 class="subsection-title">21.11.5 易错点</h4>
-<p class="list-item">1. 递归深度：n = 105 的链可能让递归栈溢出。OI 中应改显式栈，或确认评测平台的栈空间；不要假设本地能过就安全。</p>
-<p class="list-item">2. 重儿子必须按子树大小选，不是按高度、不是按颜色数；按深度选重儿子的是长链剖分。</p>
+<p class="list-item">1.递归深度：\(n=10^{5}\)的链可能让递归栈溢出。OI 中应改显式栈，或确认评测平台的栈空间；不要假设本地能过就安全。</p>
+<p class="list-item">2.重儿子必须按子树大小选，不是按高度、不是按颜色数；按深度选重儿子的是长链剖分。</p>
 <p class="list-item">3. keep=false 时删除整棵子树，不是只删当前点；删除必须与加入对称。</p>
-<p class="list-item">4. 维护“最大值”时删除操作要能回退。只维护出现次数而不维护频率桶，删除后无法O(1) 找到新的最大值；维护numFreq/sumFreq 时，被删颜色的频率从f 变为f −1，若f 是最大值且频率f 的桶变空，最大值只需降1（f −1 桶一定非空），所以单次更新仍是O(1)。</p>
-<p class="list-item">5. 多组数据、森林：多测开始前清空全局数组；森林加超级根，或对每棵树分别调用并清空。</p>
-<p class="list-item">6. 回答顺序：同一节点的所有询问在状态完整后统一回答；不要在递归轻儿子时提前回答父节点的询问。</p>
-<p class="list-item">7. 哈希与浮点：若用哈希代替容器统计要注意碰撞；若维护平均值等浮点量，删除时注意误差累积。</p>
+<p class="list-item">4.维护“最大值”时删除操作要能回退。只维护出现次数而不维护频率桶，删除后无法 \(O(1)\)找到新的最大值；维护 numFreq/sumFreq 时，被删颜色的频率从 \(f\) 变为 \(f -1\)，若 \(f\) 是最大值且频率 \(f\) 的桶变空，最大值只需降 1（\(f-1\) 桶一定非空），所以单次更新仍是 \(O(1)\)。</p>
+<p class="list-item">5.多组数据、森林：多测开始前清空全局数组；森林加超级根，或对每棵树分别调用并清空。</p>
+<p class="list-item">6.回答顺序：同一节点的所有询问在状态完整后统一回答；不要在递归轻儿子时提前回答父节点的询问。</p>
+<p class="list-item">7.哈希与浮点：若用哈希代替容器统计要注意碰撞；若维护平均值等浮点量，删除时注意误差累积。</p>
 <p class="para">DSU on tree 的常见题单与写法可参考网络文献[130]。</p>
-<p class="commentary">讲解DSU on tree 利用“重儿子保留、轻儿子清空”的次序，把子树查询做到O(n log n)。流程是：先递归轻儿子并清空，再递归重儿子并保留，然后把轻子树的点暴力加入，回答当前子树，最后按需要清空。</p>
-<p class="para">每个点被加入的次数不超过它到根的轻边数加1，均为O(log n)。它适合“每个子树内某颜色出现次数”这类无法直接合并的查询；若信息可合并，普通线段树合并或small-to-large 更直接；若查询沿路径而不是子树，优先考虑树上莫队或树链剖分。</p>
+<p class="commentary">讲解 DSU on tree 利用“重儿子保留、轻儿子清空”的次序，把子树查询做到 \(O(n\mathrm{log} n)\)。流程是：先递归轻儿子并清空，再递归重儿子并保留，然后把轻子树的点暴力加入，回答当前子树，最后按需要清空。每个点被加入的次数不超过它到根的轻边数加 1，均为 \(O(\mathrm{log} n)\)。它适合“每个子树内某颜色出现次数”这类无法直接合并的查询；若信息可合并，普通线段树合并或 small-to-large 更直接；若查询沿路径而不是子树，优先考虑树上莫队或树链剖分。</p>
 <h3 class="section-title">21.12 例题精解</h3>
-<p class="example">例21.5（最近公共祖先，洛谷P3379）n ≤5 × 105，m ≤5 × 105题意简述给定一棵以s 为根的树，多次询问a, b 的最近公共祖先。</p>
-<p class="para">思考：</p>
-<p class="para">部分分做法：每次询问从a 沿父亲指针一路走到根并染色，再从b 向上走，遇到第一个染色点即为LCA。</p>
-<p class="para">单次O(n)，询问数较少时可以通过部分数据。</p>
-<p class="para">正解用倍增：先BFS 求出每个点的深度与20 级祖先，再递推upu,k = upupu,k−1,k−1。</p>
-<p class="para">询问时先把较深的点跳到同一深度，再从高到低同时跳，若跳到的祖先不同就一起跳；最后再跳一步即为LCA。</p>
-<p class="para">预处理O(n log n)，单次询问O(log n)。BFS 建树避免递归栈溢出。</p>
+<p class="example">例 21.5（最近公共祖先，洛谷 P3379）\(n \le 5 \times  10^{5}\)，\(m \le 5 \times  10^{5}\)</p>
+<p class="para">题意简述给定一棵以 \(s\) 为根的树，多次询问 \(a, b\) 的最近公共祖先。思考：部分分做法：每次询问从 \(a\) 沿父亲指针一路走到根并染色，再从 \(b\) 向上走，遇到第一个染色点即为 LCA。单次 \(O(n)\)，询问数较少时可以通过部分数据。正解用倍增：先 BFS 求出每个点的深度与 \(2^{0}\)级祖先，再递推 \(up_{u,k}= up_{up_{u,k-1},k-1}\)。询问时先把较深的点跳到同一深度，再从高到低同时跳，若跳到的祖先不同就一起跳；最后再跳一步即为LCA。预处理 \(O(n\mathrm{log} n)\)，单次询问 \(O(\mathrm{log} n)\)。BFS 建树避免递归栈溢出。</p>
 <pre><code>#include &lt;bits/stdc++.h&gt;
 using namespace std;
 
@@ -370,10 +326,10 @@ int main() {
     cin &gt;&gt; n &gt;&gt; m &gt;&gt; s;
     vector&lt;vector&lt;int&gt;&gt; g(n + 1);
     for (int i = 1; i &lt; n; ++i) {
-       int u, v;
-       cin &gt;&gt; u &gt;&gt; v;
-       g[u].push_back(v);
-       g[v].push_back(u);
+        int u, v;
+        cin &gt;&gt; u &gt;&gt; v;
+        g[u].push_back(v);
+        g[v].push_back(u);
     }
 
     const int LOG = 20;
@@ -383,61 +339,61 @@ int main() {
     dep[s] = 0;
     q.push(s);
     while (!q.empty()) {
-       int u = q.front();
-       q.pop();
-       for (int v : g[u]) {
-           if (dep[v] != -1) continue;
-           dep[v] = dep[u] + 1;
-           up[0][v] = u;
-           q.push(v);
-       }
+        int u = q.front();
+        q.pop();
+        for (int v : g[u]) {
+            if (dep[v] != -1) continue;
+            dep[v] = dep[u] + 1;
+            up[0][v] = u;
+            q.push(v);
+        }
     }
     for (int k = 1; k &lt; LOG; ++k)
-       for (int v = 1; v &lt;= n; ++v)
-           up[k][v] = up[k - 1][up[k - 1][v]];
+        for (int v = 1; v &lt;= n; ++v)
+            up[k][v] = up[k - 1][up[k - 1][v]];
 
     auto lca = [&amp;](int a, int b) {
-       if (dep[a] &lt; dep[b]) swap(a, b);
-       int diff = dep[a] - dep[b];
-       for (int k = 0; k &lt; LOG; ++k)
-           if (diff &gt;&gt; k &amp; 1) a = up[k][a];
-       if (a == b) return a;
-       for (int k = LOG - 1; k &gt;= 0; --k) {
-           if (up[k][a] != up[k][b]) {
-              a = up[k][a];
-              b = up[k][b];
-           }
-       }
-       return up[0][a];
+        if (dep[a] &lt; dep[b]) swap(a, b);
+        int diff = dep[a] - dep[b];
+        for (int k = 0; k &lt; LOG; ++k)
+            if (diff &gt;&gt; k &amp; 1) a = up[k][a];
+        if (a == b) return a;
+        for (int k = LOG - 1; k &gt;= 0; --k) {
+            if (up[k][a] != up[k][b]) {
+                a = up[k][a];
+                b = up[k][b];
+            }
+        }
+        return up[0][a];
     };
 
     while (m--) {
-       int a, b;
-       cin &gt;&gt; a &gt;&gt; b;
-       cout &lt;&lt; lca(a, b) &lt;&lt; '\n';
+        int a, b;
+        cin &gt;&gt; a &gt;&gt; b;
+        cout &lt;&lt; lca(a, b) &lt;&lt; '\n';
     }
     return 0;
 }</code></pre>
 <h3 class="section-title">21.13 习题</h3>
-<p class="list-item">21.1 证明两次DFS 求直径在非负权树上正确，并给出负权树上的反例。</p>
-<p class="list-item">21.2 说明重心为什么至多有两个，并设计O(n) 算法求出所有重心。</p>
-<p class="list-item">21.3 比较倍增LCA 与欧拉序ST 的预处理、查询复杂度，说明各自适合的场景。</p>
+<p class="list-item">21.1 证明两次 DFS 求直径在非负权树上正确，并给出负权树上的反例。</p>
+<p class="list-item">21.2 说明重心为什么至多有两个，并设计 O(n)算法求出所有重心。</p>
+<p class="list-item">21.3 比较倍增 LCA 与欧拉序 ST 的预处理、查询复杂度，说明各自适合的场景。</p>
 <p class="list-item">21.4 用树上差分求“每条边被多少条路径经过”，写出四个修改点并证明子树和的含义。</p>
-<p class="list-item">21.5 说明树链剖分中“轻边不超过O(log n) 条”的证明，并分析路径操作复杂度。</p>
+<p class="list-item">21.5 说明树链剖分中“轻边不超过 \(O(\mathrm{log} n)\)条”的证明，并分析路径操作复杂度。</p>
 <p class="list-item">21.6 给定有向图与起点，求删除哪个点会使终点不可达，说明如何用支配树回答。</p>
-<p class="list-item">21.7 写出LCT 中access 的均摊复杂度证明思路，并说明rev 标记为什么必须下传。</p>
-<p class="list-item">21.8 设计一个支持“加边、删边、查两点连通性”的结构，比较LCT 与离线并查集的做法。</p>
+<p class="list-item">21.7 写出 LCT 中 access 的均摊复杂度证明思路，并说明 rev 标记为什么必须下传。</p>
+<p class="list-item">21.8 设计一个支持“加边、删边、查两点连通性”的结构，比较 LCT 与离线并查集的做法。</p>
 <h4 class="subsection-title">补充题（简单、中等、困难乱序）</h4>
-<p class="para">以下9 题均来自洛谷，难度为编者估计，顺序故意打乱；题意只作考点提要，细节以原题面为准。</p>
-<p class="list-item">1.（中等）洛谷P3178 [HAOI2015] 树上操作：支持单点加、子树加、查询某点到根路径的点权和。用DFS 序把子树变成区间，用HLD 把根路径拆成O(log n) 段，再配合线段树或树状数组；说明两种做法的常数差异。</p>
-<p class="list-item">2.（简单）洛谷P3379 【模板】最近公共祖先（LCA）：分别用倍增与欧拉序ST 表实现LCA，比较预处理O(n log n)、单次查询O(log n) 与O(1) 的取舍。</p>
-<p class="list-item">3.（困难）洛谷P1600 [NOIP2016] 天天爱跑步：给定若干条树上路径与每个点的观察时间，统计每个点能观察到的玩家数。把路径在LCA 处拆成上行、下行两段，用深度作下标做树上差分；注意LCA处的重复计数。</p>
-<p class="list-item">4.（简单）洛谷P3128 [USACO15DEC] Max Flow P：给若干条路径，每条路径上的点权加一，求最大点权。用树上差分：diffu++，diffv++，difflca−−，difffa(lca)−−，最后自底向上求和。</p>
-<p class="list-item">5.（中等）洛谷P3806 【模板】点分治1：多次询问树上是否存在距离为k 的点对。写出点分治的“找重心—统计过重心的路径—递归子树”框架，并说明如何用桶/排序避免同一子树内的路径被错误配对。</p>
-<p class="list-item">6.（困难）洛谷P4211 [LNOI2014] LCA：给定l, r, z，求∑r i=l dep(LCA(i, z))。把询问拆成前缀并离线，按编号把点到根的路径加一，再用HLD 查询z 到根的路径和；分析O((n + q) log2 n) 的复杂度。</p>
-<p class="list-item">7.（简单）洛谷P3258 [JLOI2014] 松鼠的新家：按给定顺序依次走树上路径，统计每个点被经过的次数。用LCA 与树上差分累加路径，最后减去每条路径终点处多算的一次。</p>
-<p class="list-item">8.（困难）洛谷P1084 [NOIP2012] 疫情控制：在树上移动军队封锁叶子，最小化最大移动时间。二分答案后，用倍增把军队尽量上提，再贪心地把剩余军队分配到尚未封锁的子树；说明贪心匹配的正确性。</p>
-<p class="list-item">9.（中等）洛谷P3203 [HNOI2010] 弹飞绵羊：支持修改某个点的弹射距离、查询从某点弹到序列外的步数。分别用分块与LCT 实现，并比较修改/查询复杂度和代码量。</p>
+<p class="para">以下 9 题均来自洛谷，难度为编者估计，顺序故意打乱；题意只作考点提要，细节以原题面为准。</p>
+<p class="list-item">1.（中等）洛谷 P3178 [HAOI2015]树上操作：支持单点加、子树加、查询某点到根路径的点权和。用DFS 序把子树变成区间，用 HLD 把根路径拆成 \(O(\mathrm{log} n)\)段，再配合线段树或树状数组；说明两种做法的常数差异。</p>
+<p class="list-item">2.（简单）洛谷 P3379 【模板】最近公共祖先（LCA）：分别用倍增与欧拉序 ST 表实现 LCA，比较预处理 \(O(n\mathrm{log} n)\)、单次查询 \(O(\mathrm{log} n)\)与 \(O(1)\)的取舍。</p>
+<p class="list-item">3.（困难）洛谷 P1600 [NOIP2016]天天爱跑步：给定若干条树上路径与每个点的观察时间，统计每个点能观察到的玩家数。把路径在 LCA 处拆成上行、下行两段，用深度作下标做树上差分；注意 LCA处的重复计数。</p>
+<p class="list-item">4.（简单）洛谷 P3128 [USACO15DEC] Max Flow P：给若干条路径，每条路径上的点权加一，求最大点权。用树上差分：\(diff_{u}++\)，\(diff_{v}++\)，\(diff_{lca}--\)，\(diff_{fa(lca)}--\)，最后自底向上求和。</p>
+<p class="list-item">5.（中等）洛谷 P3806 【模板】点分治 1：多次询问树上是否存在距离为 \(k\) 的点对。写出点分治的“找重心—统计过重心的路径—递归子树”框架，并说明如何用桶/排序避免同一子树内的路径被错误配对。</p>
+<p class="list-item">6.（困难）洛谷 P4211 [LNOI2014] LCA：给定 \(l, r, z\)，求\(\sum _{r}\) \(_{i=l}dep(LCA(i, z))\)。把询问拆成前缀并离线，按编号把点到根的路径加一，再用 HLD 查询 \(z\) 到根的路径和；分析 \(O((n + q)\mathrm{log}^{2}n)\)的复杂度。</p>
+<p class="list-item">7.（简单）洛谷 P3258 [JLOI2014]松鼠的新家：按给定顺序依次走树上路径，统计每个点被经过的次数。用 LCA 与树上差分累加路径，最后减去每条路径终点处多算的一次。</p>
+<p class="list-item">8.（困难）洛谷 P1084 [NOIP2012]疫情控制：在树上移动军队封锁叶子，最小化最大移动时间。二分答案后，用倍增把军队尽量上提，再贪心地把剩余军队分配到尚未封锁的子树；说明贪心匹配的正确性。</p>
+<p class="list-item">9.（中等）洛谷 P3203 [HNOI2010]弹飞绵羊：支持修改某个点的弹射距离、查询从某点弹到序列外的步数。分别用分块与 LCT 实现，并比较修改/查询复杂度和代码量。</p>
 </div>
   </div>
   </div>

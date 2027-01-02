@@ -28,91 +28,41 @@
 <p class="note"><a href="../../en/columns.html">← Back to columns</a> · Informatics Column · <code>0x0000002F</code> · 2027-01-01</p>
 <h2>第44章 动态规划和组合数学（深层）</h2>
 <div class="post-body col-informatics">
-<p class="lead">本章导引组合数学为DP 提供生成函数、容斥、斯特林数、卷积加速、分治FFT、Burnside 与Pólya、子集卷积、高阶常系数递推这些工具。组合DP 的难点通常在去重与系数。</p>
-<p class="para">计数型DP 的正确性最终归结为组合恒等式。当状态数或阶段数很大时，逐个转移不可行，必须借助生成函数、容斥、特殊数列的封闭形式把DP 压成代数运算。本章讨论三种手段：用生成函数把转移写成多项式乘法，用容斥把“至少”化成“恰好”，用斯特林数把“集合划分”化成“有序划分”。</p>
+<p class="lead">本章导引组合数学为 DP 提供生成函数、容斥、斯特林数、卷积加速、分治 FFT、Burnside 与 Pólya、子集卷积、高阶常系数递推这些工具。组合 DP 的难点通常在去重与系数。</p>
+<p class="para">计数型 DP 的正确性最终归结为组合恒等式。当状态数或阶段数很大时，逐个转移不可行，必须借助生成函数、容斥、特殊数列的封闭形式把 DP 压成代数运算。本章讨论三种手段：用生成函数把转移写成多项式乘法，用容斥把“至少”化成“恰好”，用斯特林数把“集合划分”化成“有序划分”。</p>
 <h3 class="section-title">44.1 生成函数与转移</h3>
-<p class="para">设数列an 的普通生成函数为A(x)=∑n≥0 anxn。若an 满足d 阶线性递推，则</p>
-<div class="formula-block">
-<p class="formula-line">A(x) =P(x)</p>
-<p class="formula-line">1 −∑d k=1 ckxk(44.1)</p>
-</div>
-<p class="para">其中P 由初值确定。这一式把“递推”转化为“有理函数”，从而可以用多项式除法在Θ(n log n) 内求出前n 项。</p>
-<p class="example">例44.1 求把n 拆成若干正整数之和的方案数（不计顺序）。</p>
-<p class="para">设p(n) 为所求，其生成函数为</p>
-<div class="formula-block">
-<p class="formula-line">∑</p>
-<p class="formula-line">n≥0</p>
-<p class="formula-line">p(n)xn =</p>
-<p class="formula-line">∏</p>
-<p class="formula-line">k≥1</p>
-<p class="formula-line">1 1 −xk .(44.2)</p>
-</div>
-<p class="para">右端可以逐项展开，用完全背包的写法在Θ(n2) 内求出全部p(1..n)：把k 看作“重量为k、价值为1的物品”，做一次完全背包即可。</p>
-<p class="para">这一例子说明：生成函数的乘积对应背包的合并。两个生成函数相乘，等价于把两组物品的选取方案合并，这与26.3 节树形背包的卷积形式相同。</p>
-<p class="commentary">讲解生成函数把序列a 变成形式幂级数A(x)=Σ a xn，卷积对应乘法。DP 的转移若带卷积，可以用NTT 加速。先确定是普通生成函数还是指数生成函数。</p>
+<p class="para">设数列 \(a_{n}\)的普通生成函数为 A(x)=\(\sum \)</p>
+<p class="para">\(_{n\ge 0}a_{n}x^{n}\)。若 \(a_{n}\)满足 d 阶线性递推，则</p>
+<div class="formula-block">\[ A(x) =\frac{P(x)}{1 -\sum _{k=1}^{d}c_{k}x^{k}}\tag{44.1} \]</div>
+<p class="para">其中 P 由初值确定。这一式把“递推”转化为“有理函数”，从而可以用多项式除法在\(\Theta (n\mathrm{log} n)\)内求出前 n 项。</p>
+<p class="example">例 44.1 求把 n 拆成若干正整数之和的方案数（不计顺序）。</p>
+<p class="para">设 p(n)为所求，其生成函数为</p>
+<div class="formula-block">\[ _{n}\sum _{\ge 0}p(n)x^{n}=_{k}\prod _{\ge 1}\frac{1}{1 -x^{k} .}\tag{44.2} \]</div>
+<p class="para">右端可以逐项展开，用完全背包的写法在\(\Theta (n^{2})\)内求出全部 p(1..n)：把 k 看作“重量为 k、价值为 1的物品”，做一次完全背包即可。</p>
+<p class="para">这一例子说明：生成函数的乘积对应背包的合并。两个生成函数相乘，等价于把两组物品的选取方案合并，这与 26.3 节树形背包的卷积形式相同。</p>
+<p class="commentary">讲解生成函数把序列 \(a\) 变成形式幂级数 A(x)=\(\Sigma a x^{n}\)，卷积对应乘法。DP 的转移若带卷积，可以用NTT 加速。先确定是普通生成函数还是指数生成函数。</p>
 <h3 class="section-title">44.2 容斥</h3>
-<p class="para">定理44.1（容斥原理）设A1,⋯,Am 为有限集合，则|</p>
-<div class="formula-block">
-<p class="formula-line">m∪</p>
-<p class="formula-line">i=1</p>
-<p class="formula-line">Ai |=</p>
-<p class="formula-line">∑</p>
-<p class="formula-line">∅̸=S⊆[m]</p>
-<p class="formula-line">(−1)|S|+1 |</p>
-<p class="formula-line">∩</p>
-<p class="formula-line">i∈S</p>
-<p class="formula-line">Ai | .(44.3)</p>
-</div>
-<p class="para">容斥与DP 的结合方式是：把“恰好满足k 个条件”转化为“至少满足S 中全部条件”的求和。设g(S)为至少满足S 中条件的方案数，f(T) 为恰好满足T 中条件的方案数，则</p>
-<div class="formula-block">
-<p class="formula-line">g(S) =</p>
-<p class="formula-line">∑</p>
-<p class="formula-line">T ⊇S</p>
-<p class="formula-line">f(T),f(S) =</p>
-<p class="formula-line">∑</p>
-<p class="formula-line">T ⊇S</p>
-<p class="formula-line">(−1)|T |−|S|g(T).(44.4)</p>
-</div>
-<p class="para">式(44.4) 的右端是一个高维前缀和（或后缀和），用29.3 节的SOS 可在Θ(m2m) 内求出全部f(S)。</p>
-<p class="commentary">讲解容斥用“总数-不满足条件+ 同时不满足-⋯”去重。关键是定义“坏事件”并算交集大小。子集容斥常用SOS 预处理。</p>
+<p class="para">定理 44.1（容斥原理）设 \(A_{1},\)⋯,\(A_{m}\)为有限集合，则</p>
+<div class="formula-block">\[ |_{i}\cup _{=1}^{m}A_{i}|=_{∅̸=}\sum _{S\subseteq [m]}(-1)^{|S|+1}|_{i}\cap _{\in S}A_{i}| .\tag{44.3} \]</div>
+<p class="para">容斥与 DP 的结合方式是：把“恰好满足 k 个条件”转化为“至少满足 S 中全部条件”的求和。设 g(S)为至少满足 S 中条件的方案数，f(T)为恰好满足 T 中条件的方案数，则</p>
+<div class="formula-block">\[ g(S) =_{T}\sum _{\supseteq S}f(T),f(S) =_{T}\sum _{\supseteq S}(-1)^{|T |-|S|}g(T).\tag{44.4} \]</div>
+<p class="para">式(44.4)的右端是一个高维前缀和（或后缀和），用 29.3 节的 SOS 可在\(\Theta \mathrm{(m}2^{m})\)内求出全部 f(S)。</p>
+<p class="commentary">讲解容斥用“总数-不满足条件+同时不满足-⋯”去重。关键是定义“坏事件”并算交集大小。子集容斥常用 SOS 预处理。</p>
 <p class="para">容斥原理的常见形式与例题见国家集训队论文《浅谈容斥原理》[83]。</p>
 <h3 class="section-title">44.3 斯特林数与划分</h3>
-<p class="para">定义44.1 第二类斯特林数1{[n; k]} 表示把n 个不同元素划分成k 个非空无序组的方案数。</p>
-<div class="formula-block">
-<p class="formula-line">{n</p>
-<p class="formula-line">k</p>
-</div>
-<p class="para">}</p>
-<div class="formula-block">
-<p class="formula-line">= k</p>
-<p class="formula-line">{n −1</p>
-<p class="formula-line">k</p>
-</div>
-<p class="para">}+</p>
-<div class="formula-block">
-<p class="formula-line">{n −1</p>
-<p class="formula-line">k −1</p>
-</div>
-<p class="para">}</p>
-<div class="formula-block">
-<p class="formula-line">(44.5)</p>
-</div>
-<p class="para">转移的含义是：新增的元素n 可以单独成组，或放入已有的k 组之一。这一递推即“集合划分”的DP，复杂度Θ(nk)。</p>
-<p class="para">若把“无序”改为“有序”，则得到k! 倍的斯特林数，对应“把n 个球放入k 个不同盒子且无空盒”的方案数。二者的换算关系是计数题中最常见的陷阱。</p>
+<p class="para">定义 44.1 第二类斯特林数1{[n; k]}表示把 n 个不同元素划分成 k 个非空无序组的方案数。</p>
+<div class="formula-block">\[ {nk}= k{n -k1}+{nk - -11}\tag{44.5} \]</div>
+<p class="para">转移的含义是：新增的元素 n 可以单独成组，或放入已有的 k 组之一。这一递推即“集合划分”的 DP，复杂度\(\Theta \mathrm{(nk)}\)。</p>
+<p class="para">若把“无序”改为“有序”，则得到 k!倍的斯特林数，对应“把 n 个球放入 k 个不同盒子且无空盒”的方案数。二者的换算关系是计数题中最常见的陷阱。</p>
 <p class="commentary">讲解第一类斯特林数计排列的循环，第二类计集合划分。它们满足递推，可用生成函数/卷积加速。Bell数是第二类斯特林数之和。</p>
 <h3 class="section-title">44.4 卷积加速</h3>
-<p class="para">当DP 的转移是卷积形式</p>
-<div class="formula-block">
-<p class="formula-line">fn =</p>
-<p class="formula-line">n∑</p>
-<p class="formula-line">k=0</p>
-<p class="formula-line">gkhn−k,(44.6)</p>
-</div>
-<p class="para">时，可以用FFT 或NTT 把单次转移从Θ(n2) 降为Θ(n log n)。若DP 需要做m 次这样的转移（例如“分成m 段”），总复杂度为Θ(mn log n)；若m 也很大，可以用多项式快速幂把m 压进log m。</p>
-<p class="para">定理44.2 设F(x)=∑ fnxn，G(x)=∑ gnxn，则式(44.6) 等价于F=G·H（H 为h 的生成函数）。</p>
-<p class="para">证明由卷积的定义直接得到。这一恒等式把“逐项递推”变成了“一次多项式乘法”，是多项式算法进入DP 的入口。</p>
-<p class="commentary">讲解卷积把O(n2) 的合并降为O(n log n)（NTT/FFT）。DP 中若转移是卷积，可以分治NTT 或多项式求逆。注意模数要支持NTT。</p>
-<p class="para">模数取998244353 = 119 · 223 + 1 时，原根为3。下面的迭代NTT 先做位逆序置换，再按长度倍增；逆变换把每次的旋转因子取逆，最后乘n−1。乘法中所有中间结果用long long 承接，避免溢出：</p>
+<p class="para">当 DP 的转移是卷积形式</p>
+<div class="formula-block">\[ f_{n}=_{k}\sum _{=0}^{n}g_{k}h_{n-k},\tag{44.6} \]</div>
+<p class="para">时，可以用 FFT 或 NTT 把单次转移从\(\Theta (n^{2})\)降为\(\Theta (n\mathrm{log} n)\)。若 DP 需要做 m 次这样的转移（例如“分成 m 段”），总复杂度为\(\Theta \mathrm{(mn}\mathrm{log}\mathrm{n)}\)；若 m 也很大，可以用多项式快速幂把 m 压进 log m。</p>
+<p class="para">定理 44.2 设 F(x)=\(\sum f_{n}x^{n}\)，G(x)=\(\sum g_{n}x^{n}\)，则式(44.6)等价于 F=G\(\cdot \mathrm{H}\)（H 为 h 的生成函数）。</p>
+<p class="para">证明由卷积的定义直接得到。这一恒等式把“逐项递推”变成了“一次多项式乘法”，是多项式算法进入 DP 的入口。</p>
+<p class="commentary">讲解卷积把 O(\(n^{2})\)的合并降为 \(O(n\mathrm{log} n)\)（NTT/FFT）。DP 中若转移是卷积，可以分治 NTT 或多项式求逆。注意模数要支持 NTT。</p>
+<p class="para">模数取 \(998244353 = 119 \cdot  2^{23}+ 1\) 时，原根为 3。下面的迭代 NTT 先做位逆序置换，再按长度倍增；逆变换把每次的旋转因子取逆，最后乘 \(n^{-1}\)。乘法中所有中间结果用 long long 承接，避免溢出：</p>
 <pre><code>#include &lt;bits/stdc++.h&gt;
 using namespace std;
 const int MOD = 998244353, ROOT = 3;
@@ -120,9 +70,9 @@ const int MOD = 998244353, ROOT = 3;
 int mod_pow(int a, int e) {
     long long r = 1, x = a;
     while (e &gt; 0) {
-       if (e &amp; 1) r = r * x % MOD;
-       x = x * x % MOD;
-       e &gt;&gt;= 1;
+        if (e &amp; 1) r = r * x % MOD;
+        x = x * x % MOD;
+        e &gt;&gt;= 1;
     }
     return (int)r;
 }
@@ -130,29 +80,29 @@ int mod_pow(int a, int e) {
 void ntt(vector&lt;int&gt; &amp;a, bool invert) {
     int n = (int)a.size();
     for (int i = 1, j = 0; i &lt; n; ++i) {
-       int bit = n &gt;&gt; 1;
-       for (; j &amp; bit; bit &gt;&gt;= 1) j ^= bit;
-       j ^= bit;
-       if (i &lt; j) swap(a[i], a[j]);
+        int bit = n &gt;&gt; 1;
+        for (; j &amp; bit; bit &gt;&gt;= 1) j ^= bit;
+        j ^= bit;
+        if (i &lt; j) swap(a[i], a[j]);
     }</code></pre>
-<p class="para">James Stirling，英国数学家，斯特林数以其姓氏命名。</p>
+<p class="para">1James Stirling，英国数学家，斯特林数以其姓氏命名。</p>
 <pre><code>    for (int len = 2; len &lt;= n; len &lt;&lt;= 1) {
-       int wlen = mod_pow(ROOT, (MOD - 1) / len);
-       if (invert) wlen = mod_pow(wlen, MOD - 2);
-       for (int i = 0; i &lt; n; i += len) {
-           long long w = 1;
-           for (int j = 0; j &lt; len / 2; ++j) {
-              int u = a[i + j];
-              int v = (int)(a[i + j + len / 2] * w % MOD);
-              a[i + j] = u + v &lt; MOD ? u + v : u + v - MOD;
-              a[i + j + len / 2] = u - v &gt;= 0 ? u - v : u - v + MOD;
-              w = w * wlen % MOD;
-           }
-       }
+        int wlen = mod_pow(ROOT, (MOD - 1) / len);
+        if (invert) wlen = mod_pow(wlen, MOD - 2);
+        for (int i = 0; i &lt; n; i += len) {
+            long long w = 1;
+            for (int j = 0; j &lt; len / 2; ++j) {
+                int u = a[i + j];
+                int v = (int)(a[i + j + len / 2] * w % MOD);
+                a[i + j] = u + v &lt; MOD ? u + v : u + v - MOD;
+                a[i + j + len / 2] = u - v &gt;= 0 ? u - v : u - v + MOD;
+                w = w * wlen % MOD;
+            }
+        }
     }
     if (invert) {
-       int inv_n = mod_pow(n, MOD - 2);
-       for (int &amp;x : a) x = (int)((long long)x * inv_n % MOD);
+        int inv_n = mod_pow(n, MOD - 2);
+        for (int &amp;x : a) x = (int)((long long)x * inv_n % MOD);
     }
 }
 
@@ -163,306 +113,205 @@ vector&lt;int&gt; multiply(vector&lt;int&gt; a, vector&lt;int&gt; b) {
     a.resize(n); b.resize(n);
     ntt(a, false); ntt(b, false);
     for (int i = 0; i &lt; n; ++i)
-       a[i] = (int)((long long)a[i] * b[i] % MOD);
+        a[i] = (int)((long long)a[i] * b[i] % MOD);
     ntt(a, true);
     a.resize(need);
     return a;
 }</code></pre>
-<h3 class="section-title">44.5 分治FFT 与递推的加速</h3>
-<p class="para">式(44.6) 的卷积转移若逐项计算，复杂度为Θ(n2)。当递推本身是卷积形式时，可以用分治把它降到Θ(n log2 n)。</p>
-<p class="para">设f0=1，且</p>
-<div class="formula-block">
-<p class="formula-line">fn =</p>
-<p class="formula-line">n∑</p>
-<p class="formula-line">i=1</p>
-<p class="formula-line">gifn−i,(44.7)</p>
-</div>
-<p class="para">其中g 已知。设当前区间为[l, r)，中点为m = ⌊(l + r)/2⌋。分治过程是：先递归确定左半fl,⋯,fm−1；再对每个k ∈[m, r) 把左半的贡献</p>
-<div class="formula-block">
-<p class="formula-line">m−1∑</p>
-<p class="formula-line">i=l</p>
-<p class="formula-line">figk−i</p>
-</div>
-<p class="para">累加到fk；最后递归右半。</p>
-<p class="para">第二步是一次长度为r-l 的卷积，用FFT 或NTT 完成。下图给出跨过中点的贡献形式：左半区间已经确定，它与系数序列g 卷积后，只保留落在右半区间[m, r) 的部分。</p>
-<p class="para">l m r左半已求出与g 卷积右半累加贡献图44.1 分治FFT 中左半区间向右半区间的贡献于是</p>
-<div class="formula-block">
-<p class="formula-line">T (n) = 2T (n/2) + Θ(n log n),(44.8)</p>
-</div>
-<p class="para">由主定理（a=2，b=2，d=1 的临界情形）得T(n)=Θ(n log2 n)。</p>
-<p class="para">定理44.3 分治FFT 求出式(44.7) 前n 项的复杂度为Θ(n log2 n)。</p>
-<p class="para">证明递归式(44.8) 属于主定理的临界情形（d = logb a = 1），故T(n)=Θ(n log2 n)。正确性在于：每个i&lt;k 的对(i,k) 恰在唯一一层递归中被计入，该层是把i 所在的左半与k 所在的右半分开的那一层。□若只需要单个fn，把式(44.7) 写成F=1+G·F，解出F=1/(1-G)，用多项式求逆可在Θ(n log n) 内完成。分治FFT 的价值在于两点：实现只需卷积，不必写多项式求逆；当g 本身依赖f 的前项时（例如gi 由fi−1 决定），求逆的封闭形式不存在，分治仍然可用。</p>
-<p class="commentary">讲解分治FFT 用于f[n]=Σf[i]g[n-i] 这类卷积递推：递归左半，算左半对右半的贡献，再递归右半。复杂度O(n log2 n)。</p>
-<h3 class="section-title">44.6 Burnside 引理与Pólya 计数</h3>
+<h3 class="section-title">44.5 分治 FFT 与递推的加速</h3>
+<p class="para">式(44.6)的卷积转移若逐项计算，复杂度为\(\Theta (n^{2})\)。当递推本身是卷积形式时，可以用分治把它降到</p>
+<div class="formula-block">\[ \Theta (n\mathrm{log}^{2}n)。 \]</div>
+<p class="para">设 \(f_{0}=1\)，且</p>
+<div class="formula-block">\[ f_{n}=\sum _{i=1}^{n}g_{i}f_{n-i},\tag{44.7} \]</div>
+<p class="para">其中 g 已知。设当前区间为\([l, r)\)，中点为 \(m = \lfloor (l + r)/2\rfloor \)。分治过程是：先递归确定左半 \(f_{l},\)⋯,\(f_{m-1}\)；再对每个 \(k\in [m, r)\)把左半的贡献</p>
+<div class="formula-block">\[ ^{m}\sum _{i=l}^{-1}f_{i}g_{k-i} \]</div>
+<p class="para">累加到 \(f_{k}\)；最后递归右半。</p>
+<p class="para">第二步是一次长度为 r-l 的卷积，用 FFT 或 NTT 完成。下图给出跨过中点的贡献形式：左半区间已经确定，它与系数序列 \(g\) 卷积后，只保留落在右半区间\([m, r)\)的部分。</p>
+<p class="para">左半已求出</p>
+<p class="para">右半累加贡献</p>
+<p class="para">与 \(g\) 卷积</p>
+<div class="formula-block">\[ lmr \]</div>
+<p class="fig-caption">图 44.1 分治 FFT 中左半区间向右半区间的贡献</p>
+<p class="para">于是</p>
+<div class="formula-block">\[ T(n) = 2T(n/2) + \Theta (n\mathrm{log} n),\tag{44.8} \]</div>
+<p class="para">由主定理（a=2，b=2，d=1 的临界情形）得 T(n)=\(\Theta (n\mathrm{log}^{2}n)\)。</p>
+<p class="para">定理 44.3 分治 FFT 求出式(44.7)前 n 项的复杂度为\(\Theta (n\mathrm{log}^{2}n)\)。</p>
+<p class="para">证明递归式(44.8)属于主定理的临界情形（\(d =\mathrm{log}_{b} a = 1\)），故 T(n)=\(\Theta (n\mathrm{log}^{2}n)\)。正确性在于：每个i&lt;k 的对(i,k)恰在唯一一层递归中被计入，该层是把 i 所在的左半与 k 所在的右半分开的那一层。\(□\)</p>
+<p class="para">若只需要单个 \(f_{n}\)，把式(44.7)写成 F=1+G\(\cdot \mathrm{F}\)，解出 F=1/(1-G)，用多项式求逆可在\(\Theta (n\mathrm{log} n)\)内完成。分治 FFT 的价值在于两点：实现只需卷积，不必写多项式求逆；当 g 本身依赖 f 的前项时（例如 \(g_{i}\)由\(f_{i-1}\)决定），求逆的封闭形式不存在，分治仍然可用。</p>
+<p class="commentary">讲解分治 FFT 用于 f[n]=\(\Sigma \)f[i]g[n-i]这类卷积递推：递归左半，算左半对右半的贡献，再递归右半。复杂度 \(O(n\mathrm{log}^{2}n)\)。</p>
+<h3 class="section-title">44.6 Burnside 引理与 Pólya 计数</h3>
 <h4 class="subsection-title">44.6.1 群、子群与群作用</h4>
-<p class="para">群是一个集合G 连同二元运算◦，满足四条性质：封闭性（a, b ∈G 则a ◦b ∈G）、结合律（(a ◦b) ◦c =a ◦(b ◦c)）、存在单位元e（e ◦a = a ◦e = a）、每个元素有逆元（a ◦a−1 = a−1 ◦a = e）。若交换律也成立，称为阿贝尔群。有限群中元素的个数称为阶，记|G|。整数模n 的加法、非零实数乘法、n 个元素的置换全体Sn（运算为复合）都是群；Sn 的阶为n!，称为对称群。</p>
-<p class="para">子群H ⊆G 若在同样的运算下也构成群，称为G 的子群。拉格朗日定理指出：若G 有限、H 是子群，则|H| 整除|G|，且G 可以按H 的左陪集aH = {ah : h ∈H} 划分成|G|/|H| 个互不相交的集合。证明只需验证“两个左陪集要么相等要么不交”：若aH ∩bH̸ = ∅，取ah1 = bh2，则a = bh2h−1 1∈bH，从而aH = bH。每个陪集与H 等大，故整除性成立。</p>
-<p class="para">由单个元素g 反复作用生成的子群⟨g⟩= {e, g, g2, . . .} 称为循环群；最小正整数k 使gk = e 称为g 的阶，它等于|⟨g⟩|，并整除|G|。模n 的加法群是循环群；一个置换分解成若干不相交轮换，其阶为各轮换长度的最小公倍数。</p>
-<p class="para">群G 作用在集合X 上，是指对每个g ∈G 给定一个X 到X 的置换ρg，满足ρe = id 且ρgh = ρg ◦ρh。</p>
-<p class="para">元素x 的轨道是Orb(x) = {gx : g ∈G}，稳定子群是Stab(x) = {g ∈G : gx = x}。轨道-稳定子定理：</p>
-<p class="para">|Orb(x)| · |Stab(x)| = |G|.</p>
-<p class="para">证明：把g 映射到gx。两个元素g, h 映到同一点当且仅当g−1h ∈Stab(x)，即g, h 属于Stab(x) 的同一个左陪集；因此轨道点数等于稳定子群的左陪集数|G|/|Stab(x)|。这个定理是下一节Burnside 引理与Pólya计数的前提。</p>
-<p class="para">旋转与翻转正方形的染色方案是典型群作用：群G 是8 个对称变换（4 个旋转、4 个翻转），X 是4 个位置染m 色的m4 种方案，g 作用是把颜色沿位置置换。轨道就是“旋转或翻转后相同”的染色方案；轨道数用Burnside 引理计算。</p>
+<p class="para">群是一个集合 \(G\) 连同二元运算\(\circ \)，满足四条性质：封闭性（\(a, b \in G\) 则 \(a \circ b \in G\)）、结合律（\((a \circ b) \circ c =\)\(a \circ (b \circ c)\)）、存在单位元 \(e\)（\(e \circ a = a \circ e = a\)）、每个元素有逆元（\(a \circ a^{-1}= a^{-1}\circ a = e\)）。若交换律也成立，称为阿贝尔群。有限群中元素的个数称为阶，记\(|G|\)。整数模 \(n\) 的加法、非零实数乘法、\(n\) 个元素的置换全体 \(S_{n}\)（运算为复合）都是群；\(S_{n}\)的阶为 \(n!\)，称为对称群。</p>
+<p class="para">子群 \(H\subseteq G\) 若在同样的运算下也构成群，称为 \(G\) 的子群。拉格朗日定理指出：若 \(G\) 有限、\(H\) 是子群，则\(|H|\)整除\(|G|\)，且 \(G\) 可以按 \(H\) 的左陪集 \(aH={ah:h\in H}\)划分成\(|G|/|H|\)个互不相交的集合。证明只需验证“两个左陪集要么相等要么不交”：若 \(aH\cap bH̸= ∅\)，取 \(ah_{1}= bh_{2}\)，则 \(a = bh_{2}h^{-1}\in bH\)，从而</p>
+<div class="formula-block">\[ 1 \]</div>
+<p class="para">\(aH= bH\)。每个陪集与 \(H\) 等大，故整除性成立。</p>
+<p class="para">由单个元素 \(g\) 反复作用生成的子群\(\langle g\rangle = {e, g, g^{2}, . . .}\)称为循环群；最小正整数 \(k\) 使 \(g^{k}= e\) 称为 \(g\) 的阶，它等于\(|\langle g\rangle |\)，并整除\(|G|\)。模 \(n\) 的加法群是循环群；一个置换分解成若干不相交轮换，其阶为各轮换长度的最小公倍数。</p>
+<p class="para">群 \(G\) 作用在集合 \(X\) 上，是指对每个 \(g\in G\) 给定一个 \(X\) 到 \(X\) 的置换\(\rho _{g}\)，满足\(\rho _{e}=\mathrm{id}\) 且\(\rho _{gh}= \rho _{g} \circ \rho _{h}\)。元素 \(x\) 的轨道是 Orb\((x) = {gx : g\in G}\)，稳定子群是 Stab\((x) = {g\in G : gx = x}\)。轨道-稳定子定理：</p>
+<div class="formula-block">\[ |\mathrm{Orb}(x)| \cdot  |\mathrm{Stab}(x)| = |G|. \]</div>
+<p class="para">证明：把 \(g\) 映射到 \(gx\)。两个元素 \(g, h\) 映到同一点当且仅当 \(g^{-1}h \in \mathrm{Stab}(x)\)，即 \(g, h\) 属于 Stab\((x)\)的同一个左陪集；因此轨道点数等于稳定子群的左陪集数\(|G|/|\mathrm{Stab}(x)|\)。这个定理是下一节 Burnside 引理与 Pólya计数的前提。</p>
+<p class="para">旋转与翻转正方形的染色方案是典型群作用：群 \(G\) 是 8 个对称变换（4 个旋转、4 个翻转），\(X\) 是 \(4\) 个位置染 \(m\) 色的 \(m^{4}\)种方案，\(g\) 作用是把颜色沿位置置换。轨道就是“旋转或翻转后相同”的染色方案；轨道数用 Burnside 引理计算。</p>
 <h4 class="subsection-title">44.6.2 Burnside 引理</h4>
-<p class="para">定理44.4（Burnside）2设有限群G 作用在有限集X 上，Xg={x∈X:gx=x}，则轨道数为</p>
-<div class="formula-block">
-<p class="formula-line">|X/G| =1|G|</p>
-<p class="formula-line">∑</p>
-<p class="formula-line">g∈G</p>
-<p class="formula-line">|Xg|.(44.9)</p>
-</div>
-<p class="para">William Burnside，英国数学家，Burnside 引理用不动点数平均计数轨道，见参考文献[123]。</p>
-<p class="para">证明计数集合{(g,x):gx=x}。按g 求和得∑g∈G |Xg|；按x 求和得∑x∈X |Stab(x)|。对每个轨道O，轨道-稳定子定理给出∑x∈O |Stab(x)| = |O| · |G|/|O| = |G|，所以</p>
-<div class="formula-block">
-<p class="formula-line">∑</p>
-<p class="formula-line">g∈G</p>
-<p class="formula-line">|Xg| =</p>
-<p class="formula-line">∑</p>
-<p class="formula-line">x∈X</p>
-<p class="formula-line">|Stab(x)| =</p>
-<p class="formula-line">∑</p>
-<p class="formula-line">O∈X/G</p>
-<p class="formula-line">|G| = |G| |X/G|.(44.10)</p>
-</div>
-<p class="para">两边除以|G| 即得结论。□</p>
+<p class="para">定理 44.4（Burnside）2设有限群 G 作用在有限集 X 上，\(X^{g}\)={x\(\in \)X:gx=x}，则轨道数为</p>
+<div class="formula-block">\[ |X/G| =\frac{1}{|G|}_{g}\sum _{\in G}|X^{g}|.\tag{44.9} \]</div>
+<p class="para">2William Burnside，英国数学家，Burnside 引理用不动点数平均计数轨道，见参考文献[123]。</p>
+<p class="para">证明计数集合{(g,x):gx=x}。按 g 求和得\(\sum _{g\in G}|X^{g}|\)；按 x 求和得\(\sum \)</p>
+<p class="para">\(_{x\in X}|\mathrm{Stab}(x)|\)。对每个轨道 O，轨道-稳定子定理给出\(\sum \)</p>
+<p class="para">\(_{x\in O}|\mathrm{Stab}(x)| = |O| \cdot  |G|/|O| = |G|\)，所以</p>
+<div class="formula-block">\[ _{g}\sum _{\in G}|X^{g}| =_{x}\sum _{\in X}|\mathrm{Stab}(x)| =_{O\in}\sum _{X/G}|G| = |G| |X/G|.\tag{44.10} \]</div>
+<p class="para">两边除以\(|G|\)即得结论。\(□\)</p>
 <h4 class="subsection-title">44.6.3 Pólya 定理与循环指标</h4>
-<p class="para">推论44.1（Pólya）3若X 是n 个位置染m 种颜色，G 置换位置，则</p>
-<div class="formula-block">
-<p class="formula-line">|X/G| =1|G|</p>
-<p class="formula-line">∑</p>
-<p class="formula-line">g∈G</p>
-<p class="formula-line">mc(g),(44.11)</p>
-</div>
-<p class="para">其中c(g) 为g 分解为轮换的个数。</p>
-<p class="para">原因是：g 固定一个染色方案，当且仅当同一条轮换上的位置颜色相同；每条轮换可独立选一种颜色，故|Fix(g)| = mc(g)。更一般地，循环指标</p>
-<div class="formula-block">
-<p class="formula-line">ZG(x1, . . . , xn) =1|G|</p>
-<p class="formula-line">∑</p>
-<p class="formula-line">g∈G</p>
-<p class="formula-line">n∏</p>
-<p class="formula-line">i=1</p>
-<p class="formula-line">xci(g)</p>
-<p class="formula-line">i</p>
-</div>
-<p class="para">把每个群元素按“长度为i 的轮换个数ci(g)”打包；把xi 换成各颜色权重之和的i 次幂，就能做带权计数并提取各颜色用量的系数。</p>
-<p class="para">对环染色，G 为n 个旋转。旋转k 步的置换有gcd(k, n) 条轮换，故不动点数为mgcd(k,n)。按d =n/ gcd(k, n) 分类：满足n/ gcd(k, n) = d 的k 有φ(d) 个，于是</p>
-<div class="formula-block">
-<p class="formula-line">N(n, m) = 1</p>
-<p class="formula-line">n</p>
-<p class="formula-line">∑</p>
-<p class="formula-line">d|n</p>
-<p class="formula-line">φ(d) mn/d.(44.12)</p>
-</div>
-<p class="para">这就是通常的项链计数公式（旋转等价）。如果翻转也视为等价，群扩大为二面体群Dn：n 为奇数时，n 个翻转各有(n + 1)/2 条轮换；n 为偶数时，n/2 个过对边的翻转各有n/2 条轮换，n/2 个过对顶点的翻转各有n/2 + 1 条轮换。因此手镯（旋转与翻转等价）数为B(n, m) ={</p>
-<div class="formula-block">
-<p class="formula-line">1 2n</p>
-<p class="formula-line">(∑</p>
-<p class="formula-line">d|n φ(d)mn/d + n m(n+1)/2)</p>
-</div>
-<p class="para">,n 为奇数,</p>
-<div class="formula-block">
-<p class="formula-line">1 2n</p>
-<p class="formula-line">(∑</p>
-<p class="formula-line">d|n φ(d)mn/d + n</p>
-</div>
-<p class="list-item">2 mn/2+1 + n 2 mn/2),n 为偶数.</p>
-<p class="para">与Lyndon 词的连接最小周期恰好为n 的项链称为本原项链，它恰好对应一个长度为n 的Lyndon 词（见35.7 节）。由Möbius 反演[131]，长度n 的Lyndon 词数为</p>
-<div class="formula-block">
-<p class="formula-line">Lm(n) = 1</p>
-<p class="formula-line">n</p>
-<p class="formula-line">∑</p>
-<p class="formula-line">d|n</p>
-<p class="formula-line">µ(d) mn/d.</p>
-</div>
-<p class="para">例如n = 4, m = 2 时(16 −4)/4 = 3，对应0001、0011、0111。这把Lyndon 分解与群作用计数直接连了起来。</p>
-<p class="para">与DP 的结合点在“颜色受约束”的情形：若只考虑旋转群且相邻位置不能同色，旋转k 步的置换把位置分成gcd(k, n) = c(g) 条等长轮换，固定染色对应长度为gcd(k, n) 的环上的合法染色，故mc(g) 应换成这个环的合法染色数，可用33.1 节的方法对每个约数d 求一次，再按式(44.11) 加权求和；若群中含翻转，反射可能把相邻位置并入同一轮换，此时不动点数为0，不能直接套用环染色公式。</p>
-<p class="para">George Pólya，匈牙利裔数学家；Pólya 计数法在Burnside 引理基础上按轮换结构计数，颜色名本身不参与置换，见参考文献[124]。</p>
-<p class="commentary">讲解Burnside 说轨道数等于群元素不动点数的平均；Pólya 把不动点计数化成轮换结构的幂。用于旋转、翻转、置换群作用下的对称计数。注意Pólya 只对位置置换取商，颜色名是固定的；它并不把“红蓝互换”视为同一个方案，除非题目明确把颜色也纳入群作用。</p>
+<p class="para">推论 44.1（Pólya）3若 X 是 n 个位置染 m 种颜色，G 置换位置，则</p>
+<div class="formula-block">\[ |X/G| =\frac{1}{|G|}_{g}\sum _{\in G}m^{c(g)},\tag{44.11} \]</div>
+<p class="para">其中 c(g)为 g 分解为轮换的个数。</p>
+<p class="para">原因是：\(g\) 固定一个染色方案，当且仅当同一条轮换上的位置颜色相同；每条轮换可独立选一种颜色，故\(|\mathrm{Fix}(g)| = m^{c(g)}\)。更一般地，循环指标</p>
+<div class="formula-block">\[ Z_{G}(x_{1}, . . . , x_{n}) =\frac{1}{|G|}_{g}\sum _{\in Gi}\prod _{=1}^{n}x_{i}^{c_{i}(g)} \]</div>
+<p class="para">把每个群元素按“长度为 \(i\) 的轮换个数 \(c_{i}(g)\)”打包；把 \(x_{i}\)换成各颜色权重之和的 \(i\) 次幂，就能做带权计数并提取各颜色用量的系数。</p>
+<p class="para">对环染色，\(G\) 为 \(n\) 个旋转。旋转 \(k\) 步的置换有 gcd\((k, n)\)条轮换，故不动点数为 \(m^{\mathrm{gcd}(k,n)}\)。按 \(d=\)\(n/\mathrm{gcd}(k, n)\)分类：满足 \(n/\mathrm{gcd}(k, n) = d\) 的 \(k\) 有\(\varphi (d)\)个，于是</p>
+<div class="formula-block">\[ N(n, m) =\frac{1}{n}\sum _{d|n}\varphi (d) m^{n/d}.\tag{44.12} \]</div>
+<p class="para">这就是通常的项链计数公式（旋转等价）。如果翻转也视为等价，群扩大为二面体群 \(D_{n}\)：\(n\) 为奇数时，\(n\) 个翻转各有\((n + 1)/2\) 条轮换；\(n\) 为偶数时，\(n/2\) 个过对边的翻转各有 \(n/2\) 条轮换，\(n/2\) 个过对顶点的翻转各有 \(n/2 + 1\) 条轮换。因此手镯（旋转与翻转等价）数为</p>
+<div class="formula-block">\[ {1(\sum _{d|n}\varphi (d)m^{n/d} + n m^{(n+1)/2}) \]</div>
+<p class="para">\(,n\) 为奇数\(,\)</p>
+<div class="formula-block">\[ B(n, m) =21n(\sum _{d|n}\varphi (d)m_{n/d} +\frac{n}{2}m_{n/2+1} +n) \]</div>
+<p class="para">\(2m^{n/2},n\) 为偶数\(.\)</p>
+<div class="formula-block">\[ 2n \]</div>
+<p class="para">与 Lyndon 词的连接最小周期恰好为 \(n\) 的项链称为本原项链，它恰好对应一个长度为 \(n\) 的 Lyndon 词（见 35.7 节）。由 Möbius 反演[131]，长度 \(n\) 的 Lyndon 词数为</p>
+<div class="formula-block">\[ L_{m}(n) =\frac{1}{n}\sum _{d|n}\mu (d) m^{n/d}. \]</div>
+<p class="para">例如 \(n = 4, m = 2\) 时\((16 -4)/4 = 3\)，对应 0001、0011、0111。这把 Lyndon 分解与群作用计数直接连了起来。</p>
+<p class="para">与 DP 的结合点在“颜色受约束”的情形：若只考虑旋转群且相邻位置不能同色，旋转 \(k\) 步的置换把位置分成 gcd\((k, n)=c(g)\)条等长轮换，固定染色对应长度为 gcd\((k, n)\)的环上的合法染色，故 \(m^{c(g)}\)应换成这个环的合法染色数，可用 33.1 节的方法对每个约数 \(d\) 求一次，再按式(44.11)加权求和；若群中含翻转，反射可能把相邻位置并入同一轮换，此时不动点数为 0，不能直接套用环染色公式。3George Pólya，匈牙利裔数学家；Pólya 计数法在 Burnside 引理基础上按轮换结构计数，颜色名本身不参与置换，见参考文献[124]。</p>
+<p class="commentary">讲解 Burnside 说轨道数等于群元素不动点数的平均；Pólya 把不动点计数化成轮换结构的幂。用于旋转、翻转、置换群作用下的对称计数。注意 Pólya 只对位置置换取商，颜色名是固定的；它并不把“红蓝互换”视为同一个方案，除非题目明确把颜色也纳入群作用。</p>
 <p class="para">Pólya 计数法的用法见国家集训队论文《Pólya 计数法的应用》[84]。</p>
-<h4 class="subsection-title">44.6.4 带颜色数量限制的Burnside 计数</h4>
-<p class="para">竞赛中更常见的是颜色数量受限的情形：给出若干置换（含恒等置换且构成群），并要求红、蓝、绿、银四种颜色的卡片数分别为a, b, c, d，求本质不同的染色方案数。对单个置换σ，它的每条轮换内部必须同色；于是一个长度为l 的轮换，若染成某色就消耗该色l 张。把所有轮换按长度统计，对四种颜色做三维背包（第四种颜色由总数自动确定），就得到该置换下的不动点数；最后对所有置换求和并除以群阶。例44.3（洛谷P1446《Cards》）就是这一做法。</p>
-<p class="para">这里有两个容易忽略的边界。第一，题目若只给“生成元”而不保证它们构成群，Burnside 求和必须遍历它们生成的整个群，不能只对输入的几个置换求平均。第二，若模数P 整除群阶|G|，直接乘|G|−1 mod P会出错；应计算模|G| · P 的精确和再整除，或按P 的幂次单独处理，不能想当然地求逆。</p>
+<h4 class="subsection-title">44.6.4 带颜色数量限制的 Burnside 计数</h4>
+<p class="para">竞赛中更常见的是颜色数量受限的情形：给出若干置换（含恒等置换且构成群），并要求红、蓝、绿、银四种颜色的卡片数分别为 \(a, b, c, d\)，求本质不同的染色方案数。对单个置换\(\sigma \)，它的每条轮换内部必须同色；于是一个长度为 \(l\) 的轮换，若染成某色就消耗该色 \(l\) 张。把所有轮换按长度统计，对四种颜色做三维背包（第四种颜色由总数自动确定），就得到该置换下的不动点数；最后对所有置换求和并除以群阶。例 44.3（洛谷 P1446《Cards》）就是这一做法。</p>
+<p class="para">这里有两个容易忽略的边界。第一，题目若只给“生成元”而不保证它们构成群，Burnside 求和必须遍历它们生成的整个群，不能只对输入的几个置换求平均。第二，若模数 \(P\) 整除群阶\(|G|\)，直接乘\(|G|^{-1}\mathrm{mod} P\)会出错；应计算模\(|G| \cdot  P\) 的精确和再整除，或按 \(P\) 的幂次单独处理，不能想当然地求逆。</p>
 <h4 class="subsection-title">44.6.5 置换群算法：Schreier–Sims</h4>
 <p class="para">Burnside 引理解决“已知群，如何数轨道”；若群本身由若干置换生成，如何求它的阶、稳定子与轨道，就要用置换群算法。</p>
-<p class="para">设置换群G ≤Sn。基（base）是点列B = (b1, . . . , bm)，使得逐点固定b1, . . . , bm 的群元素只有恒等元。</p>
-<p class="para">对每个i，令</p>
-<div class="formula-block">
-<p class="formula-line">G(i) = {g ∈G : g(bj) = bj, 1 ≤j &lt; i}</p>
-</div>
-<p class="para">为前i −1 个基点的逐点稳定子，则得到稳定子链</p>
-<div class="formula-block">
-<p class="formula-line">G = G(1) ≥G(2) ≥· · · ≥G(m+1) = {1}.</p>
-</div>
+<p class="para">设置换群 \(G \le S_{n}\)。基（base）是点列 \(B= (b_{1}, . . . , b_{m})\)，使得逐点固定 \(b_{1}, . . . , b_{m}\)的群元素只有恒等元。对每个 \(i\)，令</p>
+<div class="formula-block">\[ G^{(i)}= {g\in G : g(b_{j}) = b_{j},1 \le j< i} \]</div>
+<p class="para">为前 \(i -1\) 个基点的逐点稳定子，则得到稳定子链</p>
+<div class="formula-block">\[ G = G^{(1)}\ge G^{(2)}\ge \cdot  \cdot  \cdot  \ge G^{(m+1)}= {1}. \]</div>
 <p class="para">由轨道-稳定子定理，</p>
-<div class="formula-block">
-<p class="formula-line">|G| =</p>
-<p class="formula-line">m∏</p>
-<p class="formula-line">i=1</p>
-<p class="formula-line">|OrbG(i)(bi)| .</p>
-</div>
-<p class="para">强生成集（SGS）是生成集S，使得对每个i，S ∩G(i) 仍生成G(i)。Schreier–Sims 算法从生成元出发，反复用Schreier 生成元补全各层稳定子，并用“筛（sifting）”检查是否有遗漏元素；基本版本是多项式时间，随机化与工程改进版本在实际计算中效率很高[126][127]。它在GAP、Magma 等计算代数系统中是核心组件，也用于需要显式处理置换群的自同构计算。</p>
-<p class="para">竞赛中很少要求手写Schreier–Sims，但理解它有两个直接好处：一是不会把“输入了几个置换”误当成“群的大小是几”；二是知道“群作用计数”与“群结构计算”是两件事——前者用Burnside 平均不动点数，后者用稳定子链计算群本身。</p>
+<div class="formula-block">\[ |G| =_{i}\prod _{=1}^{m}|\mathrm{Orb}_{G}(i)(b_{i})| . \]</div>
+<p class="para">强生成集（SGS）是生成集 \(S\)，使得对每个 \(i\)，\(S \cap G^{(i)}\)仍生成 \(G^{(i)}\)。Schreier–Sims 算法从生成元出发，反复用 Schreier 生成元补全各层稳定子，并用“筛（sifting）”检查是否有遗漏元素；基本版本是多项式时间，随机化与工程改进版本在实际计算中效率很高[126][127]。它在 GAP、Magma 等计算代数系统中是核心组件，也用于需要显式处理置换群的自同构计算。</p>
+<p class="para">竞赛中很少要求手写 Schreier–Sims，但理解它有两个直接好处：一是不会把“输入了几个置换”误当成“群的大小是几”；二是知道“群作用计数”与“群结构计算”是两件事——前者用 Burnside 平均不动点数，后者用稳定子链计算群本身。</p>
 <h4 class="subsection-title">44.6.6 自同构群、树同构与图同构</h4>
-<p class="para">给定一个有n 个顶点的图G，它上面不同标号的数量为n!|Aut(G)|.</p>
-<p class="para">原因：一个标号是从顶点集到{1, . . . , n} 的双射；两个标号给出同一个标号图，当且仅当它们相差一个自同构。</p>
-<p class="para">对树，自同构数可以线性计算。先找树的中心（直径的中点，可以是一个点或一条边）：若只有一个中心，以它为根；若有两个中心，在中间加一个虚拟根。设某个根节点的子树按同构类型分成s 组，第j 组有mj 棵同构子树，每棵子树的自同构数为aj，则</p>
-<div class="formula-block">
-<p class="formula-line">|Aut(T)| =</p>
-<p class="formula-line">s∏</p>
-<p class="formula-line">j=1</p>
-<p class="formula-line">amj</p>
-<p class="formula-line">j mj!.</p>
-</div>
-<p class="para">其中mj! 来自“同构子树之间可以任意交换”，amj j 来自每棵子树内部的自同构。若原树有两个中心，且两侧子树同构，上式在虚拟根处已通过mj! 自动计入交换两侧的2 倍；若不用虚拟根而分别计算两侧，才需要再乘2。子树同构类型可用“把子节点类型排序后编码”的AHU 算法确定；用哈希实现时要注意碰撞，第56 章树同构一节讨论过这一点。</p>
-<p class="para">更一般地，一般图同构问题长期是理论计算机科学的核心难题；Babai 在2016 年给出拟多项式时间算法[128]。竞赛只需掌握树同构、小图自同构计数与群作用计数；大规模一般图同构不属于OI 常规考点。</p>
+<p class="para">给定一个有 \(n\) 个顶点的图 \(G\)，它上面不同标号的数量为</p>
+<div class="formula-block">\[ \frac{n!}{|\mathrm{Aut}(G)|}. \]</div>
+<p class="para">原因：一个标号是从顶点集到\({1, . . . , n}\)的双射；两个标号给出同一个标号图，当且仅当它们相差一个自同构。</p>
+<p class="para">对树，自同构数可以线性计算。先找树的中心（直径的中点，可以是一个点或一条边）：若只有一个中心，以它为根；若有两个中心，在中间加一个虚拟根。设某个根节点的子树按同构类型分成 \(s\) 组，第 \(j\) 组有\(m_{j}\)棵同构子树，每棵子树的自同构数为 \(a_{j}\)，则</p>
+<div class="formula-block">\[ |\mathrm{Aut}(T)| =_{j}\prod _{=1}^{s}a_{j}^{m_{j}}m_{j}!. \]</div>
+<p class="para">其中 \(m_{j}!\)来自“同构子树之间可以任意交换”，\(a^{m_{j}}\)</p>
+<p class="para">来自每棵子树内部的自同构。若原树有两个中心，且两</p>
+<div class="formula-block">\[ j \]</div>
+<p class="para">侧子树同构，上式在虚拟根处已通过 \(m_{j}!\)自动计入交换两侧的 2 倍；若不用虚拟根而分别计算两侧，才需要再乘 2。子树同构类型可用“把子节点类型排序后编码”的 AHU 算法确定；用哈希实现时要注意碰撞，第 56 章树同构一节讨论过这一点。</p>
+<p class="para">更一般地，一般图同构问题长期是理论计算机科学的核心难题；Babai 在 2016 年给出拟多项式时间算法[128]。竞赛只需掌握树同构、小图自同构计数与群作用计数；大规模一般图同构不属于 OI 常规考点。</p>
 <h4 class="subsection-title">44.6.7 表示论视角一瞥</h4>
-<p class="para">若有限群G 是阿贝尔群，它的特征标构成对偶群ˆG；群上的卷积在傅里叶变换下逐点相乘，离散傅里叶变换正是循环群Cn 的表示论。对非阿贝尔群，则要使用不可约表示与特征标理论。Burnside 引理也可以从这个视角理解：G 作用在X 上给出置换表示C[X]，其不变子空间的维数等于平均迹</p>
-<div class="formula-block">
-<p class="formula-line">dim C[X]G =1|G|</p>
-<p class="formula-line">∑</p>
-<p class="formula-line">g∈G</p>
-<p class="formula-line">tr(g) =1|G|</p>
-<p class="formula-line">∑</p>
-<p class="formula-line">g∈G</p>
-<p class="formula-line">|Fix(g)|,</p>
-</div>
-<p class="para">这正是轨道数。竞赛中的FFT/NTT、单位根反演与循环卷积都可以放在“有限阿贝尔群傅里叶变换”的统一视角下理解；进一步学习可参考Fulton–Harris 的表示论教材[129]。</p>
+<p class="para">若有限群 \(G\) 是阿贝尔群，它的特征标构成对偶群 \(G\hat{} \)；群上的卷积在傅里叶变换下逐点相乘，离散傅里叶变换正是循环群 \(C_{n}\)的表示论。对非阿贝尔群，则要使用不可约表示与特征标理论。Burnside 引理也可以从这个视角理解：\(G\) 作用在 \(X\) 上给出置换表示 \(C[X]\)，其不变子空间的维数等于平均迹</p>
+<div class="formula-block">\[ \mathrm{dim} C[X]^{G}=\frac{1}{|G|}_{g}\sum _{\in G}\mathrm{tr}(g) =\frac{1}{|G|}_{g}\sum _{\in G}|\mathrm{Fix}(g)|, \]</div>
+<p class="para">这正是轨道数。竞赛中的 FFT/NTT、单位根反演与循环卷积都可以放在“有限阿贝尔群傅里叶变换”的统一视角下理解；进一步学习可参考 Fulton–Harris 的表示论教材[129]。</p>
 <h4 class="subsection-title">44.6.8 常见误区</h4>
-<p class="list-item">1. 把“所有n! 个置换”当成对称群去平均，却忘记题目只允许旋转、翻转或给定置换生成的子群；群越大，轨道数不会变大，两者不能混用。</p>
-<p class="list-item">2. 认为Pólya 计数会把颜色也视为等价；标准Pólya 计数只对位置置换取商，颜色名是固定的（带权版本仍然不置换颜色名）。</p>
-<p class="list-item">3. 直接对模数求|G| 的逆，忽略|G| 可能被模数整除；应使用精确整数、扩模或按素因子分离。</p>
-<p class="list-item">4. 树自同构计数时漏掉同构子树的mj! 因子，或双中心树不用虚拟根而分别计算两侧时，忘记两侧同构的交换因子2。</p>
-<p class="list-item">5. 只有一两个点、空图、单元素群等边界未单独验证；Burnside 公式在这些情形也成立，但程序里的循环范围容易写错。</p>
+<p class="list-item">1.把“所有 \(n!\)个置换”当成对称群去平均，却忘记题目只允许旋转、翻转或给定置换生成的子群；群越大，轨道数不会变大，两者不能混用。</p>
+<p class="list-item">2.认为 Pólya 计数会把颜色也视为等价；标准 Pólya 计数只对位置置换取商，颜色名是固定的（带权版本仍然不置换颜色名）。</p>
+<p class="list-item">3.直接对模数求\(|G|\)的逆，忽略\(|G|\)可能被模数整除；应使用精确整数、扩模或按素因子分离。</p>
+<p class="list-item">4.树自同构计数时漏掉同构子树的 \(m_{j}!\)因子，或双中心树不用虚拟根而分别计算两侧时，忘记两侧同构的交换因子 2。</p>
+<p class="list-item">5.只有一两个点、空图、单元素群等边界未单独验证；Burnside 公式在这些情形也成立，但程序里的循环范围容易写错。</p>
 <h3 class="section-title">44.7 子集卷积</h3>
-<p class="para">定义44.2 设f,g 定义在2[n] 上，子集卷积为</p>
-<div class="formula-block">
-<p class="formula-line">(f ∗g)(S) =</p>
-<p class="formula-line">∑</p>
-<p class="formula-line">T ⊆S</p>
-<p class="formula-line">f(T) g(S \ T).(44.13)</p>
-</div>
-<p class="para">按定义计算为Θ(3n)（见29.3 节）。引入“集合大小”这一维可以把复杂度降到Θ(n22n)：</p>
+<p class="para">定义 44.2 设 f,g 定义在 \(2^{[n]}\)上，子集卷积为</p>
+<div class="formula-block">\[ (f∗g)(S) =_{T}\sum _{\subseteq S}f(T) g(S \ T).\tag{44.13} \]</div>
+<p class="para">按定义计算为\(\Theta (3^{n})\)（见 29.3 节）。引入“集合大小”这一维可以把复杂度降到\(\Theta (n^{2}2^{n})\)：</p>
 <p class="para">令</p>
-<div class="formula-block">
-<p class="formula-line">ˆfk(S) =</p>
-<p class="formula-line">∑</p>
-<p class="formula-line">T ⊆S, |T |=k</p>
-<p class="formula-line">f(T)(44.14)</p>
-</div>
-<p class="para">对每个k 做一次OR 卷积（即29.3 节的高维前缀和），合并后再做逆变换。</p>
-<p class="para">定理44.5 子集卷积可在Θ(n22n) 时间内完成。</p>
-<p class="para">证明对固定的k，ˆfk 与ˆg 的OR 卷积耗时Θ(n2n)，共n+1 层，合并后再做一次逆变换，总计Θ(n22n)。</p>
-<p class="para">正确性在于分层后只有满足|T|+|S\T|=|S| 的项才会进入第|S| 层，而OR 卷积本身只保证T∪T′ ⊆S，两条合起来恰好等于“T′=S\T”。□实现时分别对f、g 按集合大小分层，做OR 卷积，再在每层内部按列相加。合并后的层Hk 只保留“两个子集大小之和等于k”的乘积，最后做一次OR 逆变换，取H|S|(S) 作为答案：</p>
+<div class="formula-block">\[ f\hat{} _{k}(S) =_{T \subseteq S,}\sum _{|T |=k}f(T)\tag{44.14} \]</div>
+<p class="para">对每个 k 做一次 OR 卷积（即 29.3 节的高维前缀和），合并后再做逆变换。</p>
+<p class="para">定理 44.5 子集卷积可在\(\Theta (n^{2}2^{n})\)时间内完成。</p>
+<p class="para">证明对固定的 k，\(f\hat{} _{k}\)与 \(g\hat{} \)的 OR 卷积耗时\(\Theta \mathrm{(n}2^{n})\)，共 n+1 层，合并后再做一次逆变换，总计\(\Theta (n^{2}2^{n})\)。正确性在于分层后只有满足|T|+|S\(\\)T|=|S|的项才会进入第|S|层，而 OR 卷积本身只保证 T\(\cup \mathrm{T}^{'}\subseteq \mathrm{S}\)，两条合起来恰好等于“T\(^{'}\mathrm{=S}\\mathrm{T}\)”。\(□\)</p>
+<p class="para">实现时分别对 \(f\)、\(g\) 按集合大小分层，做 OR 卷积，再在每层内部按列相加。合并后的层 \(H_{k}\)只保留“两个子集大小之和等于 \(k\)”的乘积，最后做一次 OR 逆变换，取 \(H_{|S|}(S)\)作为答案：</p>
 <pre><code>vector&lt;int&gt; subset_convolution(const vector&lt;int&gt; &amp;f,
-                           const vector&lt;int&gt; &amp;g, int n) {
+                               const vector&lt;int&gt; &amp;g, int n) {
     int N = 1 &lt;&lt; n;
     vector&lt;vector&lt;int&gt;&gt; F(n + 1, vector&lt;int&gt;(N, 0));
     vector&lt;vector&lt;int&gt;&gt; G = F, H = F;
     for (int s = 0; s &lt; N; ++s) {
-       F[__builtin_popcount((unsigned)s)][s] = f[s];
-       G[__builtin_popcount((unsigned)s)][s] = g[s];
+        F[__builtin_popcount((unsigned)s)][s] = f[s];
+        G[__builtin_popcount((unsigned)s)][s] = g[s];
     }
     auto zeta = [&amp;](vector&lt;vector&lt;int&gt;&gt; &amp;a) {
-       for (int bit = 0; bit &lt; n; ++bit)
-           for (int s = 0; s &lt; N; ++s)
-              if (s &amp; (1 &lt;&lt; bit))
-                  for (int k = 0; k &lt;= n; ++k) {
-                     a[k][s] += a[k][s ^ (1 &lt;&lt; bit)];
-                     if (a[k][s] &gt;= MOD) a[k][s] -= MOD;
-                  }
+        for (int bit = 0; bit &lt; n; ++bit)
+            for (int s = 0; s &lt; N; ++s)
+                if (s &amp; (1 &lt;&lt; bit))
+                    for (int k = 0; k &lt;= n; ++k) {
+                        a[k][s] += a[k][s ^ (1 &lt;&lt; bit)];
+                        if (a[k][s] &gt;= MOD) a[k][s] -= MOD;
+                    }
     };
     zeta(F); zeta(G);
     for (int k = 0; k &lt;= n; ++k)
-       for (int s = 0; s &lt; N; ++s) {
-           long long sum = 0;
-           for (int j = 0; j &lt;= k; ++j)
-              sum += (long long)F[j][s] * G[k - j][s] % MOD;
-           H[k][s] = (int)(sum % MOD);
-       }
+        for (int s = 0; s &lt; N; ++s) {
+            long long sum = 0;
+            for (int j = 0; j &lt;= k; ++j)
+                sum += (long long)F[j][s] * G[k - j][s] % MOD;
+            H[k][s] = (int)(sum % MOD);
+        }
     for (int bit = 0; bit &lt; n; ++bit)
-       for (int s = 0; s &lt; N; ++s)
-           if (s &amp; (1 &lt;&lt; bit))
-              for (int k = 0; k &lt;= n; ++k) {
-                  H[k][s] -= H[k][s ^ (1 &lt;&lt; bit)];
-                  if (H[k][s] &lt; 0) H[k][s] += MOD;
-              }
+        for (int s = 0; s &lt; N; ++s)
+            if (s &amp; (1 &lt;&lt; bit))
+                for (int k = 0; k &lt;= n; ++k) {
+                    H[k][s] -= H[k][s ^ (1 &lt;&lt; bit)];
+                    if (H[k][s] &lt; 0) H[k][s] += MOD;
+                }
     vector&lt;int&gt; out(N);
     for (int s = 0; s &lt; N; ++s)
-       out[s] = H[__builtin_popcount((unsigned)s)][s];
+        out[s] = H[__builtin_popcount((unsigned)s)][s];
     return out;
 }</code></pre>
-<p class="commentary">讲解子集卷积要求两个集合不交，用“按popcount 分层+ 或卷积”实现，复杂度O(k22k)。普通或卷积会把有交集的项算进去。</p>
+<p class="commentary">讲解子集卷积要求两个集合不交，用“按 popcount 分层+或卷积”实现，复杂度 O(\(k^{2}2^{k})\)。普通或卷积会把有交集的项算进去。</p>
 <p class="para">集合幂级数的性质与快速子集卷积见国家集训队论文《集合幂级数的性质与应用及其快速算法》[85]。</p>
 <h3 class="section-title">44.8 高阶常系数递推</h3>
-<p class="list-item">45.8 节的Kitamasa 算法为Θ(k2log n)，k 为阶数。当k 达到105 时，需要用多项式运算把每次乘法降到Θ(k log k)。</p>
-<p class="para">原理是把幂次对特征多项式取模。设递推的特征多项式为</p>
-<div class="formula-block">
-<p class="formula-line">P (x) = xk −c1xk−1 −· · · −ck,(44.15)</p>
-</div>
-<p class="para">则对任意n≥k，fn 等于xnmod P 的系数与初值的线性组合：</p>
-<div class="formula-block">
-<p class="formula-line">fn =</p>
-<p class="formula-line">k−1∑</p>
-<p class="formula-line">i=0</p>
-<p class="formula-line">tifi,xn mod P (x) =</p>
-<p class="formula-line">k−1∑</p>
-<p class="formula-line">i=0</p>
-<p class="formula-line">tixi.(44.16)</p>
-</div>
-<p class="para">定理44.6 给定k 阶常系数线性递推与初值，第n 项可在Θ(k log k log n) 内求出。</p>
-<p class="para">证明用快速幂计算xnmod P：共Θ(log n) 次多项式乘法与取模。每次乘法用NTT 为Θ(k log k)；取模用多项式除法，即反转后乘以除数的逆元，同为Θ(k log k)。故总代价为上式的乘积。□取舍很清楚：k≤100 时Kitamasa 的常数更小、代码更短；k 达到105 且n 极大时只有这一条路可走。</p>
-<p class="para">二者是同一恒等式的两种实现，推导中的式(44.16) 是共同的出发点。</p>
-<p class="commentary">讲解常系数线性递推可以用矩阵快速幂O(k3log n)，或用特征多项式/Kitamasa O(k2log n)/O(k log k log n)。先求特征多项式，再做多项式取模。</p>
+<p class="list-item">45.8 节的 Kitamasa 算法为\(\Theta (k^{2}\mathrm{log}\mathrm{n)}\)，k 为阶数。当 k 达到 \(10^{5}\)时，需要用多项式运算把每次乘法降到\(\Theta \mathrm{(k}\mathrm{log}\mathrm{k)}\)。原理是把幂次对特征多项式取模。设递推的特征多项式为</p>
+<div class="formula-block">\[ P(x) = x^{k}-c_{1}x^{k-1}-\cdot  \cdot  \cdot  -c_{k},\tag{44.15} \]</div>
+<p class="para">则对任意 n\(\ge \mathrm{k}\)，\(f_{n}\)等于 \(x^{n}\mathrm{mod}\mathrm{P}\)的系数与初值的线性组合：</p>
+<div class="formula-block">\[ f_{n}=^{k}\sum _{i=0}^{-1}t_{i}f_{i},x^{n}mod P(x) =^{k}\sum _{i=0}^{-1}t_{i}x^{i}.\tag{44.16} \]</div>
+<p class="para">定理 44.6 给定 k 阶常系数线性递推与初值，第 n 项可在\(\Theta \mathrm{(k}\mathrm{log}\mathrm{k}\mathrm{log}\mathrm{n)}\)内求出。</p>
+<p class="para">证明用快速幂计算 \(x^{n}\mathrm{mod}\mathrm{P}\)：共\(\Theta \mathrm{(log}\mathrm{n)}\)次多项式乘法与取模。每次乘法用 NTT 为\(\Theta \mathrm{(k}\mathrm{log}\mathrm{k)}\)；取模用多项式除法，即反转后乘以除数的逆元，同为\(\Theta \mathrm{(k}\mathrm{log}\mathrm{k)}\)。故总代价为上式的乘积。\(□\)</p>
+<p class="para">取舍很清楚：k\(\le 100\) 时 Kitamasa 的常数更小、代码更短；k 达到 \(10^{5}\)且 n 极大时只有这一条路可走。二者是同一恒等式的两种实现，推导中的式(44.16)是共同的出发点。</p>
+<p class="commentary">讲解常系数线性递推可以用矩阵快速幂 O(\(k^{3}\mathrm{log}\mathrm{n)}\)，或用特征多项式/Kitamasa O(\(k^{2}\mathrm{log}\mathrm{n)/O(k}\) log k log n)。先求特征多项式，再做多项式取模。</p>
 <h3 class="section-title">44.9 例题精解</h3>
-<p class="example">例44.2（硬币购物，洛谷P1450）四种面值c1,⋯,c4 的硬币各无限枚，多组询问给出每种硬币的上限di 与目标s，求恰好凑出s 且各硬币不超上限的方案数。按44.2 节容斥：先做无限制的完全背包f（f(0)=1，f(x)=f(x-c1)+⋯+f(x-c4)），则受限方案数为</p>
-<div class="formula-block">
-<p class="formula-line">ans =</p>
-<p class="formula-line">∑</p>
-<p class="formula-line">S</p>
-<p class="formula-line">(−1)|S|f(s −</p>
-<p class="formula-line">∑</p>
-<p class="formula-line">i∈S</p>
-<p class="formula-line">(di + 1) ci),(44.17)</p>
-</div>
-<p class="para">每组询问只需枚举24 = 16 项，总复杂度Θ(4s+16T)。这里(di+1) 是最典型的差一处：容斥的语义是“违反第i 条上限”，违反即“至少di+1 枚”。</p>
-<p class="example">例44.3（Cards，洛谷P1446）n 张牌染四种颜色，各色张数有给定上限，另有m 种牌面置换（含恒等置换），求在置换群作用下本质不同的染色方案数。按44.6 节Burnside 引理：答案为各置换下不动点数除以m。对置换σ，其每个循环内部的牌必须同色，故不动点数等于“以循环为物品、颜色张数为容量”的计数背包：循环长度为l 的循环消耗某色l 张，对四种颜色做三维背包（第四色的张数由总数确定，不进状态）。对每个置换做一次背包，总复杂度约为m 乘背包规模，规模在百的量级时可行。本题展示了Burnside的关键操作：把“置换下的不变性”转成“循环结构上的计数”。</p>
-<p class="example">例44.4（分治FFT 的实现细节，洛谷P4721）44.5 节已给出式(44.7) 与式(44.8) 的框架，本例补足实现层面的三件事。其一，每层的卷积长度只需覆盖“左半f 与g 的卷积落在右半”的部分，不必对全区间补零；其二，NTT 长度取2 的幂且不小于该有效长度，模数取998244353（原根存在），长度超过模数群阶不会发生（群阶远大于n≤105 所需长度）；其三，每层卷积的系数数组要按“本次新增的确定值”清理，避免上一层的残值混入。总复杂度Θ(n log2 n)，n 在105 量级时稳定通过。</p>
-<p class="commentary">讲解组合DP 例题先写生成函数/递推，再选卷积、容斥、Burnside 等工具。注意模数和多项式次数。</p>
+<p class="example">例 44.2（硬币购物，洛谷 P1450）四种面值 \(c_{1},\)⋯,\(c_{4}\)的硬币各无限枚，多组询问给出每种硬币的上限\(d_{i}\)与目标 s，求恰好凑出 s 且各硬币不超上限的方案数。按 44.2 节容斥：先做无限制的完全背包 f（f(0)=1，f(x)=f(x-\(c_{1})+\)⋯+f(x-\(c_{4})\)），则受限方案数为</p>
+<div class="formula-block">\[ ans =\sum _{S}(-1)^{|S|}f(s -\sum _{i\in S}(d_{i} + 1) c_{i}),\tag{44.17} \]</div>
+<p class="para">每组询问只需枚举 \(2^{4}= 16\) 项，总复杂度\(\Theta \mathrm{(4s+16T)}\)。这里(\(d_{i}+1)\)是最典型的差一处：容斥的语义是“违反第 i 条上限”，违反即“至少 \(d_{i}+1\) 枚”。</p>
+<p class="example">例 44.3（Cards，洛谷 P1446）n 张牌染四种颜色，各色张数有给定上限，另有 m 种牌面置换（含恒等置换），求在置换群作用下本质不同的染色方案数。按 44.6 节 Burnside 引理：答案为各置换下不动点数除以 m。对置换\(\sigma \)，其每个循环内部的牌必须同色，故不动点数等于“以循环为物品、颜色张数为容量”的计数背包：循环长度为 l 的循环消耗某色 l 张，对四种颜色做三维背包（第四色的张数由总数确定，不进状态）。对每个置换做一次背包，总复杂度约为 m 乘背包规模，规模在百的量级时可行。本题展示了 Burnside的关键操作：把“置换下的不变性”转成“循环结构上的计数”。</p>
+<p class="example">例 44.4（分治 FFT 的实现细节，洛谷 P4721）44.5 节已给出式(44.7)与式(44.8)的框架，本例补足实现层面的三件事。其一，每层的卷积长度只需覆盖“左半 f 与 g 的卷积落在右半”的部分，不必对全区间补零；其二，NTT 长度取 2 的幂且不小于该有效长度，模数取 998244353（原根存在），长度超过模数群阶不会发生（群阶远大于 n\(\le 10^{5}\)所需长度）；其三，每层卷积的系数数组要按“本次新增的确定值”清理，避免上一层的残值混入。总复杂度\(\Theta (n\mathrm{log}^{2}n)\)，n 在 \(10^{5}\)量级时稳定通过。</p>
+<p class="commentary">讲解组合 DP 例题先写生成函数/递推，再选卷积、容斥、Burnside 等工具。注意模数和多项式次数。</p>
 <h3 class="section-title">44.10 常见错误与反例</h3>
-<p class="para">错误一：容斥项差一。例44.2 中“违反上限”的最小超出量是di+1 枚；容斥项若写成dici，恰好用满上限的方案会被错误地容斥掉。验证方法：单枚硬币、d=1、s=1 的最小数据。</p>
-<p class="para">错误二：Burnside 忘除群的大小。例44.3 的求和给出的是“带标号方案在群上的平均不动点数”，不除以m 的结果是恒等置换贡献主导的偏大值。由于m 可能不是模意义下的可除整数，需要用逆元或按题意取模。</p>
-<p class="para">错误三：卷积长度溢出。朴素按全区间补零做卷积不会错，但会超时；反过来只按“左半长度”取NTT长度会截掉尾部贡献。有效长度按“左半区间长加g 长度减一”计算，再向上取2 的幂。</p>
-<p class="para">错误四：NTT 模数与长度不匹配。模数若无原根或群阶太小，变换不可逆；固定使用998244353 并检查长度不超过其群阶即可，别用一般的素数模数硬套。</p>
-<p class="para">错误五：斯特林数递推越界。式(44.5) 的递推涉及{[n-1; k]} 与{[n-1; k-1]}，k=0 与k&gt;n 的边界必须显式置零（约定{0} = 1）；若把S(n, 0) 留成未初始化值，它会被后续层当作有效项累加。</p>
+<p class="para">错误一：容斥项差一。例 44.2 中“违反上限”的最小超出量是 \(d_{i}+1\) 枚；容斥项若写成 \(d_{i}c_{i}\)，恰好用满上限的方案会被错误地容斥掉。验证方法：单枚硬币、d=1、s=1 的最小数据。</p>
+<p class="para">错误二：Burnside 忘除群的大小。例 44.3 的求和给出的是“带标号方案在群上的平均不动点数”，不除以 m 的结果是恒等置换贡献主导的偏大值。由于 m 可能不是模意义下的可除整数，需要用逆元或按题意取模。</p>
+<p class="para">错误三：卷积长度溢出。朴素按全区间补零做卷积不会错，但会超时；反过来只按“左半长度”取 NTT长度会截掉尾部贡献。有效长度按“左半区间长加 g 长度减一”计算，再向上取 2 的幂。</p>
+<p class="para">错误四：NTT 模数与长度不匹配。模数若无原根或群阶太小，变换不可逆；固定使用 998244353 并检查长度不超过其群阶即可，别用一般的素数模数硬套。</p>
+<p class="para">错误五：斯特林数递推越界。式(44.5)的递推涉及{[n-1; k]}与{[n-1; k-1]}，k=0 与 k&gt;n 的边界必须显式置零（约定\({^{0}} = 1\)）；若把 \(S(n, 0)\)留成未初始化值，它会被后续层当作有效项累加。</p>
 <p class="commentary">讲解常见错误：生成函数类型选错、容斥符号错、NTT 模数不支持、子集卷积漏分层、Burnside 群算错。反例：n=0、单元素、恒等置换。</p>
 <h3 class="section-title">44.11 习题</h3>
-<p class="list-item">1. 洛谷P1450 硬币购物：推导式(44.17)，并说明(di+1)ci 的组合意义；估计s=103、T=103 时的总运算量。</p>
-<p class="list-item">2. 洛谷P1446 Cards：写出不动点计数背包的状态与转移，并说明第四色为何可以不进状态。</p>
-<p class="list-item">3. 洛谷P4721 分治FFT：比较“每层一次大卷积”与“逐项递推逐次小卷积”的FFT 次数与利用率，给出两者的总复杂度。</p>
-<p class="list-item">4. 由式(44.2) 导出p(n) 的Θ(n2) 递推，并说明它与完全背包的对应关系。</p>
-<p class="list-item">5. 用容斥求[1,n] 中与m 互质的数的个数，并与式(42.3) 对照。</p>
-<p class="list-item">6. 证明式(44.5)，并给出{[n; 2]} 的封闭形式。</p>
-<p class="list-item">7. 说明为什么“把n 个球放入k 个不同盒子且无空盒”的方案数是k!{[n; k]}。</p>
-<p class="list-item">8. 用NTT 实现式(44.6) 的一次转移，分析其在模998244353 下的可行性。</p>
-<p class="commentary">讲解先练NTT、多项式求逆、Catalan/Bell，再练Burnside、子集卷积。</p>
+<p class="list-item">1.洛谷 P1450 硬币购物：推导式(44.17)，并说明(\(d_{i}+1)c_{i}\)的组合意义；估计 s=\(10^{3}\)、T=\(10^{3}\)时的总运算量。</p>
+<p class="list-item">2.洛谷 P1446 Cards：写出不动点计数背包的状态与转移，并说明第四色为何可以不进状态。</p>
+<p class="list-item">3.洛谷 P4721 分治 FFT：比较“每层一次大卷积”与“逐项递推逐次小卷积”的 FFT 次数与利用率，给出两者的总复杂度。</p>
+<p class="list-item">4.由式(44.2)导出 p(n)的\(\Theta (n^{2})\)递推，并说明它与完全背包的对应关系。</p>
+<p class="list-item">5.用容斥求[1,n]中与 m 互质的数的个数，并与式(42.3)对照。</p>
+<p class="list-item">6.证明式(44.5)，并给出{[n; 2]}的封闭形式。</p>
+<p class="list-item">7.说明为什么“把 n 个球放入 k 个不同盒子且无空盒”的方案数是 k!{[n; k]}。</p>
+<p class="list-item">8.用 NTT 实现式(44.6)的一次转移，分析其在模 998244353 下的可行性。</p>
+<p class="commentary">讲解先练 NTT、多项式求逆、Catalan/Bell，再练 Burnside、子集卷积。</p>
 <h4 class="subsection-title">补充题（简单、中等、困难乱序）</h4>
-<p class="para">以下9 题均来自洛谷，难度为编者估计，顺序故意打乱；题意只作考点提要，细节以原题面为准。</p>
-<p class="list-item">1.（中等）洛谷P6097 【模板】子集卷积：计算hS =(∑T ⊆S fT gS\T 。用“按集合大小分层”的zeta 变换做到O(n22n)，并说明为什么不能直接对两个集合幂级数做点乘。</p>
-<p class="list-item">2.（简单）洛谷P4980 【模板】Pólya 定理：用n 种颜色给n 个点的环染色，旋转视为相同，求本质不同方案数。写出旋转群的不动点计数并用Burnside 引理求和。</p>
-<p class="list-item">3.（困难）洛谷P4491 [HAOI2018] 染色：用M 种颜色染长为N 的序列，若恰有K 种颜色出现恰好S 次则产生WK 的愉悦度，求所有方案的愉悦度之和。用容斥+ NTT 计算，注意模数为1004535809而不是998244353。</p>
-<p class="list-item">4.（简单）洛谷P3803 【模板】多项式乘法（FFT）：用FFT 计算两个多项式的乘积。实现时注意实数精度、补零长度与系数取整；再改写成NTT 版本并比较常数。</p>
-<p class="list-item">5.（中等）洛谷P5824 十二重计数法：把n 个球放入m 个盒子，按球是否相同、盒子是否相同、是否允许空盒等十二种限制分别计数。逐条写出组合数、第二类斯特林数、容斥与分拆数的对应公式。</p>
-<p class="list-item">6.（困难）洛谷P4841 [集训队作业2013] 城市规划：求n 个点的有标号无向连通图数目。设总图数的EGF 为G(x)，连通图EGF 为C(x)，利用G(x) = exp C(x) 与多项式ln / exp 求解；模数为1004535809。</p>
-<p class="list-item">7.（简单）洛谷P5395 第二类斯特林数·行：给定n，求第二类斯特林数S(n, k) 对所有k = 0, 1, . . . , n的值。利用通项公式S(n, k) = 1</p>
-<div class="formula-block">
-<p class="formula-line">k!</p>
-<p class="formula-line">∑k</p>
-<p class="formula-line">j=0(−1)k−j(k</p>
-<p class="formula-line">j</p>
-</div>
-<p class="para">)jn 化成一次卷积。</p>
-<p class="list-item">8.（困难）洛谷P4389 付公主的背包：有n 种体积为vi 的无限件商品，对每个s = 1, 2, . . . , m 求恰好装满体积s 的方案数。生成函数为∏i(1 −xvi)−1，对两边取ln 后按倍数累加，再用多项式exp 恢复。</p>
-<p class="list-item">9.（中等）洛谷P3338 [ZJOI2014] 力：按题面公式计算所有Fj。把下标差写成卷积形式，用两次FFT分别处理j −i &gt; 0 与j −i &lt; 0 的项。</p>
+<p class="para">以下 9 题均来自洛谷，难度为编者估计，顺序故意打乱；题意只作考点提要，细节以原题面为准。</p>
+<p class="list-item">1.（中等）洛谷 P6097 【模板】子集卷积：计算 \(h_{S}=(\sum \)\(_{T \subseteq S}f_{T} g_{S\T}\) 。用“按集合大小分层”的 zeta 变换做到 \(O(n^{2}2^{n})\)，并说明为什么不能直接对两个集合幂级数做点乘。</p>
+<p class="list-item">2.（简单）洛谷 P4980 【模板】Pólya 定理：用 \(n\) 种颜色给 \(n\) 个点的环染色，旋转视为相同，求本质不同方案数。写出旋转群的不动点计数并用 Burnside 引理求和。</p>
+<p class="list-item">3.（困难）洛谷 P4491 [HAOI2018]染色：用 \(M\) 种颜色染长为 \(N\) 的序列，若恰有 \(K\) 种颜色出现恰好\(S\) 次则产生 \(W_{K}\)的愉悦度，求所有方案的愉悦度之和。用容斥+ NTT 计算，注意模数为 \(1004535809\)而不是 \(998244353\)。</p>
+<p class="list-item">4.（简单）洛谷 P3803 【模板】多项式乘法（FFT）：用 FFT 计算两个多项式的乘积。实现时注意实数精度、补零长度与系数取整；再改写成 NTT 版本并比较常数。</p>
+<p class="list-item">5.（中等）洛谷 P5824 十二重计数法：把 \(n\) 个球放入 \(m\) 个盒子，按球是否相同、盒子是否相同、是否允许空盒等十二种限制分别计数。逐条写出组合数、第二类斯特林数、容斥与分拆数的对应公式。</p>
+<p class="list-item">6.（困难）洛谷 P4841 [集训队作业 2013]城市规划：求 \(n\) 个点的有标号无向连通图数目。设总图数的EGF 为 \(G(x)\)，连通图 EGF 为 \(C(x)\)，利用 \(G(x) =\mathrm{exp} C(x)\) 与多项式 ln\( /\mathrm{exp}\) 求解；模数为 \(1004535809\)。</p>
+<p class="list-item">7.（简单）洛谷 P5395 第二类斯特林数·行：给定 \(n\)，求第二类斯特林数 \(S(n, k)\)对所有 \(k=0, 1, . . . , n\)</p>
+<div class="formula-block">\[ \sum _{j=0}^{k}(-1)^{k-j}(^{k}) \]</div>
+<p class="para">的值。利用通项公式 \(S(n, k) =^{1}\)</p>
+<p class="para">\(j^{n}\)化成一次卷积。</p>
+<div class="formula-block">\[ k!j \]</div>
+<p class="list-item">8.（困难）洛谷 P4389 付公主的背包：有 \(n\) 种体积为 \(v_{i}\)的无限件商品，对每个 \(s = 1, 2, . . . , m\) 求恰好装满体积 \(s\) 的方案数。生成函数为\(\prod \)\(_{i}(1 -x^{v_{i}})^{-1}\)，对两边取 ln 后按倍数累加，再用多项式 exp 恢复。</p>
+<p class="list-item">9.（中等）洛谷 P3338 [ZJOI2014]力：按题面公式计算所有 \(F_{j}\)。把下标差写成卷积形式，用两次 FFT分别处理 \(j -i > 0\) 与 \(j -i < 0\) 的项。</p>
 </div>
   </div>
   </div>

@@ -30,104 +30,85 @@
 <div class="post-body col-informatics">
 <p class="lead">本章导引连通度、割与支配结构包括点连通度、边连通度、Menger 定理、Gomory–Hu 树、Stoer–Wagner、网络可靠性、支配树与不相交路径。割的结构决定了可靠性与路径上界。</p>
 <p class="para">最短路与生成树回答“怎样连通”，本章回答“连通得有多牢”。把点或边删去，图会分裂为多少个连通块？最少删多少才能断开两个点？这些量就是连通度。它们既是结构指标，也是网络流、匹配与可靠性分析的共同语言。</p>
-<p class="para">本章先给出点连通度、边连通度与Menger 定理，再把“所有点对的最小割”压缩成一棵Gomory-Hu树，随后给出不需要指定源汇的Stoer-Wagner 全局最小割算法，接着讨论网络可靠性与动态连通性，最后讨论有向图的支配树与必经点。</p>
+<p class="para">本章先给出点连通度、边连通度与 Menger 定理，再把“所有点对的最小割”压缩成一棵 Gomory-Hu树，随后给出不需要指定源汇的 Stoer-Wagner 全局最小割算法，接着讨论网络可靠性与动态连通性，最后讨论有向图的支配树与必经点。</p>
 <h3 class="section-title">38.1 点连通度与边连通度</h3>
-<p class="para">定义38.1 使图G 不连通或只剩一个点所需删去的最少点数，称为点连通度，记作κ(G)；使G 不连通所需删去的最少边数，称为边连通度，记作λ(G)。若κ(G)≥k，称G 是k-点连通的；边连通同理。</p>
-<p class="para">完全图的点连通度定义为n-1，因为删去任意n-1 个点才只剩一个点。不连通图的连通度为0。这些约定看似琐碎，但在归纳证明与边界数据里必须统一。</p>
-<p class="para">定理38.1（Whitney）对任意图G，</p>
-<div class="formula-block">
-<p class="formula-line">κ(G) ≤λ(G) ≤δ(G),(38.1)</p>
-</div>
-<p class="para">其中δ(G) 是最小度。证明分两步：删去一个点的全部邻边就能孤立它，故λ ≤δ；而删去λ 条边后图不连通，每条被删边取一个端点，至多λ 个点，删去这些点也会断开图（除非剩下的图只剩一个点，此时κ≤n-1 仍成立），故κ ≤λ。</p>
-<p class="para">几个常见图类的连通度见表38.1。这张表也是判断“能不能删k 个点断开”的速查表：若k 小于表中的κ，答案必然是否定的。</p>
-<div class="table-block" role="group" aria-label="表38.1 常见图的连通度">
-<p class="table-caption">表38.1 常见图的连通度</p>
-<p class="table-row">图Gκ(G)λ(G)δ(G)备注</p>
-<p class="table-row">树（n≥2） 1 1 1 删任意一条边即</p>
-<p class="table-row">断开</p>
-<p class="table-row">圈Cn（n≥3） 2 2 2 需删两个点或两</p>
-<p class="table-row">条边</p>
-<p class="table-row">完全图Kn n-1 n-1 n-1 任意两点相邻</p>
-<p class="table-row">完全二部图Km,n min (m,n)min (m,n)min (m,n)m,n≥1</p>
-<p class="table-row">超立方体Qd d d d d 维立方体</p>
-</div>
-<p class="para">割点是使连通块增多的点，桥是使连通块增多的边。它们分别是κ=1 与λ=1 的局部表现。把每个点双连通分量缩成一个方点、原割点作为圆点，得到圆方树；树上的路径就对应原图中“必经”的割点集合。圆方树是处理“所有路径都经过哪些点”的标准工具，和第21 章的支配树互为补充：支配树处理有向图与固定起点，圆方树处理无向图与任意两点。</p>
-<p class="para">边双连通分量则是删去所有桥后得到的连通块。把每个边双缩成一个点，桥作为树边，得到一棵树。树上任意两点间的路径就是原图中所有桥的集合，因此“加多少条边使图边双连通”可以转化为“树上加边使连通”的经典问题，答案是⌈L/2⌉，其中L 是叶子数。</p>
-<p class="commentary">讲解点连通度是“最少删几个点使图不连通”，边连通度是“最少删几条边”。二者都等于最小割的大小。完全图的点连通度定义为n-1；不连通图定义为0。计算点连通度要拆点，边连通度直接跑最小割。</p>
+<p class="para">定义 38.1 使图 G 不连通或只剩一个点所需删去的最少点数，称为点连通度，记作\(\kappa \mathrm{(G)}\)；使 G 不连通所需删去的最少边数，称为边连通度，记作\(\lambda \mathrm{(G)}\)。若\(\kappa \mathrm{(G)}\ge \mathrm{k}\)，称 G 是 k-点连通的；边连通同理。</p>
+<p class="para">完全图的点连通度定义为 n-1，因为删去任意 n-1 个点才只剩一个点。不连通图的连通度为 0。这些约定看似琐碎，但在归纳证明与边界数据里必须统一。</p>
+<p class="para">定理 38.1（Whitney）对任意图 G，</p>
+<div class="formula-block">\[ \kappa (G) \le \lambda (G) \le \delta (G),\tag{38.1} \]</div>
+<p class="para">其中\(\delta \mathrm{(G)}\)是最小度。证明分两步：删去一个点的全部邻边就能孤立它，故\(\lambda \le \delta \)；而删去\(\lambda \) 条边后图不连通，每条被删边取一个端点，至多\(\lambda \) 个点，删去这些点也会断开图（除非剩下的图只剩一个点，此时\(\kappa \)\(\le \mathrm{n-1}\)仍成立），故\(\kappa \le \lambda \)。</p>
+<p class="para">几个常见图类的连通度见表 38.1。这张表也是判断“能不能删 k 个点断开”的速查表：若 k 小于表中的\(\kappa \)，答案必然是否定的。</p>
+<p class="table-caption">表 38.1 常见图的连通度</p>
+<div class="table-block"><table class="post-table"><tr><th>图 G</th><th>\(\kappa \mathrm{(G)}\)</th><th>\(\lambda \mathrm{(G)}\)</th><th>\(\delta \mathrm{(G)}\)</th><th>备注</th></tr><tr><td>树（n\(\ge 2）\)</td><td>1</td><td>1</td><td>1</td><td>删任意一条边即断开</td></tr><tr><td>圈 \(C_{n}（\mathrm{n}\ge 3）\)</td><td>2</td><td>2</td><td>2</td><td>需删两个点或两条边</td></tr><tr><td>完全图 \(K_{n}\)</td><td>n-1</td><td>n-1</td><td>n-1</td><td>任意两点相邻</td></tr><tr><td>完全二部图 \(K_{m,n}\)</td><td>min (m,n)</td><td>min (m,n)</td><td>min (m,n)</td><td>m,n\(\ge 1\)</td></tr><tr><td>超立方体 \(Q_{d}\)</td><td>d</td><td>d</td><td>d</td><td>d 维立方体</td></tr></table></div>
+<p class="para">割点是使连通块增多的点，桥是使连通块增多的边。它们分别是\(\kappa =1\) 与\(\lambda =1\) 的局部表现。把每个点双连通分量缩成一个方点、原割点作为圆点，得到圆方树；树上的路径就对应原图中“必经”的割点集合。圆方树是处理“所有路径都经过哪些点”的标准工具，和第 21 章的支配树互为补充：支配树处理有向图与固定起点，圆方树处理无向图与任意两点。</p>
+<p class="para">边双连通分量则是删去所有桥后得到的连通块。把每个边双缩成一个点，桥作为树边，得到一棵树。树上任意两点间的路径就是原图中所有桥的集合，因此“加多少条边使图边双连通”可以转化为“树上加边使连通”的经典问题，答案是\(\lceil \mathrm{L/2}\rceil \)，其中 L 是叶子数。</p>
+<p class="commentary">讲解点连通度是“最少删几个点使图不连通”，边连通度是“最少删几条边”。二者都等于最小割的大小。完全图的点连通度定义为 n-1；不连通图定义为 0。计算点连通度要拆点，边连通度直接跑最小割。</p>
 <h3 class="section-title">38.2 Menger 定理与不相交路径</h3>
-<p class="para">定理38.2（Menger，点版本1）设s,t 是不相邻的两个点，则s 到t 的internally vertex-disjoint 路径的最大条数，等于分离s,t 所需删去的最少点数。</p>
-<p class="para">把每个点v 拆成vin,vout，中间连一条容量为1 的边；原图的每条边u→v 变成uout →vin，容量无穷；源为sout，汇为tin。则一条单位流对应一条路径，点容量1 保证路径内部不共点。最大流最小割定理立即给出Menger。</p>
-<p class="para">边版本把每条边容量设为1，不拆点，最大流等于最大边不相交路径数，最小割等于最小边割。全局版本把s 固定、枚举t，或直接求全局最小割。</p>
-<p class="para">Menger 定理的价值在于“把存在性变成可计算量”。例如判断图是否k-点连通，只需固定一个点s，检查它到其余每个点是否都有k 条内部不相交路径；若图不是完全图，这等价于对每个t 跑一次最大流。竞赛里n≤100 的连通度判定，通常就这样做。</p>
-<p class="para">另一个常见应用是“删去尽量少的点使s,t 不连通”，即最小点割。拆点后跑最小割即可；若要求删去的点不能是s,t，把它们的容量设为无穷。</p>
-<p class="commentary">讲解Menger 定理说：两点间最大边不相交路径数等于最小边割；最大点不相交路径数等于最小点割（除端点）。它是最大流最小割的路径版本。证明用最大流构造路径，或用增广路。</p>
+<p class="para">定理 38.2（Menger，点版本1）设 s,t 是不相邻的两个点，则 s 到 t 的 internally vertex-disjoint 路径的最大条数，等于分离 s,t 所需删去的最少点数。</p>
+<p class="para">把每个点 v 拆成 \(v_{in},v_{out}\)，中间连一条容量为 1 的边；原图的每条边 u\(\to \mathrm{v}\)变成 \(u_{out}\to v_{in}\)，容量无穷；源为 \(s_{out}\)，汇为 \(t_{in}\)。则一条单位流对应一条路径，点容量 1 保证路径内部不共点。最大流最小割定理立即给出 Menger。</p>
+<p class="para">边版本把每条边容量设为 1，不拆点，最大流等于最大边不相交路径数，最小割等于最小边割。全局版本把 s 固定、枚举 t，或直接求全局最小割。</p>
+<p class="para">Menger 定理的价值在于“把存在性变成可计算量”。例如判断图是否 k-点连通，只需固定一个点 s，检查它到其余每个点是否都有 k 条内部不相交路径；若图不是完全图，这等价于对每个 t 跑一次最大流。竞赛里 n\(\le 100\) 的连通度判定，通常就这样做。</p>
+<p class="para">另一个常见应用是“删去尽量少的点使 s,t 不连通”，即最小点割。拆点后跑最小割即可；若要求删去的点不能是 s,t，把它们的容量设为无穷。</p>
+<p class="commentary">讲解 Menger 定理说：两点间最大边不相交路径数等于最小边割；最大点不相交路径数等于最小点割（除端点）。它是最大流最小割的路径版本。证明用最大流构造路径，或用增广路。</p>
 <h3 class="section-title">38.3 Gomory-Hu 树：所有点对的最小割</h3>
-<p class="para">定义38.2 一棵带权树T 称为图G 的Gomory-Hu 树，若2对任意两点u,v，T 上u 到v 路径的最小边权等于G 中u 到v 的最小割。</p>
-<p class="para">定理38.3 任意无向图都有Gomory-Hu 树，且可以在n-1 次最大流内构造出来。</p>
-<p class="para">构造是递归的。当前点集S 选两个代表s,t，跑一次s 到t 最小割，把S 分成s 侧与t 侧；在树上连边(s,t)，权为割值；再对两侧递归。递归到单点为止，共n-1 次最大流。</p>
-<p class="para">正确性的关键是“割的交叉性质”：对任意u ∈Ss、v ∈St，有λ(u, v) = min{cut(u, s), cut(s, t), cut(t, v)}.</p>
+<p class="para">定义 38.2 一棵带权树 T 称为图 G 的 Gomory-Hu 树，若2对任意两点 u,v，T 上 u 到 v 路径的最小边权等于 G 中 u 到 v 的最小割。</p>
+<p class="para">定理 38.3 任意无向图都有 Gomory-Hu 树，且可以在 n-1 次最大流内构造出来。</p>
+<p class="para">构造是递归的。当前点集 S 选两个代表 s,t，跑一次 s 到 t 最小割，把 S 分成 s 侧与 t 侧；在树上连边(s,t)，权为割值；再对两侧递归。递归到单点为止，共 n-1 次最大流。</p>
+<p class="para">正确性的关键是“割的交叉性质”：对任意 \(u \in S_{s}\)、\(v\in S_{t}\)，有</p>
+<div class="formula-block">\[ \lambda (u, v) =\mathrm{min}{\mathrm{cut}(u, s),\mathrm{cut}(s, t),\mathrm{cut}(t, v)}. \]</div>
 <p class="para">因此树上路径的最小边就是答案。</p>
-<p class="para">Gomory-Hu 树把O(n2) 个最小割查询压到O(n) 次最大流加O(log n) 的树上查询。它适用于n≤500、边数中等、需要大量点对割值的题目。若只需要全局最小割，不必构造整棵树，直接用下一节的Stoer-Wagner。</p>
-<p class="para">实现时注意：每次递归的源汇必须取自当前点集；跑完最大流后，从源点出发在残量网络上BFS，能到达的点构成源侧。把源侧与汇侧分别递归，树边连接本次的源与汇。</p>
-<p class="commentary">讲解Gomory-Hu 树用n-1 次最大流回答所有点对最小割：每次选两个点求min-cut，把点集分成两侧，递归建树。树上两点路径的最小边权就是它们的最小割。注意每次流的图是原图，不是收缩图。</p>
+<p class="para">Gomory-Hu 树把 O(\(n^{2})\) 个最小割查询压到 O(n) 次最大流加 \(O(\mathrm{log} n)\) 的树上查询。它适用于 n\(\le 500\)、边数中等、需要大量点对割值的题目。若只需要全局最小割，不必构造整棵树，直接用下一节的 Stoer-Wagner。</p>
+<p class="para">实现时注意：每次递归的源汇必须取自当前点集；跑完最大流后，从源点出发在残量网络上 BFS，能到达的点构成源侧。把源侧与汇侧分别递归，树边连接本次的源与汇。</p>
+<p class="commentary">讲解 Gomory-Hu 树用 n-1 次最大流回答所有点对最小割：每次选两个点求 min-cut，把点集分成两侧，递归建树。树上两点路径的最小边权就是它们的最小割。注意每次流的图是原图，不是收缩图。</p>
 <h3 class="section-title">38.4 Stoer-Wagner 全局最小割</h3>
-<p class="para">不指定源汇时，最小割可能藏在图的任何角落。Stoer-Wagner 的思想3是“不断合并重点”：维护一个已选集合A，每次把与A 的连接权最大的点加入A；最后加入的两个点s,t 之间的连接权，就是某个割的值。把所有阶段的最小值取最小，即全局最小割。</p>
-<p class="para">定理38.4（割的相位引理）在上述过程中，最后加入的两个点s,t 满足：存在一个全局最小割，把s 与t 分在两侧，且该割的容量等于s,t 在合并前的连接权。</p>
-<p class="para">因此每阶段记录w(t)，把s,t 合并（把t 的邻边权加到s 上），继续下一阶段。合并n-1 次后得到答案。</p>
-<p class="para">Karl Menger，奥地利数学家，Menger 定理给出不相交路径数与割的对偶关系。</p>
-<p class="para">Ralph E. Gomory 与T. C. Hu（胡德强），1961 年提出，把多终端最小割压缩成一棵树。</p>
-<p class="para">Mechthild Stoer 与Frank Wagner，1997 年提出，用于全局最小割。</p>
+<p class="para">不指定源汇时，最小割可能藏在图的任何角落。Stoer-Wagner 的思想3是“不断合并重点”：维护一个已选集合 A，每次把与 A 的连接权最大的点加入 A；最后加入的两个点 s,t 之间的连接权，就是某个割的值。把所有阶段的最小值取最小，即全局最小割。</p>
+<p class="para">定理 38.4（割的相位引理）在上述过程中，最后加入的两个点 s,t 满足：存在一个全局最小割，把 s 与t 分在两侧，且该割的容量等于 s,t 在合并前的连接权。</p>
+<p class="para">因此每阶段记录 w(t)，把 s,t 合并（把 t 的邻边权加到 s 上），继续下一阶段。合并 n-1 次后得到答案。1Karl Menger，奥地利数学家，Menger 定理给出不相交路径数与割的对偶关系。2Ralph E. Gomory 与 T. C. Hu（胡德强），1961 年提出，把多终端最小割压缩成一棵树。3Mechthild Stoer 与 Frank Wagner，1997 年提出，用于全局最小割。</p>
 <pre><code>long long stoer(int n, long long g[N][N]) {
     long long ans = LLONG_MAX;
     bool used[N] = {};
     for (int i = 0; i &lt; n - 1; ++i) {
-       bool vis[N] = {}; long long w[N] = {};
-       int pre = -1;
-       for (int j = 0; j &lt; n - i; ++j) {
-           int u = -1;
-           for (int v = 0; v &lt; n; ++v)
-              if (!used[v] &amp;&amp; !vis[v] &amp;&amp; (u == -1 || w[v] &gt; w[u])) u = v;
-           vis[u] = true;
-           if (j == n - i - 1) {
-              ans = min(ans, w[u]);
-              for (int v = 0; v &lt; n; ++v)
-                  if (!used[v]) g[pre][v] += g[u][v], g[v][pre] += g[v][u];
-              used[u] = true;
-           } else {
-              for (int v = 0; v &lt; n; ++v)
-                  if (!used[v] &amp;&amp; !vis[v]) w[v] += g[u][v];
-              pre = u;
-           }
-       }
+        bool vis[N] = {}; long long w[N] = {};
+        int pre = -1;
+        for (int j = 0; j &lt; n - i; ++j) {
+            int u = -1;
+            for (int v = 0; v &lt; n; ++v)
+                if (!used[v] &amp;&amp; !vis[v] &amp;&amp; (u == -1 || w[v] &gt; w[u])) u = v;
+            vis[u] = true;
+            if (j == n - i - 1) {
+                ans = min(ans, w[u]);
+                for (int v = 0; v &lt; n; ++v)
+                    if (!used[v]) g[pre][v] += g[u][v], g[v][pre] += g[v][u];
+                used[u] = true;
+            } else {
+                for (int v = 0; v &lt; n; ++v)
+                    if (!used[v] &amp;&amp; !vis[v]) w[v] += g[u][v];
+                pre = u;
+            }
+        }
     }
     return ans;
 }</code></pre>
-<p class="para">朴素实现每阶段O(n2)，共n 阶段，复杂度O(n3)。若图稀疏，可以用堆维护w，复杂度降到O(nm+n2log n)。n≤500 时朴素版足够；n=104 且边少时用堆版。</p>
-<p class="para">常见错误是把“最后两个点的连接权”当成当前阶段的割，却忘了合并后更新邻接矩阵；另一个错误是初始时没有把g 复制成对称矩阵。若原图有重边，直接在矩阵里累加即可。</p>
-<p class="commentary">讲解Stoer-Wagner 不需要指定源汇：每次用“最大邻接搜索”选一个点加入集合，最后加入的两点之间的割是一个候选；然后合并这两点，重复n-1 次。复杂度O(n3)，适合稠密图。</p>
+<p class="para">朴素实现每阶段 O(\(n^{2})\)，共 n 阶段，复杂度 O(\(n^{3})\)。若图稀疏，可以用堆维护 w，复杂度降到 O(nm+\(n^{2}\mathrm{log}\) n)。n\(\le 500\) 时朴素版足够；n=\(10^{4}\)且边少时用堆版。</p>
+<p class="para">常见错误是把“最后两个点的连接权”当成当前阶段的割，却忘了合并后更新邻接矩阵；另一个错误是初始时没有把 g 复制成对称矩阵。若原图有重边，直接在矩阵里累加即可。</p>
+<p class="commentary">讲解 Stoer-Wagner 不需要指定源汇：每次用“最大邻接搜索”选一个点加入集合，最后加入的两点之间的割是一个候选；然后合并这两点，重复 n-1 次。复杂度 O(\(n^{3})\)，适合稠密图。</p>
 <p class="para">无向图最小割的算法与实现见国家集训队论文《浅谈无向图最小割问题的一些算法及应用》[80]。</p>
 <h3 class="section-title">38.5 网络可靠性与动态连通性</h3>
-<p class="para">给定每条边独立失效的概率，求网络仍连通的概率，称为可靠度问题。精确计算是#P-hard 的，n 稍大就无法承受。竞赛里通常只考三种替代：其一，所有边失效概率相同，用连通子图计数或Tutte 多项式；其二，求最小割/最小割集，用“失效多少条边才断开”；其三，用Monte Carlo 随机抽样估计，输出浮点数。</p>
-<p class="para">若题目要求“删去多少条边会使图不连通”，答案就是全局最小割；若要求“删去多少个点”，答案是最小点割，可用拆点最大流。若要求“任意两点之间都有k 条边不相交路径”，就是k-边连通判定，可用最大流逐对检查。</p>
-<p class="para">动态连通性处理“加边、删边、查连通”的操作序列。离线可以按时间分治+ 可撤销并查集，复杂度O(m log m log n)；在线且要维护路径信息时，用第21 章的Link-Cut Tree。若只有加边，并查集即可；若要查“两点间是否有一条边双路径”，需要维护桥的集合，可以用LCT 或离线分治。</p>
-<p class="para">可靠性问题的一个实用技巧是“把概率转成计数”：若每条边以1/2 的概率存在，可靠度等于连通子图数除以2m。连通子图计数可以用子集DP 在O(3n) 内完成，n≤15 时可行。概率不等时，把边按概率排序后做“最小割树”近似，或直接随机抽样。</p>
-<p class="commentary">讲解网络可靠性问“删除若干边后仍连通的概率”。精确计算是#P-hard，小图用删除-收缩递推。动态连通性用并查集离线倒做，或Link-Cut Tree 在线维护。</p>
+<p class="para">给定每条边独立失效的概率，求网络仍连通的概率，称为可靠度问题。精确计算是#P-hard 的，n 稍大就无法承受。竞赛里通常只考三种替代：其一，所有边失效概率相同，用连通子图计数或 Tutte 多项式；其二，求最小割/最小割集，用“失效多少条边才断开”；其三，用 Monte Carlo 随机抽样估计，输出浮点数。</p>
+<p class="para">若题目要求“删去多少条边会使图不连通”，答案就是全局最小割；若要求“删去多少个点”，答案是最小点割，可用拆点最大流。若要求“任意两点之间都有 k 条边不相交路径”，就是 k-边连通判定，可用最大流逐对检查。</p>
+<p class="para">动态连通性处理“加边、删边、查连通”的操作序列。离线可以按时间分治+可撤销并查集，复杂度O(m log m log n)；在线且要维护路径信息时，用第 21 章的 Link-Cut Tree。若只有加边，并查集即可；若要查“两点间是否有一条边双路径”，需要维护桥的集合，可以用 LCT 或离线分治。</p>
+<p class="para">可靠性问题的一个实用技巧是“把概率转成计数”：若每条边以 1/2 的概率存在，可靠度等于连通子图数除以 \(2^{m}\)。连通子图计数可以用子集 DP 在 O(\(3^{n})\)内完成，n\(\le 15\) 时可行。概率不等时，把边按概率排序后做“最小割树”近似，或直接随机抽样。</p>
+<p class="commentary">讲解网络可靠性问“删除若干边后仍连通的概率”。精确计算是#P-hard，小图用删除-收缩递推。动态连通性用并查集离线倒做，或 Link-Cut Tree 在线维护。</p>
 <h3 class="section-title">38.6 支配树与必经点</h3>
-<p class="para">连通度回答“删多少点会断开”，支配树回答“从固定起点出发，哪些点是所有路径的必经点”。后者是有向图的问题：从s 到v 的每一条路径都经过d，才称d 支配v。</p>
-<p class="para">给定有向图G 与起点s，记可达点集合为R。对v∈R，定义</p>
-<div class="formula-block">
-<p class="formula-line">dom(v) = {d | d 支配v}.(38.2)</p>
-</div>
-<p class="para">支配关系是自反、传递的，并且任意两个支配点之间也有支配关系：若d1,d2 都支配v，则d1 与d2 中必有一个支配另一个。因此所有支配点排成一条链，链上离v 最近的那个真支配点称为v 的直接支配点，记作idom(v)。把所有idom(v) 连向v，得到一棵以s 为根的树，称为支配树。</p>
-<p class="para">支配树的核心性质是：v 的子树恰好是v 支配的所有点；删去v 后，从s 不可达的点正好是“v 的子树去掉v”。因此“必经点”“删点后哪些点失联”“从s 到t 的所有路径都经过哪些点”都可以转化为树上祖先/子树问题。</p>
-<p class="para">朴素求法用数据流迭代：初始dom(s)={s}，其余点的支配集设为全部点；反复用</p>
-<div class="formula-block">
-<p class="formula-line">dom(v) = {v} ∪</p>
-<p class="formula-line">∩</p>
-<p class="formula-line">u→v</p>
-<p class="formula-line">dom(u)(38.3)</p>
-</div>
-<p class="para">更新，直到不再变化。用bitset 实现，每轮O(mn/64)，最多n 轮，最坏O(n2m/64)；n≤2000 时实际迭代次数远小于n，通常够用。求出支配集后，对每个v 在dom(v)\{v} 中选支配集大小最大的点，就是idom(v)。</p>
+<p class="para">连通度回答“删多少点会断开”，支配树回答“从固定起点出发，哪些点是所有路径的必经点”。后者是有向图的问题：从 s 到 v 的每一条路径都经过 d，才称 d 支配 v。</p>
+<p class="para">给定有向图 G 与起点 s，记可达点集合为 R。对 v\(\in \mathrm{R}\)，定义</p>
+<div class="formula-block">\[ \tag{38.2} \]</div>
+<p class="para">\(dom(v) = {d | d\) 支配\(v}.\)</p>
+<p class="para">支配关系是自反、传递的，并且任意两个支配点之间也有支配关系：若 \(d_{1},d_{2}\)都支配 v，则 \(d_{1}\)与 \(d_{2}\)中必有一个支配另一个。因此所有支配点排成一条链，链上离 v 最近的那个真支配点称为 v 的直接支配点，记作 idom(v)。把所有 idom(v)连向 v，得到一棵以 s 为根的树，称为支配树。</p>
+<p class="para">支配树的核心性质是：v 的子树恰好是 v 支配的所有点；删去 v 后，从 s 不可达的点正好是“v 的子树去掉 v”。因此“必经点”“删点后哪些点失联”“从 s 到 t 的所有路径都经过哪些点”都可以转化为树上祖先/子树问题。</p>
+<p class="para">朴素求法用数据流迭代：初始 dom(s)={s}，其余点的支配集设为全部点；反复用</p>
+<div class="formula-block">\[ dom(v) = {v} \cup _{u}\cap _{\to v}dom(u)\tag{38.3} \]</div>
+<p class="para">更新，直到不再变化。用 bitset 实现，每轮 O(mn/64)，最多 n 轮，最坏 O(\(n^{2}\mathrm{m/64)}\)；n\(\le 2000\) 时实际迭代次数远小于 n，通常够用。求出支配集后，对每个 v 在 dom(v)\(\\){v}中选支配集大小最大的点，就是 idom(v)。</p>
 <pre><code>vector&lt;bitset&lt;N&gt;&gt; dom(n);
 for (int v = 0; v &lt; n; ++v) dom[v].set();
 dom[s].reset(); dom[s].set(s);
@@ -135,76 +116,72 @@ bool changed = true;
 while (changed) {
     changed = false;
     for (int v = 0; v &lt; n; ++v) {
-       if (v == s) continue;
-       bitset&lt;N&gt; t; t.set();
-       for (int u : pre[v]) t &amp;= dom[u];
-       t.set(v);
-       if (t != dom[v]) { dom[v] = t; changed = true; }
+        if (v == s) continue;
+        bitset&lt;N&gt; t; t.set();
+        for (int u : pre[v]) t &amp;= dom[u];
+        t.set(v);
+        if (t != dom[v]) { dom[v] = t; changed = true; }
     }
 }
 for (int v = 0; v &lt; n; ++v) {
     if (v == s) continue;
     int best = -1, cnt = -1;
     for (int d = 0; d &lt; n; ++d)
-       if (d != v &amp;&amp; dom[v][d] &amp;&amp; (int)dom[d].count() &gt; cnt)
-           cnt = dom[d].count(), best = d;
+        if (d != v &amp;&amp; dom[v][d] &amp;&amp; (int)dom[d].count() &gt; cnt)
+            cnt = dom[d].count(), best = d;
     idom[v] = best;
 }</code></pre>
-<p class="para">n 较大时用Lengauer-Tarjan：先DFS 编号，按逆序求半支配点semi(v)，用带路径压缩的并查集维护“已处理祖先中semi 最小的点”，再把点挂到桶里，最后求idom。复杂度O((n+m)α(n))，实现约八十行，是编译器和程序分析里的标准算法。</p>
-<p class="para">竞赛里更常见的是“DAG 上的支配树”：按拓扑序，idom(v) 就是所有前驱的支配树的LCA。用倍增求LCA，复杂度O((n+m)log n)，比一般图简单得多。若题目保证图是DAG，优先用这个做法。</p>
-<p class="para">DAG 上的递推不能直接用于含环图；存在环时，一个点的前驱可能尚未全部确定，应使用Lengauer-Tarjan 或数据流迭代。支配点是有向图、固定起点的概念，删去后某些点从s 不可达。另一个错误是忘记处理不可达点：它们没有支配树，应先从s 做一次可达性标记，再在可达诱导子图上计算。</p>
-<p class="commentary">讲解支配树中u 是v 的祖先当且仅当所有从起点到v 的路径都经过u。DAG 上可以用拓扑+LCA 求idom；一般图用Lengauer-Tarjan。支配树用于求必经点、程序控制流。</p>
+<p class="para">n 较大时用 Lengauer-Tarjan：先 DFS 编号，按逆序求半支配点 semi(v)，用带路径压缩的并查集维护“已处理祖先中 semi 最小的点”，再把点挂到桶里，最后求 idom。复杂度 O((n+m)\(\alpha \mathrm{(n))}\)，实现约八十行，是编译器和程序分析里的标准算法。</p>
+<p class="para">竞赛里更常见的是“DAG 上的支配树”：按拓扑序，idom(v)就是所有前驱的支配树的 LCA。用倍增求 LCA，复杂度 O((n+m)log n)，比一般图简单得多。若题目保证图是 DAG，优先用这个做法。</p>
+<p class="para">DAG 上的递推不能直接用于含环图；存在环时，一个点的前驱可能尚未全部确定，应使用 Lengauer-Tarjan 或数据流迭代。支配点是有向图、固定起点的概念，删去后某些点从 s 不可达。另一个错误是忘记处理不可达点：它们没有支配树，应先从 s 做一次可达性标记，再在可达诱导子图上计算。</p>
+<p class="commentary">讲解支配树中 u 是 v 的祖先当且仅当所有从起点到 v 的路径都经过 u。DAG 上可以用拓扑+LCA 求idom；一般图用 Lengauer-Tarjan。支配树用于求必经点、程序控制流。</p>
 <h3 class="section-title">38.7 Menger 定理的算法化：点/边不相交路径</h3>
-<p class="para">Menger 定理说：s 到t 的最大内部不相交路径数等于最小s-t 点割的大小；边版本把“点”换成“边”。</p>
-<p class="para">定理本身是存在性，竞赛里要的是“怎么求这些路径/割”，答案是把点拆开跑最大流。</p>
-<p class="para">点不相交把每个v̸=s,t 拆成v(in) 与v(out)，连一条容量1 的边v(in)→v(out)；原图每条有向边u→v连u(out)→v(in)，容量1（无向图两个方向都连）。s 只用s(out)，t 只用t(in)；s,t 不拆或拆边容量设为无穷。最大流值就是最大内部不相交路径数。</p>
-<p class="para">边不相交不拆点，原边容量1，点容量无穷；最大流值就是最大边不相交路径数。若要求“删最少边使s,t 不连通”，最小割的边就是答案；若要求“删最少点”，点版本的割边v(in)→v(out) 对应被删的点。</p>
-<pre><code>// 点不相交：编号in(v)=2*v, out(v)=2*v+1
+<p class="para">Menger 定理说：s 到 t 的最大内部不相交路径数等于最小 s-t 点割的大小；边版本把“点”换成“边”。定理本身是存在性，竞赛里要的是“怎么求这些路径/割”，答案是把点拆开跑最大流。</p>
+<p class="para">点不相交把每个 v\(≠\)s,t 拆成 v(in)与 v(out)，连一条容量 1 的边 v(in)\(\to \mathrm{v(out)}\)；原图每条有向边 u\(\to \mathrm{v}\)连 u(out)\(\to \mathrm{v(in)}\)，容量 1（无向图两个方向都连）。s 只用 s(out)，t 只用 t(in)；s,t 不拆或拆边容量设为无穷。最大流值就是最大内部不相交路径数。</p>
+<p class="para">边不相交不拆点，原边容量 1，点容量无穷；最大流值就是最大边不相交路径数。若要求“删最少边使s,t 不连通”，最小割的边就是答案；若要求“删最少点”，点版本的割边 v(in)\(\to \mathrm{v(out)}\)对应被删的点。</p>
+<pre><code>// 点不相交：编号 in(v)=2*v, out(v)=2*v+1
 for (int v = 0; v &lt; n; ++v)
     if (v != s &amp;&amp; v != t) add(in(v), out(v), 1);
 for (auto [u, v] : edges) {
     add(out(u), in(v), 1);
-    add(out(v), in(u), 1);
-                             // 无向图
+    add(out(v), in(u), 1); // 无向图
 }
 long long k = dinic(out(s), in(t));</code></pre>
-<p class="para">流分解：从s 出发，沿残量网络中“正向边仍有流量”的边走，走到t 就得到一条路径；把这条路径的流量扣掉，重复k 次。点版本的路径不会重复经过内部点，因为每个v(in)→v(out) 的容量只有1；边版本同理。</p>
-<p class="example">例38.1 K3,3 中取s、t 在两侧：三条内部不相交路径都含3 个点（2 条边），最大流为3；删去与s 相邻的三个点可断开s,t，最小点割也是3，符合Menger。</p>
-<p class="para">复杂度：Dinic 在单位容量网络上是O(m√n)（二分图匹配）或O(m√m)（一般单位网络），实际很快；点数翻倍、边数翻倍，n≤500 一般没问题。易错点：s,t 也被拆成容量1，会把路径数限成1；有向图只连一个方向；点割不允许删s,t，容量要设无穷。无向边可以用一对方向相反、容量为1 的弧表示；若整数流在两个方向上同时使用该边，可在流分解时成对抵消，最大流值仍等于无向边不相交路径数。若题目要求直接输出物理路径，应先抵消反向流，或使用共享容量的无向边建模，不能把这对有向弧当成两条独立物理边。</p>
-<p class="para">点不相交版本因内部点容量为1，共享端点已受到限制。</p>
-<p class="commentary">讲解边不相交路径直接建容量1 的流；点不相交要把每个点拆成入/出两个点，中间连容量1 的边（源汇容量INF）。跑最大流后，沿残量网络正向边回溯即可得到路径。注意无向边要拆成两条容量1 的弧。</p>
+<p class="para">流分解：从 s 出发，沿残量网络中“正向边仍有流量”的边走，走到 t 就得到一条路径；把这条路径的流量扣掉，重复 k 次。点版本的路径不会重复经过内部点，因为每个 v(in)\(\to \mathrm{v(out)}\)的容量只有 1；边版本同理。</p>
+<p class="example">例 38.1 \(K_{3,3}\)中取 s、t 在两侧：三条内部不相交路径都含 3 个点（2 条边），最大流为 3；删去与 s 相邻的三个点可断开 s,t，最小点割也是 3，符合 Menger。</p>
+<p class="para">复杂度：Dinic 在单位容量网络上是 O(m\(\surd \mathrm{n)}\)（二分图匹配）或 O(m\(\surd \mathrm{m)}\)（一般单位网络），实际很快；点数翻倍、边数翻倍，n\(\le 500\) 一般没问题。易错点：s,t 也被拆成容量 1，会把路径数限成 1；有向图只连一个方向；点割不允许删 s,t，容量要设无穷。无向边可以用一对方向相反、容量为 1 的弧表示；若整数流在两个方向上同时使用该边，可在流分解时成对抵消，最大流值仍等于无向边不相交路径数。若题目要求直接输出物理路径，应先抵消反向流，或使用共享容量的无向边建模，不能把这对有向弧当成两条独立物理边。点不相交版本因内部点容量为 1，共享端点已受到限制。</p>
+<p class="commentary">讲解边不相交路径直接建容量 1 的流；点不相交要把每个点拆成入/出两个点，中间连容量 1 的边（源汇容量 INF）。跑最大流后，沿残量网络正向边回溯即可得到路径。注意无向边要拆成两条容量 1 的弧。</p>
 <h3 class="section-title">38.8 全终端可靠度的删除-收缩算法</h3>
-<p class="para">给每条边一个独立的存在概率p，求整张图连通的概率，称为全终端可靠度R(G,p)。它是#P-hard 的，n 大时只能Monte Carlo；但n≤15、m≤30 时，删除-收缩递归可以给出精确值，也是理解Tutte 多项式的入口。</p>
-<p class="para">对一条非环边e，按“e 存在/不存在”分类：存在时把e 的两个端点合并（收缩），不存在时删去e。于是R(G,p)=p·R(G/e,p)+(1-p)·R(G-e,p)。</p>
-<p class="para">若e 是桥，删去后必不连通，第二项为0，只需算收缩；若e 是自环，存在与否都不影响连通性，直接删去。</p>
-<p class="para">边界：只有一个点时R=1；没有边且点数大于1 时R=0；图已经不连通时R=0。收缩可能产生重边与自环：重边是相互独立的并联边，不能合并成一条；自环直接删。实现时用邻接矩阵/边表复制图，递归前先做连通性剪枝。</p>
-<p class="list-item">1. 若图不连通或n&gt;1 且m=0，返回0；若n=1，返回1。</p>
-<p class="list-item">2. 选一条非自环边e（优先选桥或度数小的边）。</p>
-<p class="list-item">3. 若e 是桥：返回p*R(contract(e))。</p>
-<p class="list-item">4. 否则返回p*R(contract(e))+(1-p)*R(delete(e))。</p>
-<p class="list-item">5. 用图的规范编码做记忆化，避免同一子图重复计算。</p>
-<p class="para">复杂度最坏O(2m)，但桥剪枝、连通性剪枝、记忆化通常能剪去大部分。若只要数值、不应精确，用Monte Carlo：重复采样每条边是否存在，统计连通频率，误差按Hoeffding 界估计；n 很大时这是唯一可行的方法。</p>
-<p class="example">例38.2 两条并联边s-t，p=0.5：R=1-(1-p)2=0.75。按删除-收缩：选一条边，存在时收缩成单点R=1，不存在时剩一条边R=p，故R=p·1+(1-p)·p=0.5+0.25=0.75。</p>
-<p class="para">易错点：把重边合并成一条会改变可靠度；收缩后忘记删自环；桥判断错，导致第二项被重复计算；概率用double 累加时精度足够，但比较“是否连通”要用并查集，不是浮点。</p>
-<p class="commentary">讲解全终端可靠度R(G,p) 用删除-收缩：选一条边e，R(G)=pR(G/e)+(1-p)R(G-e)。边界是单点/不连通。它是指数级，只适合小图；大图要用Monte Carlo 或近似。</p>
+<p class="para">给每条边一个独立的存在概率 p，求整张图连通的概率，称为全终端可靠度 R(G,p)。它是#P-hard 的，n 大时只能 Monte Carlo；但 n\(\le 15\)、m\(\le 30\) 时，删除-收缩递归可以给出精确值，也是理解 Tutte 多项式的入口。</p>
+<p class="para">对一条非环边 e，按“e 存在/不存在”分类：存在时把 e 的两个端点合并（收缩），不存在时删去 e。于是 R(G,p)=p\(\cdot \mathrm{R(G/e,p)+(1-p)}\cdot \mathrm{R(G-e,p)}\)。</p>
+<p class="para">若 e 是桥，删去后必不连通，第二项为 0，只需算收缩；若 e 是自环，存在与否都不影响连通性，直接删去。</p>
+<p class="para">边界：只有一个点时 R=1；没有边且点数大于 1 时 R=0；图已经不连通时 R=0。收缩可能产生重边与自环：重边是相互独立的并联边，不能合并成一条；自环直接删。实现时用邻接矩阵/边表复制图，递归前先做连通性剪枝。</p>
+<p class="list-item">1.若图不连通或 n&gt;1 且 m=0，返回 0；若 n=1，返回 1。</p>
+<p class="list-item">2.选一条非自环边 e（优先选桥或度数小的边）。</p>
+<p class="list-item">3.若 e 是桥：返回 p*R(contract(e))。</p>
+<p class="list-item">4.否则返回 p*R(contract(e))+(1-p)*R(delete(e))。</p>
+<p class="list-item">5.用图的规范编码做记忆化，避免同一子图重复计算。</p>
+<p class="para">复杂度最坏 O(\(2^{m})\)，但桥剪枝、连通性剪枝、记忆化通常能剪去大部分。若只要数值、不应精确，用Monte Carlo：重复采样每条边是否存在，统计连通频率，误差按 Hoeffding 界估计；n 很大时这是唯一可行的方法。</p>
+<p class="example">例 38.2 两条并联边 s-t，p=0.5：R=1-(1-p)\(^{2}=0.75\)。按删除-收缩：选一条边，存在时收缩成单点 R=1，不存在时剩一条边 R=p，故 R=p\(\cdot \mathrm{1+(1-p)}\cdot \mathrm{p=0.5+0.25=0.75}\)。</p>
+<p class="para">易错点：把重边合并成一条会改变可靠度；收缩后忘记删自环；桥判断错，导致第二项被重复计算；概率用 double 累加时精度足够，但比较“是否连通”要用并查集，不是浮点。</p>
+<p class="commentary">讲解全终端可靠度 R(G,p)用删除-收缩：选一条边 e，R(G)=pR(G/e)+(1-p)R(G-e)。边界是单点/不连通。它是指数级，只适合小图；大图要用 Monte Carlo 或近似。</p>
 <h3 class="section-title">38.9 习题</h3>
-<p class="list-item">1. 证明Whitney 不等式κ ≤λ ≤δ，并各举一个取等与不取等的例子。</p>
-<p class="list-item">2. 用拆点最大流证明Menger 定理的点版本，说明为什么s,t 的容量要设为无穷。</p>
-<p class="list-item">3. 给定n≤300 的无向图，设计O(n) 次最大流的算法，回答任意两点最小割。</p>
-<p class="list-item">4. 写出Gomory-Hu 树的递归构造，并证明树上路径最小边等于原图最小割。</p>
-<p class="list-item">5. 用Stoer-Wagner 求K4 与K3,3 的全局最小割，写出每一步的A 与w。</p>
-<p class="list-item">6. 说明为什么Stoer-Wagner 不能直接用于有向图，给出一个有向反例。</p>
-<p class="list-item">7. 证明边双连通分量缩点后是一棵树，并推导“加边使图边双连通”的答案⌈L/2⌉。</p>
-<p class="list-item">8. 设计一个Monte Carlo 算法估计网络可靠度，分析需要多少样本才能使误差小于ϵ（用Hoeffding 不等式）。</p>
-<p class="commentary">讲解先练点/边连通度、Menger 拆点、Stoer-Wagner，再练Gomory-Hu、支配树。每道题先手算小图。</p>
+<p class="list-item">1.证明 Whitney 不等式\(\kappa \le \lambda \le \delta \)，并各举一个取等与不取等的例子。</p>
+<p class="list-item">2.用拆点最大流证明 Menger 定理的点版本，说明为什么 s,t 的容量要设为无穷。</p>
+<p class="list-item">3.给定 n\(\le 300\) 的无向图，设计 O(n)次最大流的算法，回答任意两点最小割。</p>
+<p class="list-item">4.写出 Gomory-Hu 树的递归构造，并证明树上路径最小边等于原图最小割。</p>
+<p class="list-item">5.用 Stoer-Wagner 求 \(K_{4}\)与 \(K_{3,3}\)的全局最小割，写出每一步的 A 与 w。</p>
+<p class="list-item">6.说明为什么 Stoer-Wagner 不能直接用于有向图，给出一个有向反例。</p>
+<p class="list-item">7.证明边双连通分量缩点后是一棵树，并推导“加边使图边双连通”的答案\(\lceil \mathrm{L/2}\rceil \)。</p>
+<p class="list-item">8.设计一个 Monte Carlo 算法估计网络可靠度，分析需要多少样本才能使误差小于\(\epsilon \)（用 Hoeffding 不等式）。讲解先练点/边连通度、Menger 拆点、Stoer-Wagner，再练 Gomory-Hu、支配树。每道题先手算小图。</p>
 <h4 class="subsection-title">补充题（简单、中等、困难乱序）</h4>
-<p class="para">以下6 题为OJ 题或编者自拟，难度为编者估计，顺序故意打乱；OJ 题只概述考点，细节以原题面为准。</p>
-<p class="list-item">1.（中等）洛谷P5058 [ZJOI2004] 嗅探器：求删除后使指定两点不连通的最小割点。说明如何用Tarjan割点/支配关系回答。</p>
-<p class="list-item">2.（简单）洛谷P2597 [ZJOI2012] 灾难：DAG 上每个点灾难值等于支配它的点数。写出支配树构造与子树大小。</p>
+<p class="para">以下 6 题为 OJ 题或编者自拟，难度为编者估计，顺序故意打乱；OJ 题只概述考点，细节以原题面为准。</p>
+<p class="list-item">1.（中等）洛谷 P5058 [ZJOI2004]嗅探器：求删除后使指定两点不连通的最小割点。说明如何用 Tarjan割点/支配关系回答。</p>
+<p class="list-item">2.（简单）洛谷 P2597 [ZJOI2012]灾难：DAG 上每个点灾难值等于支配它的点数。写出支配树构造与子树大小。</p>
 <p class="list-item">3.（困难）自拟：Gomory–Hu 树表示所有点对最小割；说明构造中“选两个点求最小割、按割集缩点”的步骤。</p>
-<p class="list-item">4.（简单）自拟：用Stoer–Wagner 求K4 与K3,3 的全局最小割，写出每一步的A 与w。</p>
-<p class="list-item">5.（困难）自拟：Menger 定理的拆点构造：点不相交路径如何转成边不相交路径？说明点容量为1 的建模。</p>
-<p class="list-item">6.（中等）自拟：用Monte Carlo 估计网络可靠度，分析需要多少样本才能使误差小于ϵ（Hoeffding）。</p>
+<p class="list-item">4.（简单）自拟：用 Stoer–Wagner 求 \(K_{4}\)与 \(K_{3,3}\)的全局最小割，写出每一步的 \(A\) 与 \(w\)。</p>
+<p class="list-item">5.（困难）自拟：Menger 定理的拆点构造：点不相交路径如何转成边不相交路径？说明点容量为 1 的建模。</p>
+<p class="list-item">6.（中等）自拟：用 Monte Carlo 估计网络可靠度，分析需要多少样本才能使误差小于\(\epsilon \)（Hoeffding）。</p>
 </div>
   </div>
   </div>

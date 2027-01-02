@@ -28,104 +28,73 @@
 <p class="note"><a href="../../en/columns.html">← Back to columns</a> · Informatics Column · <code>0x0000003D</code> · 2027-01-01</p>
 <h2>第58章 理论补强（上）</h2>
 <div class="post-body col-informatics">
-<p class="lead">本章导引本章与下一章合为理论补强，收大纲中标注难度10、而前文未单列章节的工具。这一章讲三块：可并堆（二项堆）、一般图的支配集、独立集与覆盖集、二次同余式的求根；下一章讲线性规划与单纯形、Taylor 级数与多项式微积分、信息论与三类复杂度、三维计算几何，并以交互、提答、通信、构造四类题型收束。</p>
+<p class="lead">本章导引本章与下一章合为理论补强，收大纲中标注难度 10、而前文未单列章节的工具。这一章讲三块：可并堆（二项堆）、一般图的支配集、独立集与覆盖集、二次同余式的求根；下一章讲线性规划与单纯形、Taylor 级数与多项式微积分、信息论与三类复杂度、三维计算几何，并以交互、提答、通信、构造四类题型收束。</p>
 <p class="para">这两章定位为工具补强，不承担主线：每块给出定义、复杂度与适用边界，结论掌握到能判断“何时可用、何时不可用”即可。</p>
 <p class="para">各节末尾的“衔接”说明前置知识在哪一节、后续又在哪一章用到；算例只用于说明用法，不展开题解。</p>
-<p class="para">阅读约定：文中的“难度10”指大纲中的难度系数；复杂度默认指最坏情况，摊还会单独标注；代码沿用全书的C++17 风格。</p>
-<h3 class="section-title">58.1 为什么CTS 需要另一套方法</h3>
-<p class="para">NOI 与CTS 的差别主要在考法，而不在算法数量。</p>
-<p class="para">NOI 的典型题目是：题目给出明确的结构（树、图、序列），要求回答一个明确的问题，考的是“是否掌握这个算法”。CTS 与IOI 的典型题目是：给出一个陌生的场景，需要自己判断它属于哪一类、能不能归约到已知问题、在什么复杂度约束下可做。国家集训队选拔时，经常出现“全场没人做出正解、但有人靠构造拿到60 分”的情况。</p>
+<p class="para">阅读约定：文中的“难度 10”指大纲中的难度系数；复杂度默认指最坏情况，摊还会单独标注；代码沿用全书的 C++17 风格。</p>
+<h3 class="section-title">58.1 为什么 CTS 需要另一套方法</h3>
+<p class="para">NOI 与 CTS 的差别主要在考法，而不在算法数量。</p>
+<p class="para">NOI 的典型题目是：题目给出明确的结构（树、图、序列），要求回答一个明确的问题，考的是“是否掌握这个算法”。CTS 与 IOI 的典型题目是：给出一个陌生的场景，需要自己判断它属于哪一类、能不能归约到已知问题、在什么复杂度约束下可做。国家集训队选拔时，经常出现“全场没人做出正解、但有人靠构造拿到 60 分”的情况。</p>
 <p class="para">因此这两章的取舍是三条：</p>
-<p class="list-item">1. 只讲大纲里有、书里没有、且真的会影响做题的条目。不追求覆盖面，追求临场能用。</p>
-<p class="list-item">2. 讲清楚“它为什么是这个复杂度”“它和已有工具的边界在哪”，不是背模板。CTS 级题目很少直接套模板，边界判断比模板更重要。</p>
-<p class="list-item">3. 把“没有算法”的题型单独拿出来讲。构造、交互、提答、通信这四类，要求设计算法，不能靠调用现成算法，需要另一套训练方法。</p>
-<p class="para">两部分内容与大纲条目的对应关系：</p>
-<div class="table-block" role="group" aria-label="表58.1 理论补强两章与大纲条目的对应">
-<p class="table-caption">表58.1 理论补强两章与大纲条目的对应</p>
-<p class="table-row">小节对应大纲条目书中现状</p>
-<p class="table-row">58.2 可并堆二项堆[10]有左偏树（20.8），无二项堆</p>
-<p class="table-row">58.3 三类集合问题支配集、独立集、覆盖集[10]只有零散的树上DP 与最大团</p>
-<p class="table-row">58.4 二次同余二次同余式[10]有二次剩余（46.5），无一般同余式求根</p>
-<p class="table-row">59.1 线性规划单纯形法[10]</p>
-<p class="table-row">40.4 只提了一句</p>
-<p class="table-row">59.2 Taylor 级数 Taylor 级数[10]、多项式微积分[8]有FPS 模板（48.2），缺推导</p>
-<p class="table-row">59.3 信息论熵与互信息、信息/描述/通讯复杂度[10]无</p>
-<p class="table-row">59.4 三维几何大纲外的IOI 常见项只有二维</p>
-<p class="table-row">59.5 非传统题型大纲外的CTS/IOI 核心无</p>
-</div>
+<p class="list-item">1.只讲大纲里有、书里没有、且真的会影响做题的条目。不追求覆盖面，追求临场能用。</p>
+<p class="list-item">2.讲清楚“它为什么是这个复杂度”“它和已有工具的边界在哪”，不是背模板。CTS 级题目很少直接套模板，边界判断比模板更重要。</p>
+<p class="list-item">3.把“没有算法”的题型单独拿出来讲。构造、交互、提答、通信这四类，要求设计算法，不能靠调用现成算法，需要另一套训练方法。两部分内容与大纲条目的对应关系：表 58.1 理论补强两章与大纲条目的对应</p>
+<div class="table-block"><table class="post-table"><tr><th>小节</th><th>对应大纲条目</th><th>书中现状</th></tr><tr><td>58.2 可并堆</td><td>二项堆[10]</td><td>有左偏树（20.8），无二项堆</td></tr><tr><td>58.3 三类集合问题</td><td>支配集、独立集、覆盖集[10]</td><td>只有零散的树上 DP 与最大团</td></tr><tr><td>58.4 二次同余</td><td>二次同余式[10]</td><td>有二次剩余（46.5），无一般同余式求根</td></tr><tr><td>59.1 线性规划</td><td>单纯形法[10]</td><td>40.4 只提了一句</td></tr><tr><td>59.2 Taylor 级数</td><td>Taylor 级数[10]、多项式微积分[8]</td><td>有 FPS 模板（48.2），缺推导</td></tr><tr><td>59.3 信息论</td><td>熵与互信息、信息/描述/通讯复杂度[10]</td><td>无</td></tr><tr><td>59.4 三维几何</td><td>大纲外的 IOI 常见项</td><td>只有二维</td></tr><tr><td>59.5 非传统题型</td><td>大纲外的 CTS/IOI 核心</td><td>无</td></tr></table></div>
 <p class="para">取舍可以概括为：不铺陈空洞理论，只补上八个真正影响做题的缺口，并把四类题型的方法论讲透。</p>
 <h3 class="section-title">58.2 可并堆：二项堆与它的兄弟们</h3>
 <h4 class="subsection-title">58.2.1 为什么需要可并堆</h4>
-<p class="para">二叉堆的merge 是O(n)：把两个数组拼起来再建堆。左偏树把merge 降到O(log n)，代价是每个节点多存一个dis 域，且find-min 必须从根拿，如果堆顶被pop 掉，需要知道新根是谁，而左偏树的根在merge后可能变化，所以通常要额外维护“这个堆的根指针”。</p>
-<p class="para">二项堆是另一条路：它不追求单棵树平衡，改用一片森林表示整个堆，森林的结构直接编码了元素个数n 的二进制。这个想法的漂亮之处在于：merge 就是二进制加法。</p>
+<p class="para">二叉堆的 merge 是 \(O(n)\)：把两个数组拼起来再建堆。左偏树把 merge 降到 \(O(\mathrm{log} n)\)，代价是每个节点多存一个 dis 域，且 find-min 必须从根拿，如果堆顶被 pop 掉，需要知道新根是谁，而左偏树的根在 merge后可能变化，所以通常要额外维护“这个堆的根指针”。</p>
+<p class="para">二项堆是另一条路：它不追求单棵树平衡，改用一片森林表示整个堆，森林的结构直接编码了元素个数\(n\) 的二进制。这个想法的漂亮之处在于：merge 就是二进制加法。</p>
 <p class="para">左偏树的特点、合并操作与复杂度分析见国家集训队论文《左偏树的特点及其应用》[101]。</p>
 <h4 class="subsection-title">58.2.2 二项树的定义与性质</h4>
-<p class="para">二项树Bk 递归定义：</p>
-<p class="list-item">· B0 是单个节点；</p>
-<p class="list-item">· Bk 由两棵Bk−1 链接而成：把其中一棵的根作为另一棵根的最左孩子。</p>
-<p class="para">由此立即得到三条性质（都可以用归纳法证明）：</p>
-<p class="list-item">1.B 有2k 个节点；2.Bk 的高度是k；</p>
-<p class="list-item">3.Bk 的根有k 个孩子，从左到右恰好是Bk−1, Bk−2, . . . , B0。</p>
-<p class="para">第3 条是关键：根的孩子按度数严格递减排列。这条性质决定了后面所有的链表方向约定。</p>
+<p class="para">二项树 \(B_{k}\)递归定义：</p>
+<p class="list-item">\(\cdot B_{0}\)是单个节点；</p>
+<p class="list-item">\(\cdot B_{k}\)由两棵 \(B_{k-1}\)链接而成：把其中一棵的根作为另一棵根的最左孩子。由此立即得到三条性质（都可以用归纳法证明）：</p>
+<p class="list-item">1.\(B\) 有 \(2^{k}\)个节点；2.\(B_{k}\)的高度是 \(k\)；</p>
+<p class="list-item">3.\(B_{k}\)的根有 \(k\) 个孩子，从左到右恰好是 \(B_{k-1}, B_{k-2}, . . . , B_{0}\)。第 3 条是关键：根的孩子按度数严格递减排列。这条性质决定了后面所有的链表方向约定。</p>
 <h4 class="subsection-title">58.2.3 二项堆的表示</h4>
-<p class="para">二项堆是若干棵二项树的森林，且任意度数最多出现一次。于是n 的二进制表示就唯一确定了森林的形状：如果n 的第i 位是1，森林里就有一棵Bi。</p>
+<p class="para">二项堆是若干棵二项树的森林，且任意度数最多出现一次。于是 \(n\) 的二进制表示就唯一确定了森林的形状：如果 \(n\) 的第 \(i\) 位是 1，森林里就有一棵 \(B_{i}\)。</p>
 <p class="para">存储用“左孩子—右兄弟”：</p>
-<pre><code>struct Node {
-    int v;
-                // 键值
-    int deg;
-                // 度数，即这棵子树的阶k
-    Node *ch;
-                // 最左孩子
-    Node *sib;
-                // 右兄弟
-    Node *fa;
-                // 父指针，decrease-key 要用
-};</code></pre>
+<div class="table-block"><table class="post-table"><tr><th>struct Node {</th><th></th></tr><tr><td>int v;</td><td>//键值</td></tr><tr><td>int deg;</td><td>//度数，即这棵子树的阶k</td></tr><tr><td>Node *ch;</td><td>//最左孩子</td></tr><tr><td>Node *sib;</td><td>//右兄弟</td></tr><tr><td>Node *fa;</td><td>//父指针，decrease-key 要用</td></tr><tr><td>};</td><td></td></tr></table></div>
 <p class="para">森林的根表用单向链表、按度数升序排列。注意这两个方向是相反的：</p>
-<p class="list-item">· 根表：度数升序；</p>
-<p class="list-item">· 每个节点的孩子链：度数降序（因为Bk 的最左孩子是Bk−1，最右是B0）。</p>
-<p class="para">指针方向错误是二项堆最常见的实现错误，该错误不会立即导致程序终止，而可能在某次extract-min后产生错误结构。</p>
+<p class="list-item">\(\cdot \) 根表：度数升序；</p>
+<p class="list-item">\(\cdot \) 每个节点的孩子链：度数降序（因为 \(B_{k}\)的最左孩子是 \(B_{k-1}\)，最右是 \(B_{0}\)）。指针方向错误是二项堆最常见的实现错误，该错误不会立即导致程序终止，而可能在某次 extract-min后产生错误结构。</p>
 <h4 class="subsection-title">58.2.4 merge：二进制加法</h4>
-<p class="para">merge(H1, H2) 分两步：</p>
-<p class="para">第一步，按度数归并两个根表，得到一张仍然按度数升序的链表。这一步就是归并排序的merge，O(log n)。</p>
-<p class="para">第二步，从左到右扫描，处理“进位”。设当前扫描到三棵相邻的树x, y, z（z 可能为空），度数为</p>
-<div class="formula-block">
-<p class="formula-line">dx ≤dy ≤dz：</p>
-</div>
-<p class="list-item">· 若dx = dy：链接x, y（把键值大的根挂到键值小的根下面，度数加一），结果记作x′，继续和z 比较；</p>
-<p class="list-item">· 若dx̸ = dy 但dy = dz：跳过x，对y, z 做同样的处理；</p>
-<p class="list-item">· 否则前进一位。</p>
-<p class="para">这等价于二进制加法里“两个1 相加变成0 并进位”。扫描是单向的，总步数与根表长度同阶，O(log n)。</p>
-<p class="para">链接操作的要点：</p>
-<pre><code>// 把b 挂到a 下面，要求a-&gt;v &lt;= b-&gt;v 且a-&gt;deg == b-&gt;deg
+<p class="para">merge(H1, H2)分两步：</p>
+<p class="para">第一步，按度数归并两个根表，得到一张仍然按度数升序的链表。这一步就是归并排序的 merge，</p>
+<div class="formula-block">\[ O(\mathrm{log} n)。 \]</div>
+<p class="para">第二步，从左到右扫描，处理“进位”。设当前扫描到三棵相邻的树 \(x, y, z\)（\(z\) 可能为空），度数为</p>
+<div class="formula-block">\[ \begin{gathered}d_{x}\le d_{y}\le d_{z}： \\ '\end{gathered} \]</div>
+<p class="list-item">\(\cdot \) 若 \(d_{x}= d_{y}\)：链接 \(x, y\)（把键值大的根挂到键值小的根下面，度数加一），结果记作 \(x\) ，继续和 \(z\) 比较；</p>
+<p class="list-item">\(\cdot \) 若 \(d_{x}̸= d_{y}\)但 \(d_{y}= d_{z}\)：跳过 \(x\)，对 \(y, z\) 做同样的处理；</p>
+<p class="list-item">\(\cdot \) 否则前进一位。这等价于二进制加法里“两个 1 相加变成 0 并进位”。扫描是单向的，总步数与根表长度同阶，\(O(\mathrm{log} n)\)。链接操作的要点：</p>
+<pre><code>// 把 b 挂到a 下面，要求a-&gt;v &lt;= b-&gt;v 且 a-&gt;deg == b-&gt;deg
 void link(Node *a, Node *b) {
     b-&gt;fa = a;
-    b-&gt;sib = a-&gt;ch;
-                   // 头插，保证孩子链按度数降序
+    b-&gt;sib = a-&gt;ch; // 头插，保证孩子链按度数降序
     a-&gt;ch = b;
-    a-&gt;deg++;</code></pre>
-<pre><code>}</code></pre>
+    a-&gt;deg++;
+}</code></pre>
 <p class="para">头插之后，新的孩子度数恰好比原来所有孩子都大，所以降序性质自动保持。</p>
 <h4 class="subsection-title">58.2.5 insert、extract-min、decrease-key</h4>
-<p class="para">insert：把新节点当成一棵B0，与原堆merge。单次最坏O(log n)，但摊还O(1)。理由是二进制计数器：从0 开始做n 次加一，总进位次数是O(n)，因为第i 位每2i 次才进位一次，求和∑ n/2i = O(n)。</p>
-<p class="para">extract-min：先扫描根表找最小根，O(log n)；摘掉它之后，它的孩子链是一串Bk−1, . . . , B0，把这条链反转，就得到按度数升序的根表；再与原根表merge。总共O(log n)。</p>
-<p class="para">反转这一步不能省，也不能用递归（链长O(log n)，递归也行，但迭代更稳）：</p>
+<p class="para">insert：把新节点当成一棵 \(B_{0}\)，与原堆 merge。单次最坏 \(O(\mathrm{log} n)\)，但摊还 \(O(1)\)。理由是二进制计数器：从 0 开始做 \(n\) 次加一，总进位次数是 \(O(n)\)，因为第 \(i\) 位每 \(2^{i}\)次才进位一次，求和\(\sum n/2^{i}= O(n)\)。</p>
+<p class="para">extract-min：先扫描根表找最小根，\(O(\mathrm{log} n)\)；摘掉它之后，它的孩子链是一串 \(B_{k-1}, . . . , B_{0}\)，把这条链反转，就得到按度数升序的根表；再与原根表 merge。总共 \(O(\mathrm{log} n)\)。</p>
+<p class="para">反转这一步不能省，也不能用递归（链长 \(O(\mathrm{log} n)\)，递归也行，但迭代更稳）：</p>
 <pre><code>Node* reverse(Node *p) {
     Node *pre = nullptr;
     while (p) {
-       Node *nxt = p-&gt;sib;
-       p-&gt;sib = pre;
-       p-&gt;fa = nullptr;
-       pre = p;
-       p = nxt;
+        Node *nxt = p-&gt;sib;
+        p-&gt;sib = pre;
+        p-&gt;fa = nullptr;
+        pre = p;
+        p = nxt;
     }
     return pre;
 }</code></pre>
-<p class="para">decrease-key：把键值改小，然后沿着fa 向上冒泡，只要比父亲小就交换键值（注意是交换值不是交换节点，这样父子关系不用动）。O(log n)。</p>
-<p class="para">delete：decrease-key 到−∞，再extract-min。</p>
+<p class="para">decrease-key：把键值改小，然后沿着 fa 向上冒泡，只要比父亲小就交换键值（注意是交换值不是交换节点，这样父子关系不用动）。\(O(\mathrm{log} n)\)。</p>
+<p class="para">delete：decrease-key 到\(-\infty \)，再 extract-min。</p>
 <h4 class="subsection-title">58.2.6 左偏树模板</h4>
-<p class="para">左偏树是最常用的可并堆。每个结点维护左儿子、右儿子、值以及“左偏距离”d：空结点的d = −1，叶子d = 0，一般结点的d 等于右儿子的d 加1。左偏性质要求左儿子的d 不小于右儿子的d，因此右链长度不超过log(n + 1)。合并两棵左偏树时，把值较小的根作为新根，递归合并它的右儿子与另一棵树，再交换左右儿子使左偏性质恢复；单次合并沿右链走，复杂度O(log n)。</p>
+<p class="para">左偏树是最常用的可并堆。每个结点维护左儿子、右儿子、值以及“左偏距离”\(d\)：空结点的 \(d=-1\)，叶子 \(d = 0\)，一般结点的 \(d\) 等于右儿子的 \(d\) 加 1。左偏性质要求左儿子的 \(d\) 不小于右儿子的 \(d\)，因此右链长度不超过 log\((n + 1)\)。合并两棵左偏树时，把值较小的根作为新根，递归合并它的右儿子与另一棵树，再交换左右儿子使左偏性质恢复；单次合并沿右链走，复杂度 \(O(\mathrm{log} n)\)。</p>
 <pre><code>const int N = 100000 + 5;
 struct Node { int v, ls, rs, d; } tr[N];
 int merge(int x, int y) {
@@ -142,270 +111,191 @@ int pop(int &amp;root) {
     root = merge(tr[root].ls, tr[root].rs);
     return v;
 }</code></pre>
-<p class="para">数组tr[0].d 应初始化为−1，其余结点的d 初始化为0；若忘记把0 号结点的d 设为−1，合并时左右儿子的d 比较会出错，树会退化成链。删除堆顶只需合并根的两个儿子，不需要把根的值移到末尾。左偏树支持合并、插入、取最小值、删除最小值，均O(log n)；不支持任意删除或修改键值，需要decrease-key时用配对堆或二项堆，或者把修改后的元素重新插入并懒惰删除旧元素。</p>
-<p class="commentary">讲解左偏树的“左偏”指左儿子的d 不小于右儿子，不是左子树更大。d 是“到最近空结点的距离”的变体，沿右链走满足d 递减，故右链长度O(log n)。合并时先递归右儿子，再交换左右以恢复左偏；若先交换再递归右儿子，会破坏递归方向。左偏树适合维护多个堆并反复合并的场景，例如树上启发式合并、可持久化可并堆（配对堆也可持久化）。</p>
+<p class="para">数组 tr[0].d 应初始化为\(-1\)，其余结点的 \(d\) 初始化为 0；若忘记把 0 号结点的 \(d\) 设为\(-1\)，合并时左右儿子的 d 比较会出错，树会退化成链。删除堆顶只需合并根的两个儿子，不需要把根的值移到末尾。左偏树支持合并、插入、取最小值、删除最小值，均 \(O(\mathrm{log} n)\)；不支持任意删除或修改键值，需要 decrease-key时用配对堆或二项堆，或者把修改后的元素重新插入并懒惰删除旧元素。</p>
+<p class="commentary">讲解左偏树的“左偏”指左儿子的 \(d\) 不小于右儿子，不是左子树更大。\(d\) 是“到最近空结点的距离”的变体，沿右链走满足 \(d\) 递减，故右链长度 \(O(\mathrm{log} n)\)。合并时先递归右儿子，再交换左右以恢复左偏；若先交换再递归右儿子，会破坏递归方向。左偏树适合维护多个堆并反复合并的场景，例如树上启发式合并、可持久化可并堆（配对堆也可持久化）。</p>
 <h4 class="subsection-title">58.2.7 和左偏树、配对堆的对比</h4>
-<div class="table-block" role="group" aria-label="表58.2 各可并堆的操作复杂度对照">
-<p class="table-caption">表58.2 各可并堆的操作复杂度对照</p>
-<p class="table-row">操作二叉堆左偏树斜堆二项堆配对堆</p>
-<p class="table-row">merge O(n)O(log n)O(log n) 摊还 O(log n)O(1)</p>
-<p class="table-row">insert O(log n)O(log n)O(log n) 摊还 O(1) 摊还 O(1)</p>
-<p class="table-row">find-min O(1)O(1)（需存 O(1)（需存 O(log n)O(1)</p>
-<p class="table-row">根）根）</p>
-<p class="table-row">extract-min O(log n)O(log n)O(log n) 摊还 O(log n)O(log n) 摊还</p>
-<p class="table-row">decrease-keyO(log n)O(log n)O(log n) 摊还 O(log n)O(1) 摊还</p>
-<p class="table-row">可持久化不易可以不易不易不易</p>
-<p class="table-row">常数最小小最小中小</p>
-</div>
+<p class="table-caption">表 58.2 各可并堆的操作复杂度对照</p>
+<div class="table-block"><table class="post-table"><tr><th>操作</th><th>二叉堆</th><th>左偏树</th><th>斜堆</th><th>二项堆</th><th>配对堆</th></tr><tr><td>merge</td><td>\(O(n)\)</td><td>\(O(\mathrm{log} n)\)</td><td>\(O(\mathrm{log} n)摊还\)</td><td>\(O(\mathrm{log} n)\)</td><td>\(O(1)\)</td></tr><tr><td>insert</td><td>\(O(\mathrm{log} n)\)</td><td>\(O(\mathrm{log} n)\)</td><td>\(O(\mathrm{log} n)摊还\)</td><td>\(O(1)摊还\)</td><td>\(O(1)\)</td></tr><tr><td>find-min</td><td>\(O(1)\)</td><td>\(O(1)（需存\)根）</td><td>\(O(1)（需存\)根）</td><td>\(O(\mathrm{log} n)\)</td><td>\(O(1)\)</td></tr><tr><td>extract-min</td><td>\(O(\mathrm{log} n)\)</td><td>\(O(\mathrm{log} n)\)</td><td>\(O(\mathrm{log} n)摊还\)</td><td>\(O(\mathrm{log} n)\)</td><td>\(O(\mathrm{log} n)摊还\)</td></tr><tr><td>decrease-key\(O(\mathrm{log} n)\)</td><td></td><td>\(O(\mathrm{log} n)\)</td><td>\(O(\mathrm{log} n)摊还\)</td><td>\(O(\mathrm{log} n)\)</td><td>\(O(1)摊还\)</td></tr><tr><td>可持久化</td><td>不易</td><td>可以</td><td>不易</td><td>不易</td><td>不易</td></tr><tr><td>常数</td><td>最小</td><td>小</td><td>最小</td><td>中</td><td>小</td></tr></table></div>
 <p class="para">选择建议：</p>
-<p class="list-item">· 要可持久化，用左偏树（这是它相对二项堆的唯一硬优势）；</p>
-<p class="list-item">· 要merge 最快、不在乎最坏界，用配对堆；</p>
-<p class="list-item">· 要严格最坏界、或者题目明确考“二项堆”，用二项堆；</p>
-<p class="list-item">· 只考“可并堆”这个概念时，三者都能过，写左偏树最省事。</p>
+<p class="list-item">\(\cdot \) 要可持久化，用左偏树（这是它相对二项堆的唯一硬优势）；</p>
+<p class="list-item">\(\cdot \) 要 merge 最快、不在乎最坏界，用配对堆；</p>
+<p class="list-item">\(\cdot \) 要严格最坏界、或者题目明确考“二项堆”，用二项堆；</p>
+<p class="list-item">\(\cdot \) 只考“可并堆”这个概念时，三者都能过，写左偏树最省事。</p>
 <h4 class="subsection-title">58.2.8 常见错误</h4>
-<p class="list-item">1. 根表与孩子链方向相反。写之前先把约定写在纸上。</p>
-<p class="list-item">2.extract-min 后忘了反转孩子链，或者反转后忘了清fa。</p>
+<p class="list-item">1.根表与孩子链方向相反。写之前先把约定写在纸上。</p>
+<p class="list-item">2.extract-min 后忘了反转孩子链，或者反转后忘了清 fa。</p>
 <p class="list-item">3.link 时没有比较键值，把大的挂到小的下面，堆性质当场破坏。</p>
-<p class="list-item">4.deg 没有维护。deg 是link 时加一，不是子树大小。</p>
-<p class="list-item">5. 摊还分析用错。insert 是摊还O(1)，但单次可能O(log n)；若题目要求每次操作的最坏复杂度严格为O(log n)，二项堆也满足（因为上界是O(log n)），但如果要求“每次O(1)”，只有配对堆的merge 和懒二项堆的insert 满足。</p>
+<p class="list-item">4.deg 没有维护。deg 是 link 时加一，不是子树大小。</p>
+<p class="list-item">5.摊还分析用错。insert 是摊还 \(O(1)\)，但单次可能 \(O(\mathrm{log} n)\)；若题目要求每次操作的最坏复杂度严格为 \(O(\mathrm{log} n)\)，二项堆也满足（因为上界是 \(O(\mathrm{log} n)\)），但如果要求“每次 \(O(1)\)”，只有配对堆的 merge 和懒二项堆的 insert 满足。</p>
 <h4 class="subsection-title">58.2.9 与左偏树、配对堆的衔接</h4>
-<p class="para">本节接在20.8 节左偏树之后。左偏树用dis 域换取O(log n) 的merge，代价是find-min 依赖根指针、pop 之后要重新定位根；二项堆用二项树的森林换回稳定的根与可预测的合并代价。读者应先掌握左偏树的merge 与pop，再读本节；三者的取舍见58.2.6 的对照表。</p>
+<p class="para">本节接在 20.8 节左偏树之后。左偏树用 dis 域换取 \(O(\mathrm{log} n)\)的 merge，代价是 find-min 依赖根指针、pop 之后要重新定位根；二项堆用二项树的森林换回稳定的根与可预测的合并代价。读者应先掌握左偏树的merge 与 pop，再读本节；三者的取舍见 58.2.6 的对照表。</p>
 <h3 class="section-title">58.3 一般图的支配集、独立集与覆盖集</h3>
 <h4 class="subsection-title">58.3.1 四个定义与两个恒等式</h4>
-<p class="para">设G = (V, E)，n = |V |。</p>
-<p class="list-item">· 独立集I：I 中任意两点不相邻。最大独立集大小记α(G)。</p>
-<p class="list-item">· 点覆盖C：每条边至少有一个端点在C 中。最小点覆盖大小记τ(G)。</p>
-<p class="list-item">· 边覆盖F：每个点至少与F 中一条边关联。最小边覆盖大小记ρ(G)。</p>
-<p class="list-item">· 支配集D：每个不在D 中的点都与D 中某点相邻。最小支配集大小记γ(G)。</p>
-<p class="para">两个恒等式需要记住：</p>
-<p class="list-item">1.α(G) + τ(G) = n。因为I 是独立集当且仅当V \I 是点覆盖，“I 内无边”与“每条边至少一个端点在补集里”是同一句话。</p>
-<p class="list-item">2.ρ(G) = n −ν(G)（无孤立点时），其中ν(G) 是最大匹配。因为边覆盖里每个点至少要一条边，一条匹配边可以覆盖两个点，其余点各配一条边。</p>
+<p class="para">设 \(G = (V, E)\)，\(n = |V |\)。</p>
+<p class="list-item">\(\cdot \) 独立集 \(I\)：\(I\) 中任意两点不相邻。最大独立集大小记\(\alpha (G)\)。</p>
+<p class="list-item">\(\cdot \) 点覆盖 \(C\)：每条边至少有一个端点在 \(C\) 中。最小点覆盖大小记\(\tau (G)\)。</p>
+<p class="list-item">\(\cdot \) 边覆盖 \(F\) ：每个点至少与 \(F\) 中一条边关联。最小边覆盖大小记\(\rho (G)\)。</p>
+<p class="list-item">\(\cdot \) 支配集 \(D\)：每个不在 \(D\) 中的点都与 \(D\) 中某点相邻。最小支配集大小记\(\gamma (G)\)。两个恒等式需要记住：</p>
+<p class="list-item">1.\(\alpha (G) + \tau (G)=n\)。因为 \(I\) 是独立集当且仅当 \(V \I\) 是点覆盖，“\(I\) 内无边”与“每条边至少一个端点在补集里”是同一句话。</p>
+<p class="list-item">2.\(\rho (G)=n -\nu (G)\)（无孤立点时），其中\(\nu (G)\)是最大匹配。因为边覆盖里每个点至少要一条边，一条匹配边可以覆盖两个点，其余点各配一条边。</p>
 <h4 class="subsection-title">58.3.2 二分图：三个多项式结论</h4>
 <p class="para">二分图是这些问题的分水岭。</p>
-<p class="list-item">·König 定理：二分图中，最大匹配= 最小点覆盖，即ν = τ。</p>
-<p class="list-item">· 于是二分图中α = n −ν，最大独立集也是多项式可解的。</p>
-<p class="list-item">· 最小边覆盖=n −ν，构造是“最大匹配边+ 每个未匹配点随便连一条边”。</p>
-<p class="para">König 的构造解（很多题要输出方案，不只是大小）：</p>
-<p class="list-item">1. 求最大匹配；</p>
-<p class="list-item">2. 从每个未匹配的左点出发，沿“非匹配边→匹配边→非匹配边→⋯”做交替DFS/BFS，标记所有访问到的点；</p>
-<p class="list-item">3. 最小点覆盖= 所有未标记的左点+ 所有标记的右点。</p>
-<p class="para">这个构造的直觉是：交替路上的“开关”关系让每一组匹配边恰好被一个端点覆盖。</p>
-<h4 class="subsection-title">58.3.3 树上：三个DP 模板</h4>
-<p class="para">树是另一个分水岭。三类问题都有线性DP。</p>
+<p class="list-item">\(\cdot \)König 定理：二分图中，最大匹配=最小点覆盖，即\(\nu = \tau \)。</p>
+<p class="list-item">\(\cdot \) 于是二分图中\(\alpha  = n -\nu \)，最大独立集也是多项式可解的。</p>
+<p class="list-item">\(\cdot \) 最小边覆盖=\(n -\nu \)，构造是“最大匹配边+每个未匹配点随便连一条边”。König 的构造解（很多题要输出方案，不只是大小）：</p>
+<p class="list-item">1.求最大匹配；</p>
+<p class="list-item">2.从每个未匹配的左点出发，沿“非匹配边\(\to \) 匹配边\(\to \) 非匹配边\(\to \)⋯”做交替 DFS/BFS，标记所有访问到的点；</p>
+<p class="list-item">3.最小点覆盖=所有未标记的左点+所有标记的右点。这个构造的直觉是：交替路上的“开关”关系让每一组匹配边恰好被一个端点覆盖。</p>
+<h4 class="subsection-title">58.3.3 树上：三个 DP 模板</h4>
+<p class="para">树是另一个分水岭。三类问题都有线性 DP。</p>
 <p class="para">最大独立集：</p>
-<div class="formula-block">
-<p class="formula-line">· dp[u][0] =(∑</p>
-</div>
-<p class="para">vmax(dp[v][0], dp[v][1])（u 不选）</p>
-<div class="formula-block">
-<p class="formula-line">· dp[u][1] = 1 +(∑</p>
-</div>
-<p class="para">v dp[v][0]（u 选，儿子都不能选）</p>
-<p class="list-item">· 答案max(dp[root][0], dp[root][1])。</p>
-<p class="para">最小点覆盖：</p>
-<div class="formula-block">
-<p class="formula-line">· dp[u][0] =(∑</p>
-</div>
-<p class="para">v dp[v][1]（u 不选，则每个儿子必须选）</p>
-<div class="formula-block">
-<p class="formula-line">dp[u][1] = 1 +</p>
-<p class="formula-line">∑</p>
-<p class="formula-line">v</p>
-<p class="formula-line">min(dp[v][0], dp[v][1]),</p>
-</div>
-<p class="para">答案= min(dp[root][0], dp[root][1]).</p>
+<div class="formula-block">\[ \cdot dp[u][0] =(\sum  \]</div>
+<p class="para">\(_{v}\mathrm{max}(dp[v][0], dp[v][1])\)（\(u\) 不选）</p>
+<div class="formula-block">\[ \cdot dp[u][1] = 1 +(\sum  \]</div>
+<p class="para">\(_{v}dp[v][0]\)（\(u\) 选，儿子都不能选）</p>
+<p class="list-item">\(\cdot \) 答案 max\((dp[root][0], dp[root][1])\)。最小点覆盖：</p>
+<div class="formula-block">\[ \cdot dp[u][0] =(\sum  \]</div>
+<p class="para">\(_{v}dp[v][1]\)（\(u\) 不选，则每个儿子必须选）</p>
+<div class="formula-block">\[ dp[u][1] = 1 +\sum _{v}\mathrm{min}(dp[v][0], dp[v][1]), \]</div>
+<p class="para">答案\(=\mathrm{min}(dp[root][0], dp[root][1]).\)</p>
 <p class="para">最小支配集（三态，这是最容易写错的一个）：</p>
-<p class="list-item">· dp[u][0]：u 选，u 被自己支配；</p>
-<p class="list-item">· dp[u][1]：u 不选，但u 至少有一个儿子选了，u 被儿子支配；</p>
-<p class="list-item">· dp[u][2]：u 不选，u 靠父亲支配（父亲必须选）。</p>
-<p class="para">转移：</p>
-<div class="formula-block">
-<p class="formula-line">dp[u][0] = 1 +</p>
-<p class="formula-line">∑</p>
-<p class="formula-line">v</p>
-<p class="formula-line">min(dp[v][0], dp[v][1], dp[v][2]),</p>
-<p class="formula-line">dp[u][2] =</p>
-<p class="formula-line">∑</p>
-<p class="formula-line">v</p>
-<p class="formula-line">min(dp[v][0], dp[v][1]),</p>
-<p class="formula-line">dp[u][1] =</p>
-<p class="formula-line">∑</p>
-<p class="formula-line">v</p>
-<p class="formula-line">min(dp[v][0], dp[v][1]) + ∆,</p>
-<p class="formula-line">∆= min</p>
-<p class="formula-line">v</p>
-</div>
-<p class="para">(dp[v][0] −min(dp[v][0], dp[v][1])).</p>
-<p class="para">其中∆是“强制至少一个儿子取dp[v][0]”的最小额外代价：</p>
-<div class="formula-block">
-<p class="formula-line">∆= min</p>
-<p class="formula-line">v</p>
-</div>
-<p class="para">(dp[v][0] −min(dp[v][0], dp[v][1])).</p>
-<p class="para">若u 是叶子，dp[u][1] = +∞。根的答案是min(dp[root][0], dp[root][1])，不能用dp[root][2]，因为根没有父亲，状态2 不合法。</p>
+<p class="list-item">\(\cdot dp[u][0]\)：\(u\) 选，\(u\) 被自己支配；</p>
+<p class="list-item">\(\cdot dp[u][1]\)：\(u\) 不选，但 \(u\) 至少有一个儿子选了，\(u\) 被儿子支配；</p>
+<p class="list-item">\(\cdot dp[u][2]\)：\(u\) 不选，\(u\) 靠父亲支配（父亲必须选）。转移：</p>
+<div class="formula-block">\[ \begin{gathered}dp[u][0] = 1 +\sum _{v}\mathrm{min}(dp[v][0], dp[v][1], dp[v][2]), \\ dp[u][2] =\sum _{v}\mathrm{min}(dp[v][0], dp[v][1]), \\ dp[u][1] =\sum _{v}\mathrm{min}(dp[v][0], dp[v][1]) + \Delta , \\ \Delta =\mathrm{min}_{v}(dp[v][0] -\mathrm{min}(dp[v][0], dp[v][1])).\end{gathered} \]</div>
+<p class="para">其中\(\Delta \) 是“强制至少一个儿子取 \(dp[v][0]\)”的最小额外代价：</p>
+<div class="formula-block">\[ \Delta =\mathrm{min}_{v}(dp[v][0] -\mathrm{min}(dp[v][0], dp[v][1])). \]</div>
+<p class="para">若 \(u\) 是叶子，\(dp[u][1]=+\infty \)。根的答案是 min\((dp[root][0], dp[root][1])\)，不能用 \(dp[root][2]\)，因为根没有父亲，状态 2 不合法。</p>
 <p class="para">三态的记忆方法：“我被谁管”，自己管（0）、儿子管（1）、父亲管（2）。这样转移时“谁能管我”就一目了然。</p>
-<p class="para">树上的贪心（不要求方案时更快）：按DFS 后序处理，若u 尚未被覆盖且u 不是根，就选parent[u]，同时覆盖parent[u] 及其所有邻居。正确性来自“叶子如果没被覆盖，选它父亲一定不亏”。</p>
+<p class="para">树上的贪心（不要求方案时更快）：按 DFS 后序处理，若 \(u\) 尚未被覆盖且 \(u\) 不是根，就选 \(parent[u]\)，同时覆盖 \(parent[u]\)及其所有邻居。正确性来自“叶子如果没被覆盖，选它父亲一定不亏”。</p>
 <h4 class="subsection-title">58.3.4 一般图：NP-hard 与应对策略</h4>
-<p class="para">一般图上，四个问题里除了“最大匹配”（ν，Edmonds 开花算法，O(n3)）是多项式的，其余全部NP-hard：</p>
-<div class="table-block" role="group" aria-label="表58.3 四类集合问题在不同图上的可解性">
-<p class="table-caption">表58.3 四类集合问题在不同图上的可解性</p>
-<p class="table-row">问题一般图二分图树</p>
-<p class="table-row">最大匹配ν多项式（开花算法）多项式（匈牙利）多项式（树形DP）</p>
-<p class="table-row">最小点覆盖τNP-hard= ν多项式</p>
-<p class="table-row">最大独立集αNP-hard（= 补图最大= n −ν多项式</p>
-<p class="table-row">团）</p>
-<p class="table-row">最小支配集γNP-hard NP-hard 多项式</p>
-<p class="table-row">最小边覆盖ρ= n −ν，多项式同左同左</p>
-</div>
-<p class="para">CTS 级的要求可以拆成三件事，其中没有“手解NP-hard”这一项：</p>
+<p class="para">一般图上，四个问题里除了“最大匹配”（\(\nu \)，Edmonds 开花算法，\(O(n^{3})\)）是多项式的，其余全部 NP-hard：</p>
+<p class="table-caption">表 58.3 四类集合问题在不同图上的可解性</p>
+<div class="table-block"><table class="post-table"><tr><th>问题</th><th>一般图</th><th>二分图</th><th>树</th></tr><tr><td>最大匹配\(\nu \)</td><td>多项式（开花算法）</td><td>多项式（匈牙利）多项式（树形 DP）</td><td></td></tr><tr><td>最小点覆盖\(\tau \)</td><td>NP-hard</td><td>\(= \nu \)</td><td>多项式</td></tr><tr><td>最大独立集\(\alpha \)</td><td>NP-hard（=补图最大\(= n -\nu \)团）</td><td></td><td>多项式</td></tr><tr><td>最小支配集\(\gamma \)</td><td>NP-hard</td><td>NP-hard</td><td>多项式</td></tr><tr><td>最小边覆盖\(\rho \)</td><td>\(= n -\nu \)，多项式</td><td>同左</td><td>同左</td></tr></table></div>
+<p class="para">CTS 级的要求可以拆成三件事，其中没有“手解 NP-hard”这一项：</p>
 <p class="para">第一，识别它是不是特例。看到“最大独立集”先问：图是二分图吗？是树吗？是区间图/弦图吗？是DAG 的传递闭包吗？许多题面会隐含二分图、树等特殊结构；识别后可采用维度更低的算法。</p>
-<p class="para">第二，会写分支定界求精确解（n ≤40 量级）。</p>
-<p class="para">最大团用Bron–Kerbosch+ 轴点（pivot）：</p>
+<p class="para">第二，会写分支定界求精确解（\(n \le 40\) 量级）。</p>
+<p class="para">最大团用 Bron–Kerbosch+轴点（pivot）：</p>
 <pre><code>BronKerbosch(R, P, X):
     if P and X are both empty: report R as maximal clique
     choose pivot u from P union X maximizing |P intersect N(u)|
     for each v in P \ N(u):
-       BronKerbosch(R union {v}, P intersect N(v), X intersect N(v))
-       P := P \ {v}
-       X := X union {v}</code></pre>
-<p class="para">复杂度O(3n/3)，n = 50 左右可过。最大独立集= 补图最大团，但补图很稠密，实际更慢；独立集更好的做法是“按度数排序+ 分支+ 上界剪枝”。</p>
+        BronKerbosch(R union {v}, P intersect N(v), X intersect N(v))
+        P := P \ {v}
+        X := X union {v}</code></pre>
+<p class="para">复杂度 \(O(3^{n/3})\)，\(n=50\) 左右可过。最大独立集=补图最大团，但补图很稠密，实际更慢；独立集更好的做法是“按度数排序+分支+上界剪枝”。</p>
 <p class="para">第三，会写近似与随机化拿部分分。</p>
-<p class="list-item">· 最大独立集：随机贪心（随机排列，能加就加）跑多次取最优；局部搜索（1-换-2 改进）。</p>
-<p class="list-item">· 最小支配集：贪心选“覆盖未覆盖点最多”的点，近似比O(log n)。</p>
-<p class="list-item">· 点覆盖：LP 松弛+ 舍入，或者直接取“极大匹配的两端”（2-近似）。</p>
+<p class="list-item">\(\cdot \) 最大独立集：随机贪心（随机排列，能加就加）跑多次取最优；局部搜索（1-换-2 改进）。</p>
+<p class="list-item">\(\cdot \) 最小支配集：贪心选“覆盖未覆盖点最多”的点，近似比 \(O(\mathrm{log} n)\)。</p>
+<p class="list-item">\(\cdot \) 点覆盖：LP 松弛+舍入，或者直接取“极大匹配的两端”（2-近似）。</p>
 <h4 class="subsection-title">58.3.5 竞赛中实际出现的内容</h4>
 <p class="para">说句实话：NOI/CTS 很少直接考“一般图最小支配集”。它出现的方式通常是：</p>
-<p class="list-item">1. 树上DP 的一个变体（比如“每个点必须被自己或邻居选中”），这是3.3 的模板；</p>
-<p class="list-item">2. 二分图König 的构造解，很多“选择最少点破坏所有关系”的题本质是它；</p>
-<p class="list-item">3. 最大团/独立集的分支定界，n ≤40 的小规模精确题；</p>
-<p class="list-item">4. 图着色与独立集的对偶：χ(G) ≥n/α(G)，用于证明下界。</p>
-<p class="para">所以这一节的正确读法是：把3.2 和3.3 练到能默写，把3.4 当成“知道边界在哪”的常识。</p>
+<p class="list-item">1.树上 DP 的一个变体（比如“每个点必须被自己或邻居选中”），这是 3.3 的模板；</p>
+<p class="list-item">2.二分图 König 的构造解，很多“选择最少点破坏所有关系”的题本质是它；</p>
+<p class="list-item">3.最大团/独立集的分支定界，\(n \le 40\) 的小规模精确题；</p>
+<p class="list-item">4.图着色与独立集的对偶：\(\chi (G) \ge n/\alpha (G)\)，用于证明下界。所以这一节的正确读法是：把 3.2 和 3.3 练到能默写，把 3.4 当成“知道边界在哪”的常识。</p>
 <h4 class="subsection-title">58.3.6 与匹配、点覆盖的衔接</h4>
-<p class="para">本节承接36.4 节的一般图匹配：匹配是这里的对偶起点，点覆盖与独立集由König 定理和Gallai 恒等式与之相连。读者应先熟悉增广路与带花树，再看本节如何把这三类集合在树上做成DP、在一般图上划出NP-hard 的边界。</p>
+<p class="para">本节承接 36.4 节的一般图匹配：匹配是这里的对偶起点，点覆盖与独立集由 König 定理和 Gallai 恒等式与之相连。读者应先熟悉增广路与带花树，再看本节如何把这三类集合在树上做成 DP、在一般图上划出NP-hard 的边界。</p>
 <h3 class="section-title">58.4 二次同余式</h3>
 <h4 class="subsection-title">58.4.1 问题的完整形态</h4>
-<p class="para">二次剩余解决的是“x2 ≡a(modp) 有没有解、解是多少”。但竞赛里更常见的是一般二次同余式：</p>
-<div class="formula-block">
-<p class="formula-line">ax2 + bx + c ≡0(mod m)</p>
-</div>
-<p class="para">其中m 是任意正整数，不一定是素数。这一节给出完整流程。</p>
+<p class="para">二次剩余解决的是“\(x^{2}\equiv a(\mathrm{mod}p)\)有没有解、解是多少”。但竞赛里更常见的是一般二次同余式：</p>
+<div class="formula-block">\[ ax^{2}+ bx + c\equiv 0(mod m) \]</div>
+<p class="para">其中 \(m\) 是任意正整数，不一定是素数。这一节给出完整流程。</p>
 <h4 class="subsection-title">58.4.2 第一步：CRT 分解</h4>
-<p class="para">把m 分解为∏i pki i 。由中国剩余定理，原方程有解当且仅当对每个pki i 都有解，且解的个数是各分量解数的乘积。</p>
-<p class="para">所以问题化归为模素数幂pk。下面分三种情况。</p>
-<p class="para">情况一：p 为奇素数且p ∤a这是最干净的情况，用配方。</p>
-<p class="para">两边乘4a：</p>
-<div class="formula-block">
-<p class="formula-line">4a2x2 + 4abx + 4ac ≡0(mod pk)</p>
-</div>
+<p class="para">把 \(m\) 分解为\(\prod \)</p>
+<p class="para">\(_{i}p_{i}^{k_{i}}\)。由中国剩余定理，原方程有解当且仅当对每个 \(p^{k_{i}}\)都有解，且解的个数是各分量</p>
+<div class="formula-block">\[ i \]</div>
+<p class="para">解数的乘积。</p>
+<p class="para">所以问题化归为模素数幂 \(p^{k}\)。下面分三种情况。</p>
+<p class="para">情况一：\(p\) 为奇素数且 \(p ∤a\)</p>
+<p class="para">这是最干净的情况，用配方。</p>
+<p class="para">两边乘 \(4a\)：</p>
+<div class="formula-block">\[ 4a^{2}x^{2}+ 4abx + 4ac \equiv 0(\mathrm{mod}p^{k}) \]</div>
 <p class="para">即</p>
-<div class="formula-block">
-<p class="formula-line">(2ax + b)2 ≡b2 −4ac(mod pk).</p>
-</div>
-<p class="para">令D = b2 −4ac，y = 2ax + b。因为p ∤a 且p 奇，2a 在模pk 下可逆。于是：</p>
-<p class="list-item">1. 解y2 ≡D (mod pk)；对每个解y，回代x ≡(y −b)(2a)−1 (mod pk)。</p>
-<p class="list-item">2. 第1 步分两层：先解模p，用Legendre 符号判断D 是否为二次剩余，若是则用Tonelli–Shanks 求出两个解±y0；再Hensel 提升到pk，因为f(y) = y2 −D 在y 处满足f ′(y) = 2y̸ ≡0 (mod p)（只要y0̸ = 0），提升是唯一的。</p>
-<p class="para">解的个数：D 是二次剩余时2 个，否则0 个。注意D ≡0 (mod p) 时y0 = 0，此时f ′(y) ≡0，要单独处理（解是y ≡0 (mod p⌈k/2⌉)，共p⌊k/2⌋个）。</p>
+<div class="formula-block">\[ (2ax + b)^{2}\equiv b^{2}-4ac(\mathrm{mod}p^{k}). \]</div>
+<p class="para">令 \(D= b^{2}-4ac\)，\(y= 2ax + b\)。因为 \(p∤a\) 且 \(p\) 奇，\(2a\) 在模 \(p^{k}\)下可逆。于是：</p>
+<p class="list-item">1.解 \(y^{2}\equiv D(\mathrm{mod}p^{k})\)；对每个解 \(y\)，回代 \(x \equiv (y -b)(2a)^{-1}(\mathrm{mod}p^{k})\)。</p>
+<p class="list-item">2.第 1 步分两层：先解模 \(p\)，用 Legendre 符号判断 \(D\) 是否为二次剩余，若是则用 Tonelli–Shanks 求出两个解\(\pm y_{0}\)；再 Hensel 提升到 \(p^{k}\)，因为 \(f(y) = y^{2}-D\) 在 \(y\) 处满足 \(f^{'}(y) = 2y̸\equiv 0(\mathrm{mod}p)\)（只要 \(y_{0}̸= 0\)），提升是唯一的。解的个数：\(D\) 是二次剩余时 2 个，否则 0 个。注意 \(D\equiv 0(\mathrm{mod}p)\)时 \(y_{0}=0\)，此时 \(f^{'}(y)\equiv 0\)，要单独处理（解是 \(y\equiv 0(\mathrm{mod}p^{\lceil k/2\rceil})\)，共 \(p^{\lfloor k/2\rfloor}\)个）。</p>
 <h4 class="subsection-title">58.4.3 Hensel 提升的一般公式</h4>
-<p class="para">设f(x) 整系数，已知x 满足f(x) ≡0(modpk)。要找x′ = x + tpk（0 ≤t &lt; p）满足模pk+1。</p>
-<p class="para">把f(xk) 写成pkq，在xk 处作一阶Taylor 展开。高阶项含p2k，k ≥1 时模pk+1 为零，于是</p>
-<div class="formula-block">
-<p class="formula-line">f(xk + tpk) ≡pkq + tpkf ′(xk)(mod pk+1).</p>
-</div>
+<p class="para">设 \(f(x)\)整系数，已知 \(x\) 满足 \(f(x) \equiv 0(\mathrm{mod}p^{k})\)。要找 \(x^{'}= x + tp^{k}\)（\(0 \le t < p\)）满足模 \(p^{k+1}\)。</p>
+<p class="para">把 \(f(x_{k})\)写成 \(p^{k}q\)，在 \(x_{k}\)处作一阶 Taylor 展开。高阶项含 \(p^{2k}\)，\(k\ge 1\) 时模 \(p^{k+1}\)为零，于是</p>
+<div class="formula-block">\[ f(x_{k} + tp^{k}) \equiv p^{k}q + tp^{k}f^{'}(x_{k})(\mathrm{mod}p^{k+1}). \]</div>
 <p class="para">要它为零，等价于</p>
-<div class="formula-block">
-<p class="formula-line">q + tf ′(xk) ≡0(mod p).</p>
-</div>
+<div class="formula-block">\[ q + tf^{'}(x_{k}) \equiv 0(\mathrm{mod}p). \]</div>
 <p class="para">于是</p>
-<div class="formula-block">
-<p class="formula-line">t ≡−q f ′(xk)−1(mod p).</p>
-</div>
-<p class="para">这个公式是整节的核心，它把“逐位提升”变成了“解一个模p 的一次方程”。适用条件是f</p>
-<div class="formula-block">
-<p class="formula-line">′(x)̸ ≡</p>
-</div>
-<p class="para">0(modp)；否则提升可能无解、唯一解或分裂成p 个解，需要按具体情况讨论。</p>
-<p class="para">情况二：p | a此时二次项在模p 下消失，方程退化为一次：</p>
-<div class="formula-block">
-<p class="formula-line">bx + c ≡0(mod p)</p>
-</div>
-<p class="list-item">· 若p ∤b，解唯一：x ≡−cb−1 (mod p)。再用f(x) = ax2 + bx + c 作Hensel 提升：</p>
-<p class="para">f ′(x) = 2ax + b ≡b̸ ≡0 (mod p)，提升唯一，模pk 下共1 个解。</p>
-<p class="list-item">· 若p | b 但p ∤c，无解。</p>
-<p class="list-item">· 若p | a, b, c，各项与模同除以p 后递归。</p>
-<p class="para">这个分支说明：“二次同余式”并不总是二次的。写代码时先判a mod p，不应直接进配方。</p>
-<p class="para">情况三：p = 2二进制下没有“配方”，只能逐位讨论。结论如下（k ≥3 时）：</p>
-<p class="list-item">·a 为奇数：x 必须是奇数，而奇数的平方模8 余1，故仅当a ≡1 (mod 8) 时才有解，且有四个解：</p>
-<p class="para">x ≡±x0, ±x0 + 2k−1 (mod 2k)；其余情形无解。</p>
-<p class="list-item">·a 为偶数：设a = 2su（u 奇）。先把x 的2 的因子提出来，令x = 2ty（y 奇），则x2 = 22ty2。要让</p>
-<div class="formula-block">
-<p class="formula-line">x2 ≡a(mod2k)：</p>
-</div>
-<p class="list-item">· 若s 为偶数s = 2t：取t = s/2，化归为y2 ≡u(mod2k−s)，回到“a 奇”的情形；</p>
-<p class="list-item">· 若s 为奇数s = 2t + 1：此时x2 的2-adic 赋值必为偶数，不可能等于s，所以要求a 在更高位满足a ≡0(mod2s+1)，否则无解；有解时同样化归。</p>
-<p class="list-item">· k ≤2：直接枚举x = 0, 1, 2, 3 即可。</p>
-<p class="para">这一段可用于判断题：给一个a 和k，问x2 ≡a(mod2k) 有没有解。记住“奇数必须≡1(mod8)”这一条，即可处理其中一类常见情形。</p>
+<div class="formula-block">\[ t \equiv -q f^{'}(x_{k})^{-1}(\mathrm{mod}p). \]</div>
+<div class="formula-block">\[ ' \]</div>
+<p class="para">这个公式是整节的核心，它把“逐位提升”变成了“解一个模 \(p\) 的一次方程”。适用条件是 \(f(x)̸\equiv \)\(0(\mathrm{mod}p)\)；否则提升可能无解、唯一解或分裂成 \(p\) 个解，需要按具体情况讨论。</p>
+<p class="para">情况二：\(p | a\)</p>
+<p class="para">此时二次项在模 \(p\) 下消失，方程退化为一次：</p>
+<div class="formula-block">\[ bx + c\equiv 0(mod p) \]</div>
+<p class="list-item">\(\cdot \) 若 \(p ∤b\)，解唯一：\(x \equiv -cb^{-1}(\mathrm{mod}p)\)。再用 \(f(x) = ax^{2}+ bx + c\) 作 Hensel 提升：\(f^{'}(x) = 2ax + b \equiv b̸ \equiv 0(\mathrm{mod}p)\)，提升唯一，模 \(p^{k}\)下共 1 个解。</p>
+<p class="list-item">\(\cdot \) 若 \(p | b\) 但 \(p ∤c\)，无解。</p>
+<p class="list-item">\(\cdot \) 若 \(p | a, b, c\)，各项与模同除以 \(p\) 后递归。这个分支说明：“二次同余式”并不总是二次的。写代码时先判 \(a\mathrm{mod} p\)，不应直接进配方。情况三：\(p = 2\)二进制下没有“配方”，只能逐位讨论。结论如下（\(k\ge 3\) 时）：</p>
+<p class="list-item">\(\cdot a\) 为奇数：\(x\) 必须是奇数，而奇数的平方模 8 余 1，故仅当 \(a\equiv 1(\mathrm{mod}8)\)时才有解，且有四个解：\(x \equiv \pm x_{0},\pm x_{0} + 2^{k-1}(\mathrm{mod}2^{k})\)；其余情形无解。</p>
+<p class="list-item">\(\cdot a\) 为偶数：设 \(a = 2^{s}u\)（\(u\) 奇）。先把 \(x\) 的 2 的因子提出来，令 \(x = 2^{t}y\)（\(y\) 奇），则 \(x^{2}= 2^{2t}y^{2}\)。要让</p>
+<div class="formula-block">\[ x\equiv a(\mathrm{mod}2^{k})： \]</div>
+<p class="list-item">\(\cdot \) 若 \(s\) 为偶数 \(s = 2t\)：取 \(t = s/2\)，化归为 \(y^{2}\equiv u(\mathrm{mod}2^{k-s})\)，回到“\(a\) 奇”的情形；</p>
+<p class="list-item">\(\cdot \) 若 \(s\) 为奇数 \(s =2t + 1\)：此时 \(x^{2}\)的 2-adic 赋值必为偶数，不可能等于 \(s\)，所以要求 \(a\) 在更高位满足\(a \equiv 0(\mathrm{mod}2^{s+1})\)，否则无解；有解时同样化归。</p>
+<p class="list-item">\(\cdot k\le 2\)：直接枚举 \(x = 0, 1, 2, 3\) 即可。这一段可用于判断题：给一个 \(a\) 和 \(k\)，问 \(x^{2}\equiv a(\mathrm{mod}2^{k})\)有没有解。记住“奇数必须\(\equiv 1(\mathrm{mod}8)\)”这一条，即可处理其中一类常见情形。</p>
 <h4 class="subsection-title">58.4.4 Tonelli–Shanks 的写法</h4>
-<p class="para">模奇素数p 开平方，标准算法：</p>
-<pre><code>// 返回x^2 = a (mod p) 的一个解，无解返回-1；p 为奇素数
+<p class="para">模奇素数 \(p\) 开平方，标准算法：</p>
+<pre><code>// 返回 x^2 = a (mod p) 的一个解，无解返回-1； p 为奇素数
 int tonelli(int a, int p) {
     a %= p;
     if (a == 0) return 0;
     if (p == 2) return a;
-    if (qpow(a, (p - 1) / 2, p) != 1) return -1;
-                                             // 欧拉判别
-    if (p % 4 == 3) return qpow(a, (p + 1) / 4, p);
-                                               // 最快分支
-    // p - 1 = q * 2^s，q 为奇数
+    if (qpow(a, (p - 1) / 2, p) != 1) return -1; // 欧拉判别
+    if (p % 4 == 3) return qpow(a, (p + 1) / 4, p); // 最快分支
+    // p - 1 = q * 2^s， q 为奇数
     int q = p - 1, s = 0;
     while (!(q &amp; 1)) q &gt;&gt;= 1, ++s;
+                                                     // 找一个非二次剩余
     int z = 2;
-                                               // 找一个非二次剩余
     while (qpow(z, (p - 1) / 2, p) != p - 1) ++z;
     int c = qpow(z, q, p);
     int x = qpow(a, (q + 1) / 2, p);
     int t = qpow(a, q, p);
     int m = s;
     while (t != 1) {
-       int i = 1, tt = (long long)t * t % p;
-       while (tt != 1) { tt = (long long)tt * tt % p; ++i; }
-       int b = qpow(c, 1 &lt;&lt; (m - i - 1), p);
-       x = (long long)x * b % p;
-       t = (long long)t * b % p * b % p;
-       c = (long long)b * b % p;</code></pre>
-<pre><code>       m = i;
+        int i = 1, tt = (long long)t * t % p;
+        while (tt != 1) { tt = (long long)tt * tt % p; ++i; }
+        int b = qpow(c, 1 &lt;&lt; (m - i - 1), p);
+        x = (long long)x * b % p;
+        t = (long long)t * b % p * b % p;
+        c = (long long)b * b % p;
+        m = i;
     }
     return x;
 }</code></pre>
 <p class="para">几个容易错的点：</p>
-<p class="list-item">1. 1LL&lt;&lt;(m-i-1) 在p 很大时会溢出，移位对象的类型必须足够宽，或改用快速幂的参数类型。</p>
-<p class="list-item">2. 找非二次剩余时从2 开始试，期望2 次就能找到（一半的数是非剩余）。</p>
-<p class="list-item">3.p ≡3(mod4) 的快速分支不能漏，它覆盖了大约一半的素数。</p>
-<p class="list-item">4. 返回的是“一个解”，另一个是p −x。</p>
+<p class="list-item">1. 1LL&lt;&lt;(m-i-1)在 \(p\) 很大时会溢出，移位对象的类型必须足够宽，或改用快速幂的参数类型。</p>
+<p class="list-item">2.找非二次剩余时从 2 开始试，期望 2 次就能找到（一半的数是非剩余）。</p>
+<p class="list-item">3.\(p \equiv 3(\mathrm{mod}4)\)的快速分支不能漏，它覆盖了大约一半的素数。</p>
+<p class="list-item">4.返回的是“一个解”，另一个是 \(p -x\)。</p>
 <h4 class="subsection-title">58.4.5 竞赛里它出现在哪</h4>
-<p class="list-item">· 模意义下开平方：有些构造题要求“给出x 使x2 ≡a”，或者随机化算法需要在有限域里取平方根。</p>
-<p class="para">这一节的方法也常用来“凑出完全平方”。NOI 不会考实现，但会考“是否知道这个思路”。</p>
-<p class="list-item">· 二次剩余用于判定：比如“−1 是不是模p 的二次剩余”等价于p ≡1(mod4)，这是很多数论构造题的开关。</p>
-<p class="list-item">· 二次同余式的解数：组合计数题里，“方程x2 ≡a(modpk) 有多少解”会作为一个计数因子出现。</p>
+<p class="list-item">\(\cdot \) 模意义下开平方：有些构造题要求“给出 \(x\) 使 \(x^{2}\equiv a\)”，或者随机化算法需要在有限域里取平方根。这一节的方法也常用来“凑出完全平方”。NOI 不会考实现，但会考“是否知道这个思路”。</p>
+<p class="list-item">\(\cdot \) 二次剩余用于判定：比如“\(-1\) 是不是模 \(p\) 的二次剩余”等价于 \(p \equiv 1(\mathrm{mod}4)\)，这是很多数论构造题的开关。</p>
+<p class="list-item">\(\cdot \) 二次同余式的解数：组合计数题里，“方程 \(x^{2}\equiv a(\mathrm{mod}p^{k})\)有多少解”会作为一个计数因子出现。</p>
 <h4 class="subsection-title">58.4.6 与二次剩余的衔接</h4>
-<p class="para">本节接在第46 章第5、6 节之后：二次剩余回答“a 是不是平方”，本节回答“平方根怎么求、模合数怎么办”。阅读顺序为Legendre 符号→Tonelli–Shanks→配方→CRT→Hensel 提升→模2 的特例，记号与第47 章保持一致。</p>
+<p class="para">本节接在第 46 章第 5、6 节之后：二次剩余回答“\(a\) 是不是平方”，本节回答“平方根怎么求、模合数怎么办”。阅读顺序为 Legendre 符号\(\to \mathrm{Tonelli}\)–Shanks\(\to \) 配方\(\to \mathrm{CRT}\to \mathrm{Hensel}\)提升\(\to \) 模 2 的特例，记号与第 47 章保持一致。</p>
 <h3 class="section-title">58.5 例题精解</h3>
-<p class="example">例58.1（左偏树合并）已有两棵小根左偏树：T1 根为3，右儿子为7；T2 根为5。合并时比较根，3 更小，保留3 为根，递归合并T1 的右儿子7 与T2 的5；7&gt;5，交换后以5 为根，5 的右儿子与7 合并得7，回溯后3 的左右儿子满足左偏。合并结果根仍为3，中序不保证有序，但堆序保持。若T1 的右链很长，左偏性质保证右链长度O(log n)，故递归深度O(log n)。删除最小值时合并根的左右儿子，根3 被弹出，新根为5。</p>
-<p class="example">例58.2（Hensel 提升）解x2 ≡2 (mod 49)。模7 的解为x ≡3, 4 (mod 7)。取x = 3 + 7t：x2 =9 + 42t + 49t2 ≡9 + 42t (mod 49)，要求9 + 42t ≡2 (mod 49)，即42t ≡42 (mod 49)；两边除以7 得6t ≡6 (mod 7)，故t ≡1 (mod 7)，x ≡10 (mod 49)。取x = 4 + 7t：x2 = 16 + 56t + 49t2 ≡16 + 7t(mod 49)，要求16 + 7t ≡2 (mod 49)，即7t ≡35 (mod 49)，除以7 得t ≡5 (mod 7)，x ≡39 (mod 49)。</p>
-<p class="para">验证102 = 100 ≡2，392 = 1521 = 49 × 31 + 2 ≡2 (mod 49)。提升时先解模p，再设x = x0 + pt 代入模p2；每一步除以p 前要保证同余式两边都能被p 整除。</p>
-<p class="list-item">1. 对例58.1 的两棵树，画出合并后的树形，并标出左右儿子的d 值。</p>
-<p class="list-item">2. 解x2 ≡3 (mod 25)，先解模5，再用Hensel 提升。</p>
+<p class="example">例 58.1（左偏树合并）已有两棵小根左偏树：\(T_{1}\)根为 3，右儿子为 7；\(T_{2}\)根为 5。合并时比较根，3 更小，保留 3 为根，递归合并 \(T_{1}\)的右儿子 7 与 \(T_{2}\)的 5；7&gt;5，交换后以 5 为根，5 的右儿子与 7 合并得 7，回溯后 3 的左右儿子满足左偏。合并结果根仍为 3，中序不保证有序，但堆序保持。若 \(T_{1}\)的右链很长，左偏性质保证右链长度 \(O(\mathrm{log} n)\)，故递归深度 \(O(\mathrm{log} n)\)。删除最小值时合并根的左右儿子，根 3 被弹出，新根为 5。</p>
+<p class="example">例 58.2（Hensel 提升）解 \(x^{2}\equiv 2(\mathrm{mod}49)\)。模 7 的解为 \(x\equiv 3, 4(\mathrm{mod}7)\)。取 \(x=3 + 7t\)：\(x^{2}=\)\(9 + 42t + 49t^{2}\equiv 9 + 42t(\mathrm{mod}49)\)，要求 \(9 + 42t\equiv 2(\mathrm{mod}49)\)，即 \(42t\equiv 42(\mathrm{mod}49)\)；两边除以 7 得\(6t\equiv 6(\mathrm{mod}7)\)，故 \(t\equiv 1(\mathrm{mod}7)\)，\(x\equiv 10(\mathrm{mod}49)\)。取 \(x=4 + 7t\)：\(x^{2}=16 + 56t + 49t^{2}\equiv 16 + 7t\)\((\mathrm{mod}49)\)，要求 \(16 + 7t \equiv 2(\mathrm{mod}49)\)，即 \(7t \equiv 35(\mathrm{mod}49)\)，除以 7 得 \(t \equiv 5(\mathrm{mod}7)\)，\(x \equiv 39(\mathrm{mod}49)\)。验证 \(10^{2}= 100 \equiv 2\)，\(39^{2}= 1521 = 49 \times  31 + 2 \equiv 2(\mathrm{mod}49)\)。提升时先解模 \(p\)，再设 \(x = x_{0} + pt\) 代入模\(p\) ；每一步除以 \(p\) 前要保证同余式两边都能被 \(p\) 整除。</p>
+<p class="list-item">1.对例 58.1 的两棵树，画出合并后的树形，并标出左右儿子的 \(d\) 值。</p>
+<p class="list-item">2.解 \(x^{2}\equiv 3(\mathrm{mod}25)\)，先解模 5，再用 Hensel 提升。</p>
 <h4 class="subsection-title">58.5.1 习题</h4>
-<p class="list-item">1. 证明左偏树合并的递归深度不超过右链长度，并说明右链长度为何是O(log n)。</p>
-<p class="list-item">2. 用二项堆完成“插入、合并、删除最小”各一次，画出根表与孩子链的变化。</p>
-<p class="list-item">3. 说明二次同余式ax2 + bx + c ≡0 (mod pk) 如何化为x2 ≡d (mod pk)，并讨论p = 2 时的特殊处理。</p>
+<p class="list-item">1.证明左偏树合并的递归深度不超过右链长度，并说明右链长度为何是 \(O(\mathrm{log} n)\)。</p>
+<p class="list-item">2.用二项堆完成“插入、合并、删除最小”各一次，画出根表与孩子链的变化。</p>
+<p class="list-item">3.说明二次同余式 \(ax^{2}+ bx + c \equiv 0(\mathrm{mod}p^{k})\)如何化为 \(x^{2}\equiv d(\mathrm{mod}p^{k})\)，并讨论 \(p = 2\) 时的特殊处理。</p>
 <h4 class="subsection-title">补充题（简单、中等、困难乱序）</h4>
-<p class="para">以下6 题为OJ 题或编者自拟，难度为编者估计，顺序故意打乱；OJ 题只概述考点，细节以原题面为准。</p>
-<p class="list-item">1.（中等）洛谷P3377 【模板】可并堆1：用左偏树实现合并、删除最小。写出merge 的右链递归与d值维护。</p>
-<p class="list-item">2.（简单）洛谷P5491 【模板】二次剩余：解x2 ≡N (mod p)。用Tonelli–Shanks，说明p mod 4 = 3的简化。</p>
-<p class="list-item">3.（困难）自拟：二项堆的merge 如何对应二进制加法？说明extract-min 后孩子链反转的代价。</p>
-<p class="list-item">4.（简单）自拟：证明左偏树右链长度O(log n)，并说明为什么合并递归深度不超过右链长度。</p>
-<p class="list-item">5.（困难）自拟：一般图支配集、独立集、覆盖集为什么NP-hard？树/二分图上分别有哪些多项式算法？</p>
-<p class="list-item">6.（中等）自拟：二次同余式ax2 + bx + c ≡0 (mod pk) 如何化为x2 ≡d？讨论p = 2 的特殊处理。</p>
+<p class="para">以下 6 题为 OJ 题或编者自拟，难度为编者估计，顺序故意打乱；OJ 题只概述考点，细节以原题面为准。</p>
+<p class="list-item">1.（中等）洛谷 P3377 【模板】可并堆 1：用左偏树实现合并、删除最小。写出 merge 的右链递归与 \(d\)值维护。</p>
+<p class="list-item">2.（简单）洛谷 P5491 【模板】二次剩余：解 \(x^{2}\equiv N(\mathrm{mod}p)\)。用 Tonelli–Shanks，说明 \(p\mathrm{mod} 4=3\)的简化。</p>
+<p class="list-item">3.（困难）自拟：二项堆的 merge 如何对应二进制加法？说明 extract-min 后孩子链反转的代价。</p>
+<p class="list-item">4.（简单）自拟：证明左偏树右链长度 \(O(\mathrm{log} n)\)，并说明为什么合并递归深度不超过右链长度。</p>
+<p class="list-item">5.（困难）自拟：一般图支配集、独立集、覆盖集为什么 NP-hard？树/二分图上分别有哪些多项式算法？</p>
+<p class="list-item">6.（中等）自拟：二次同余式 \(ax^{2}+ bx + c \equiv 0(\mathrm{mod}p^{k})\)如何化为 \(x^{2}\equiv d\)？讨论 \(p = 2\) 的特殊处理。</p>
 </div>
   </div>
   </div>

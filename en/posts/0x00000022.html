@@ -28,171 +28,108 @@
 <p class="note"><a href="../../en/columns.html">← Back to columns</a> · Informatics Column · <code>0x00000022</code> · 2027-01-01</p>
 <h2>第31章 斜率优化和其他技巧</h2>
 <div class="post-body col-informatics">
-<p class="lead">本章导引本章系统讲DP 优化：决策单调性、斜率优化、分治优化、带权二分、李超线段树、凸函数维护、Knuth 优化、SMAWK 与Garsia–Wachs。每个优化都对应一个朴素转移的结构。</p>
-<p class="para">第25 章用单调队列处理了“窗口最值”型的转移。当转移式中的决策项含与i 相乘的因子，不再是独立常数时，窗口最值不再适用，需要用凸壳维护。本章讨论四个层次：四边形不等式与决策单调性、斜率优化、分治优化、带权二分。它们处理的是同一类式子</p>
-<div class="formula-block">
-<p class="formula-line">fi = min</p>
-<p class="formula-line">j&lt;i {fj + w(j, i)}(31.1)</p>
-</div>
-<p class="para">区别只在于w 的结构假设强弱不同。</p>
+<p class="lead">本章导引本章系统讲 DP 优化：决策单调性、斜率优化、分治优化、带权二分、李超线段树、凸函数维护、Knuth 优化、SMAWK 与 Garsia–Wachs。每个优化都对应一个朴素转移的结构。</p>
+<p class="para">第 25 章用单调队列处理了“窗口最值”型的转移。当转移式中的决策项含与 i 相乘的因子，不再是独立常数时，窗口最值不再适用，需要用凸壳维护。本章讨论四个层次：四边形不等式与决策单调性、斜率优化、分治优化、带权二分。它们处理的是同一类式子</p>
+<div class="formula-block">\[ f_{i}=\mathrm{min}_{j<i}{f_{j}+ w(j, i)}\tag{31.1} \]</div>
+<p class="para">区别只在于 w 的结构假设强弱不同。</p>
 <h3 class="section-title">31.1 决策单调性</h3>
-<p class="para">定义31.1 设opt(i) 为使式(31.1) 取到最小值的下标j 中最小的一个。若opt 关于i 单调不减，则称该DP 具有决策单调性。</p>
-<p class="para">定理31.1（四边形不等式）若w 满足</p>
-<div class="formula-block">
-<p class="formula-line">w(a, c) + w(b, d) ≤w(a, d) + w(b, c),a ≤b ≤c ≤d,(31.2)</p>
-</div>
-<p class="para">且w 关于区间包含单调，则式(31.1) 的opt 单调不减。</p>
-<p class="para">证明设i&lt;i′，记j=opt(i)，j′=opt(i′)，反设j&gt;j′。由最优性，</p>
-<div class="formula-block">
-<p class="formula-line">fj + w(j, i) ≤f</p>
-<p class="formula-line">′j + w(j</p>
-<p class="formula-line">′, i),f</p>
-<p class="formula-line">′j + w(j</p>
-<p class="formula-line">′, i</p>
-<p class="formula-line">′) ≤fj + w(j, i</p>
-</div>
-<p class="para">′).</p>
+<p class="para">定义 31.1 设 opt(i)为使式(31.1)取到最小值的下标 j 中最小的一个。若 opt 关于 i 单调不减，则称该 DP 具有决策单调性。</p>
+<p class="para">定理 31.1（四边形不等式）若 w 满足</p>
+<div class="formula-block">\[ w(a, c) + w(b, d) \le w(a, d) + w(b, c),a \le b\le c\le d,\tag{31.2} \]</div>
+<p class="para">且 w 关于区间包含单调，则式(31.1)的 opt 单调不减。</p>
+<p class="para">证明设 i&lt;i\('\)，记 j=opt(i)，j\(^{'}\mathrm{=opt(i}^{'})\)，反设 j&gt;j\('\)。由最优性，</p>
+<div class="formula-block">\[ f_{j}+ w(j, i) \le f_{j}^{'}+ w(j^{'}, i),f_{j}^{'}+ w(j^{'}, i^{'}) \le f_{j}+ w(j, i^{'}). \]</div>
 <p class="para">两式相加并整理，得</p>
-<div class="formula-block">
-<p class="formula-line">w(j, i) + w(j</p>
-<p class="formula-line">′, i</p>
-<p class="formula-line">′) ≤w(j</p>
-<p class="formula-line">′, i) + w(j, i</p>
-</div>
-<p class="para">′),这与式(31.2) 在j′&lt;j≤i&lt;i′ 时的结论方向相反，故两处不等号只能同时取等。由f +w(j, i) = f</p>
-<div class="formula-block">
-<p class="formula-line">′ +w(j</p>
-<p class="formula-line">′, i)</p>
-</div>
-<p class="para">可知j′ 也是i 的最优决策，与j 的最小性矛盾。□式(31.2) 的直观含义是“交叉的代价不小于包含的代价”。它的验证通常靠展开：设w(j,i)=g(i-j) 且g为凸函数，则式(31.2) 成立。这一条给出了最常用的判据：凸的距离函数满足四边形不等式。</p>
-<p class="para">单调性与凸性的导数判据。先回顾单调性的来源。设f 在[a, b] 上连续、在(a, b) 内可导。任取x1 &lt; x2，由拉格朗日中值定理，存在ξ ∈(x1, x2)，使f(x2) −f(x1) = f ′(ξ)(x2 −x1).</p>
-<p class="para">因此f ′(x) ≥0 时f 单调不减；若等号只在有限多个点处成立，则任意非退化区间内都有f ′ &gt; 0 的点，函数严格递增。f ′(x) ≤0 的情形同理。把闭区间换成其他区间，只要中值定理的条件在相应区间上成立，结论不变。</p>
-<p class="para">再以中点不等式定义曲线的凹凸。若对任意x1̸ = x2 恒有</p>
-<div class="formula-block">
-<p class="formula-line">f</p>
-<p class="formula-line">(x1 + x2</p>
-<p class="formula-line">2</p>
-</div>
-<p class="para">)</p>
-<div class="formula-block">
-<p class="formula-line">&lt; f(x1) + f(x2)</p>
-<p class="formula-line">2,</p>
-</div>
-<p class="para">则弧位于弦的下方，同济大学《高等数学》第八版上册[111] 将其称为向上凹的（凹弧）；不等号反向时称为向上凸的（凸弧）。在现代优化与OI 文献中，前者通常称为下凸函数或凸函数（convex），后者称为凹函数（concave）。两套命名的字面方向相反，后续判断以中点不等式、二阶导数或二阶差分的符号为准。</p>
-<p class="para">设f 在[a, b] 上连续，在(a, b) 内具有一阶和二阶导数。若f ′′(x) &gt; 0，则f ′ 严格递增。任取x1 &lt; x2，记</p>
-<div class="formula-block">
-<p class="formula-line">x0 = x1 + x2</p>
-<p class="formula-line">2,h = x2 −x1</p>
-<p class="formula-line">2,</p>
-</div>
-<p class="para">则x1 = x0 −h、x2 = x0 + h。分别在[x0, x0 + h] 和[x0 −h, x0] 上应用拉格朗日中值定理，存在0 &lt; θ1, θ2 &lt; 1，使</p>
-<div class="formula-block">
-<p class="formula-line">f(x0 + h) −f(x0) = f ′(x0 + θ1h)h,</p>
-<p class="formula-line">f(x0) −f(x0 −h) = f ′(x0 −θ2h)h.</p>
-</div>
-<p class="para">两式相减，得到f(x0 + h) + f(x0 −h) −2f(x0) =[f ′(x0 + θ1h) −f ′(x0 −θ2h)]h.</p>
-<p class="para">对f ′ 在区间[x0 −θ2h, x0 + θ1h] 上再应用一次拉格朗日中值定理。该区间长度为(θ1 + θ2)h，故存在x0 −θ2h &lt; ξ &lt; x0 + θ1h,使f(x0 + h) + f(x0 −h) −2f(x0) = f ′′(ξ)(θ1 + θ2)h2 &gt; 0.</p>
+<div class="formula-block">\[ w(j, i) + w(j^{'}, i^{'}) \le w(j^{'}, i) + w(j, i^{'}), \]</div>
+<p class="para">这与式(31.2) 在 j\(^{'}\mathrm{<j}\le \mathrm{i<i}^{'}\)时的结论方向相反，故两处不等号只能同时取等。由 \(f +w(j, i) = f^{''}\)</p>
+<div class="formula-block">\[ +w(j, i) \]</div>
+<p class="para">可知 j\('\)也是 i 的最优决策，与 j 的最小性矛盾。\(□\)</p>
+<p class="para">式(31.2)的直观含义是“交叉的代价不小于包含的代价”。它的验证通常靠展开：设 w(j,i)=g(i-j)且 g为凸函数，则式(31.2)成立。这一条给出了最常用的判据：凸的距离函数满足四边形不等式。</p>
+<p class="para">单调性与凸性的导数判据。先回顾单调性的来源。设 \(f\) 在\([a, b]\) 上连续、在\((a, b)\) 内可导。任取 \(x_{1}< x_{2}\)，由拉格朗日中值定理，存在\(\xi \in (x_{1}, x_{2})\)，使</p>
+<div class="formula-block">\[ f(x_{2}) -f(x_{1}) = f^{'}(\xi )(x_{2} -x_{1}). \]</div>
+<p class="para">因此 \(f^{'}(x) \ge 0\) 时 \(f\) 单调不减；若等号只在有限多个点处成立，则任意非退化区间内都有 \(f^{'}> 0\) 的点，函数严格递增。\(f^{'}(x) \le 0\) 的情形同理。把闭区间换成其他区间，只要中值定理的条件在相应区间上成立，结论不变。</p>
+<p class="para">再以中点不等式定义曲线的凹凸。若对任意 \(x_{1}̸= x_{2}\)恒有</p>
+<div class="formula-block">\[ f(\frac{x_{1} + x_{2}}{2})<\frac{f(x_{1}) + f(x_{2})}{2}, \]</div>
+<p class="para">则弧位于弦的下方，同济大学《高等数学》第八版上册[111]将其称为向上凹的（凹弧）；不等号反向时称为向上凸的（凸弧）。在现代优化与 OI 文献中，前者通常称为下凸函数或凸函数（convex），后者称为凹函数（concave）。两套命名的字面方向相反，后续判断以中点不等式、二阶导数或二阶差分的符号为准。</p>
+<p class="para">设 \(f\) 在\([a, b]\)上连续，在\((a, b)\)内具有一阶和二阶导数。若 \(f^{''}(x) > 0\)，则 \(f^{'}\)严格递增。任取 \(x_{1}< x_{2}\)，记</p>
+<div class="formula-block">\[ x_{0}=\frac{x_{1} + x_{2}}{2},h =\frac{x_{2} -x_{1}}{2}, \]</div>
+<p class="para">则 \(x_{1}=x_{0}-h\)、\(x_{2}=x_{0}+ h\)。分别在\([x_{0}, x_{0}+ h]\)和\([x_{0}-h, x_{0}]\)上应用拉格朗日中值定理，存在\(0 < \theta _{1}, \theta _{2}< 1\)，使</p>
+<div class="formula-block">\[ \begin{gathered}f(x_{0} + h) -f(x_{0}) = f^{'}(x_{0} + \theta _{1}h)h, \\ f(x_{0}) -f(x_{0} -h) = f^{'}(x_{0} -\theta _{2}h)h.\end{gathered} \]</div>
+<p class="para">两式相减，得到</p>
+<div class="formula-block">\[ f(x_{0} + h) + f(x_{0} -h) -2f(x_{0}) =[f^{'}(x_{0} + \theta _{1}h) -f^{'}(x_{0} -\theta _{2}h)]h. \]</div>
+<p class="para">对 \(f^{'}\)在区间\([x_{0} -\theta _{2}h, x_{0} + \theta _{1}h]\)上再应用一次拉格朗日中值定理。该区间长度为\((\theta _{1} + \theta _{2})h\)，故存在</p>
+<div class="formula-block">\[ x_{0} -\theta _{2}h < \xi < x_{0} + \theta _{1}h, \]</div>
+<p class="para">使</p>
+<div class="formula-block">\[ f(x_{0} + h) + f(x_{0} -h) -2f(x_{0}) = f^{''}(\xi )(\theta _{1} + \theta _{2})h^{2}> 0. \]</div>
 <p class="para">于是</p>
-<div class="formula-block">
-<p class="formula-line">f(x1) + f(x2)</p>
-<p class="formula-line">2&gt; f</p>
-<p class="formula-line">(x1 + x2</p>
-<p class="formula-line">2</p>
-</div>
-<p class="para">).</p>
-<p class="para">f ′′(x) &lt; 0 时不等号反向；f ′′(x) ≥0 且零点不包含区间时得到非严格的下凸性。若f ′′ 在某点两侧异号，则该点是曲线的拐点。拐点的候选点只有f ′′ = 0 的实根和f ′′ 不存在的点，且必须检查两侧符号；f ′′(x0) = 0 本身不能推出拐点。例如x4 在0 处二阶导数为零，但两侧均下凸，(0, 0) 不是拐点。</p>
-<p class="para">离散序列以相邻差分代替二阶导数。记dk = F(k) −F(k −1).</p>
-<p class="para">dk+1 ≥dk 等价于</p>
-<div class="formula-block">
-<p class="formula-line">F(k + 1) −2F(k) + F(k −1) ≥0,</p>
-</div>
+<div class="formula-block">\[ \frac{f(x_{1}) + f(x_{2})}{2}> f(\frac{x_{1} + x_{2}}{2}). \]</div>
+<p class="para">\(f^{''}(x)<0\) 时不等号反向；\(f^{''}(x)\ge 0\) 且零点不包含区间时得到非严格的下凸性。若 \(f^{''}\)在某点两侧异号，则该点是曲线的拐点。拐点的候选点只有 \(f^{''}=0\) 的实根和 \(f^{''}\)不存在的点，且必须检查两侧符号；\(f^{''}(x_{0}) = 0\) 本身不能推出拐点。例如 \(x^{4}\)在 \(0\) 处二阶导数为零，但两侧均下凸，\((0, 0)\)不是拐点。</p>
+<p class="para">离散序列以相邻差分代替二阶导数。记</p>
+<div class="formula-block">\[ d_{k}= F(k) -F(k -1). \]</div>
+<p class="para">\(d_{k+1}\ge d_{k}\)等价于</p>
+<div class="formula-block">\[ F(k + 1) -2F(k) + F(k -1) \ge 0, \]</div>
 <p class="para">即离散凸性。后文带权二分中的支撑直线与凸包性质，都以这一条件为前提。</p>
-<p class="para">对于w(j, i) = g(i −j)，若g 连续可导且g′ 单调不减，则g 下凸。设a ≤b ≤c ≤d。区间[c −a, d −a]是区间[c −b, d −b] 向右平移b −a 后的等长区间，因此</p>
-<div class="formula-block">
-<p class="formula-line">g(d −a) −g(c −a) =</p>
-<p class="formula-line">∫ d−a</p>
-<p class="formula-line">c−a</p>
-<p class="formula-line">g′(t) dt ≥</p>
-<p class="formula-line">∫ d−b</p>
-<p class="formula-line">c−b</p>
-<p class="formula-line">g′(t) dt = g(d −b) −g(c −b).</p>
-</div>
+<p class="para">对于 \(w(j, i) = g(i -j)\)，若 \(g\) 连续可导且 \(g^{'}\)单调不减，则 \(g\) 下凸。设 \(a \le b \le c \le d\)。区间\([c -a, d -a]\)是区间\([c -b, d -b]\)向右平移 \(b -a\) 后的等长区间，因此</p>
+<div class="formula-block">\[ g(d -a) -g(c -a) =\int _{c-a}^{d-a}g^{'}(t) dt \ge \int _{c-b}^{d-b}g^{'}(t) dt = g(d -b) -g(c -b). \]</div>
 <p class="para">整理得</p>
-<div class="formula-block">
-<p class="formula-line">g(c −a) + g(d −b) ≤g(d −a) + g(c −b),</p>
-</div>
+<div class="formula-block">\[ g(c -a) + g(d -b) \le g(d -a) + g(c -b), \]</div>
 <p class="para">即</p>
-<div class="formula-block">
-<p class="formula-line">w(a, c) + w(b, d) ≤w(a, d) + w(b, c).</p>
-</div>
-<p class="para">该不等式与式(31.2) 一致。g(x) = x2 以及g(x) = |x|p（p ≥1）均满足这一条件；在x = 0 处不可导的情形可由次梯度或分段导数的单调性处理，结论不变。</p>
-<p class="commentary">讲解决策单调性是“最优决策点随区间扩大单调移动”。满足四边形不等式时，可以把枚举范围缩小到opt 的相邻区间，总复杂度O(n2)。用之前先小数据验证opt 单调，不应硬套。</p>
+<div class="formula-block">\[ w(a, c) + w(b, d) \le w(a, d) + w(b, c). \]</div>
+<p class="para">该不等式与式(31.2)一致。\(g(x)=x^{2}\)以及 \(g(x)=|x|^{p}\)（\(p\ge 1\)）均满足这一条件；在 \(x=0\) 处不可导的情形可由次梯度或分段导数的单调性处理，结论不变。</p>
+<p class="commentary">讲解决策单调性是“最优决策点随区间扩大单调移动”。满足四边形不等式时，可以把枚举范围缩小到opt 的相邻区间，总复杂度 O(\(n^{2})\)。用之前先小数据验证 opt 单调，不应硬套。</p>
 <p class="para">动态规划常见优化手段的整理见国家集训队论文《DP 的一些优化技巧》[57]。</p>
 <h3 class="section-title">31.2 斜率优化</h3>
-<p class="example">例31.1 给定n 个数a1,⋯,an（可正可负），把它分成若干段，每段的和为s，代价为s2+c，求最小总代价。</p>
-<p class="para">设前缀和Si，fi 表示前i 个数的最小代价，则</p>
-<div class="formula-block">
-<p class="formula-line">fi = min</p>
-<p class="formula-line">j&lt;i {fj + (Si −Sj)2 + c}(31.3)</p>
-</div>
+<p class="example">例 31.1 给定 n 个数 \(a_{1},\)⋯,\(a_{n}\)（可正可负），把它分成若干段，每段的和为 s，代价为 \(s^{2}\mathrm{+c}\)，求最小总代价。</p>
+<p class="para">设前缀和 \(S_{i}\)，\(f_{i}\)表示前 i 个数的最小代价，则</p>
+<div class="formula-block">\[ f_{i}=\mathrm{min}_{j<i}{f_{j}+ (S_{i} -S_{j})^{2}+ c}\tag{31.3} \]</div>
 <p class="para">把平方展开：</p>
-<div class="formula-block">
-<p class="formula-line">fi = S2</p>
-<p class="formula-line">i + c + min</p>
-<p class="formula-line">j&lt;i {(fj + S2</p>
-<p class="formula-line">j ) −2SiSj}(31.4)</p>
-</div>
-<p class="para">括号内的量是“点(Sj, fj+Sj2) 在斜率k=2Si 下的截距”：记Xj=Sj，Yj=fj+Sj2，则括号内为Yj-kXj。</p>
-<p class="para">求其最小值等价于在点集{(Xj,Yj)} 的下凸壳上找一条斜率为k 的切线。若Sj 随j 单调递增，则新点依次落在凸壳右侧，用单调栈即可维护；若Si 单调递增，则查询点也单调向右移动，用指针即可Θ(1) 摊还。</p>
-<p class="para">定理31.2 若Sj 与Si 均单调递增，则用单调栈维护下凸壳、用单调指针查询，可在Θ(n) 时间内求出全部fi。</p>
-<p class="para">证明每插入一个点，弹出栈顶直到凸性成立，每点至多入栈出栈一次，故维护的总代价为Θ(n)。查询时，若栈中第t 与第t+1 个点构成的斜率小于当前k，则第t 个点今后不可能再成为最优（因为k 单调不减），可永久删除，故指针总移动量为Θ(n)。□</p>
+<div class="formula-block">\[ f_{i}= S_{i}^{2}+ c +\mathrm{min}_{j<i}{(f_{j}+ S_{j}^{2}) -2S_{i}S_{j}}\tag{31.4} \]</div>
+<p class="para">括号内的量是“点(\(S_{j}, f_{j}+S_{j}^{2})\) 在斜率 k=2\(S_{i}\)下的截距”：记 \(X_{j}=S_{j}\)，\(Y_{j}=f_{j}+S_{j}^{2}\)，则括号内为 \(Y_{j}\mathrm{-k}X_{j}\)。求其最小值等价于在点集{(\(X_{j},Y_{j}\))}的下凸壳上找一条斜率为 k 的切线。若 \(S_{j}\)随 j 单调递增，则新点依次落在凸壳右侧，用单调栈即可维护；若 \(S_{i}\)单调递增，则查询点也单调向右移动，用指针即可\(\Theta (1)\)摊还。</p>
+<p class="para">定理 31.2 若 \(S_{j}\)与 \(S_{i}\)均单调递增，则用单调栈维护下凸壳、用单调指针查询，可在\(\Theta \mathrm{(n)}\)时间内求出全部 \(f_{i}\)。</p>
+<p class="para">证明每插入一个点，弹出栈顶直到凸性成立，每点至多入栈出栈一次，故维护的总代价为\(\Theta \mathrm{(n)}\)。查询时，若栈中第 t 与第 t+1 个点构成的斜率小于当前 k，则第 t 个点今后不可能再成为最优（因为 k 单调不减），可永久删除，故指针总移动量为\(\Theta \mathrm{(n)}\)。\(□\)</p>
 <pre><code>int head = 0, tail = 0;
 q[0] = 0; dp[0] = 0;
 auto X = [&amp;](int i) { return S[i]; };
 auto Y = [&amp;](int i) { return dp[i] + S[i] * S[i]; };
 auto cross = [&amp;](int a, int b, int c) {
     return (__int128)(Y(b) - Y(a)) * (X(c) - X(b))
-        - (__int128)(Y(c) - Y(b)) * (X(b) - X(a));
+         - (__int128)(Y(c) - Y(b)) * (X(b) - X(a));
 };
 for (int i = 1; i &lt;= n; ++i) {
     while (head &lt; tail &amp;&amp;
-          (__int128)(Y(q[head+1]) - Y(q[head]))
-             &lt;= (__int128)2 * S[i] * (X(q[head+1]) - X(q[head])))
-       ++head;
+           (__int128)(Y(q[head+1]) - Y(q[head]))
+               &lt;= (__int128)2 * S[i] * (X(q[head+1]) - X(q[head])))
+        ++head;
     int j = q[head];
     dp[i] = dp[j] + (S[i]-S[j])*(S[i]-S[j]) + c;
     while (head &lt; tail &amp;&amp; cross(q[tail-1], q[tail], i) &gt;= 0)
-       --tail;
+        --tail;
     q[++tail] = i;
 }</code></pre>
-<p class="para">实现时有三个陷阱。第一，斜率比较必须交叉相乘，不能相除，否则精度与符号都会出问题。第二，Si 不单调时不能删点，必须二分查找，复杂度变为Θ(n log n)。第三，Sj 不单调时新点可能落在凸壳内部，必须用平衡树或李超树维护，复杂度Θ(n log n) 或Θ(n log2 n)。</p>
-<p class="commentary">讲解斜率优化把转移写成f[i]=min_j(f[j]+a[i]b[j]+c[j])+d[i]，把每个j 看成直线/点，维护下凸壳，查询斜率a[i]。要求a[i] 单调或二分查询。写的时候注意long long 和叉积符号。</p>
+<p class="para">实现时有三个陷阱。第一，斜率比较必须交叉相乘，不能相除，否则精度与符号都会出问题。第二，\(S_{i}\)不单调时不能删点，必须二分查找，复杂度变为\(\Theta (n\mathrm{log} n)\)。第三，\(S_{j}\)不单调时新点可能落在凸壳内部，必须用平衡树或李超树维护，复杂度\(\Theta (n\mathrm{log} n)\)或\(\Theta (n\mathrm{log}^{2}n)\)。</p>
+<p class="commentary">讲解斜率优化把转移写成 f[i]=min_j(f[j]+a[i]b[j]+c[j])+d[i]，把每个 j 看成直线/点，维护下凸壳，查询斜率 a[i]。要求 a[i]单调或二分查询。写的时候注意 long long 和叉积符号。</p>
 <p class="para">凸完全单调性的判定与加强见国家集训队论文《凸完全单调性的加强与应用》[58]。</p>
 <h3 class="section-title">31.3 分治优化</h3>
-<p class="para">当opt 单调但w 无法写成式(31.4) 的形式时，可以用分治求转移。设当前要计算fl,⋯,fr，已知它们的决策落在[L,R] 内。取中点mid，暴力枚举[L,R] 求出opt(mid)，再递归计算左右两半，决策范围分别收窄为[L,opt(mid)] 与[opt(mid),R]。</p>
-<p class="para">定理31.3 若opt 单调，分治法的总枚举量为Θ(n log n)。</p>
-<p class="para">证明每一层递归中，各段的决策区间互不重叠（相邻段只在端点处共享一个位置），故单层总枚举量为Θ(n)；递归深度为Θ(log n)。□分治优化的前提是“opt 单调”，不是“w 可分离”。因此它比分治斜率优化适用面更广，代价是多一个log。</p>
-<p class="commentary">讲解分治优化适用于“每个i 的决策点单调”的1D/1D DP：递归计算[l,r]，枚举mid 的决策点，再分治左右。复杂度O(n log n) 或O(n log n* 转移代价)。要求决策点单调，不要求四边形不等式。</p>
+<p class="para">当 opt 单调但 w 无法写成式(31.4)的形式时，可以用分治求转移。设当前要计算 \(f_{l},\)⋯,\(f_{r}\)，已知它们的决策落在[L,R]内。取中点 mid，暴力枚举[L,R]求出 opt(mid)，再递归计算左右两半，决策范围分别收窄为[L,opt(mid)]与[opt(mid),R]。</p>
+<p class="para">定理 31.3 若 opt 单调，分治法的总枚举量为\(\Theta (n\mathrm{log} n)\)。</p>
+<p class="para">证明每一层递归中，各段的决策区间互不重叠（相邻段只在端点处共享一个位置），故单层总枚举量为\(\Theta \mathrm{(n)}\)；递归深度为\(\Theta \mathrm{(log}\mathrm{n)}\)。\(□\)</p>
+<p class="para">分治优化的前提是“opt 单调”，不是“w 可分离”。因此它比分治斜率优化适用面更广，代价是多一个log。</p>
+<p class="commentary">讲解分治优化适用于“每个 i 的决策点单调”的 1D/1D DP：递归计算[l,r]，枚举 mid 的决策点，再分治左右。复杂度 \(O(n\mathrm{log} n)\)或 O(n log n*转移代价)。要求决策点单调，不要求四边形不等式。</p>
 <h3 class="section-title">31.4 带权二分</h3>
-<p class="example">例31.2 把序列分成恰好k 段，最小化各段代价之和。若k 较大而“不限段数”的最优化容易求出，可以用带权二分。</p>
-<p class="para">给每段附加惩罚λ，求“不限段数”的最优值与段数cnt(λ)。随着λ 增大，cnt 单调不增。二分λ 使cnt(λ)=k，则答案为f(λ)-kλ。</p>
-<p class="para">定理31.4 设F(k) 为恰好分成k 段的最优值。若F 离散凸，即F(k+1)-F(k) 关于k 单调不减，则对任意k 都存在λ，使</p>
-<div class="formula-block">
-<p class="formula-line">g(λ) −kλ = F(k),g(λ) = min</p>
-<p class="formula-line">1≤t≤n{F(t) + λt}(31.5)</p>
-</div>
-<p class="para">证明凸性保证点(k,F(k)) 位于下凸包上，故存在过该点的支撑直线y=-λx+β，使F(t)≥-λt+β 对一切t 成立，且在t=k 处取等号。于是g(λ) = mint{F(t) + λt} =β，从而g(λ)-kλ=β-kλ=F(k)。□带权二分的失效条件是“原问题关于段数不凸”。此时cnt(λ) 会跳过k，二分的最后一步得到的段数不等于k，答案偏小。判断方法是对小规模数据枚举全部k 的最优值，检查其差分是否单调。</p>
-<p class="commentary">讲解带权二分（WQS 二分）用于“恰好选k 个”的优化问题：给每选一个加一个权值λ，去掉数量限制做DP，根据选的数量调整λ。要求答案关于k 是凸的。实现时注意整数二分和答案还原。</p>
+<p class="example">例 31.2 把序列分成恰好 k 段，最小化各段代价之和。若 k 较大而“不限段数”的最优化容易求出，可以用带权二分。</p>
+<p class="para">给每段附加惩罚\(\lambda \)，求“不限段数”的最优值与段数 cnt(\(\lambda )\)。随着\(\lambda \) 增大，cnt 单调不增。二分\(\lambda \) 使cnt(\(\lambda \mathrm{)=k}\)，则答案为 f(\(\lambda \mathrm{)-k}\lambda \)。</p>
+<p class="para">定理 31.4 设 F(k)为恰好分成 k 段的最优值。若 F 离散凸，即 F(k+1)-F(k)关于 k 单调不减，则对任意 k 都存在\(\lambda \)，使</p>
+<div class="formula-block">\[ g(\lambda ) -k\lambda  = F(k),g(\lambda ) =\mathrm{min}_{1\le t\le n}{F(t) + \lambda t}\tag{31.5} \]</div>
+<p class="para">证明凸性保证点(k,F(k))位于下凸包上，故存在过该点的支撑直线 y=-\(\lambda \mathrm{x+}\beta \)，使 F(t)\(\ge -\lambda \mathrm{t+}\beta \) 对一切t 成立，且在 t=k 处取等号。于是 \(g(\lambda ) =\mathrm{min}_{t}{F(t) + \lambda t} =\)</p>
+<p class="para">\(\beta \)，从而 g(\(\lambda \mathrm{)-k}\lambda =\beta \mathrm{-k}\lambda \mathrm{=F(k)}\)。\(□\)</p>
+<p class="para">带权二分的失效条件是“原问题关于段数不凸”。此时 cnt(\(\lambda )\)会跳过 k，二分的最后一步得到的段数不等于 k，答案偏小。判断方法是对小规模数据枚举全部 k 的最优值，检查其差分是否单调。</p>
+<p class="commentary">讲解带权二分（WQS 二分）用于“恰好选 k 个”的优化问题：给每选一个加一个权值\(\lambda \)，去掉数量限制做 DP，根据选的数量调整\(\lambda \)。要求答案关于 k 是凸的。实现时注意整数二分和答案还原。</p>
 <h3 class="section-title">31.5 李超线段树</h3>
 <p class="para">斜率优化把查询压缩到凸壳上的二分，前提是插入与查询的顺序单调。若插入与查询任意交错，凸壳无法维护，需要换一种结构：不维护凸壳，直接把直线放进线段树。</p>
-<p class="para">问题形态：维护直线集合L，支持插入一条直线y=kx+b，以及询问集合中全部直线在给定横坐标x0 处的最小值，其中x 取自整数区间[1,N]。</p>
-<p class="para">做法是对区间建立线段树，每个结点保存一条主导直线。把直线g 插入以[l,r] 为区间的结点时，设该结点当前直线为f，令m=⌊(l+r)/2⌋：</p>
-<p class="list-item">1. 若g(m)&lt;f(m)，交换g 与f，使f 在中点处更优；</p>
-<p class="list-item">2. 此时g 只可能在[l,m] 或[m+1,r] 的一侧优于f，比较g(l)&lt;f(l) 决定递归左侧还是右侧；两侧都不优则丢弃g。</p>
-<p class="para">查询x0 时，沿根到叶的路径取全部结点直线在x0 处的最小值。</p>
-<p class="para">定理31.5 上述插入与查询返回的值等于全部已插入直线在x0 处的最小值。</p>
-<p class="para">证明只需证明任一被插入的直线l 在任一点x0 处都被查询路径上某条直线控制，即路径最小值不大于l(x0)。插入l 时，若它在某结点被交换下来，则它与该结点直线的比较在中点m 处不利，此后只可能在一侧占优，递归进入这一侧；被丢弃的一侧由该结点直线完全支配。沿递归路径归纳，l 在某层被保留或被支配侧覆盖，而查询路径必经该层结点。□复杂度：全局插入Θ(log N)，限定区间的插入Θ(log2 N)，查询Θ(log N)，空间Θ(N)。与凸壳相比，李超树不要求任何单调性，代价是多一个log。</p>
-<p class="para">实现时用整数判别式代替浮点：g(m)&lt;f(m) 等价于(kg-kf)m+(bg-bf)&lt;0。</p>
+<p class="para">问题形态：维护直线集合 L，支持插入一条直线 y=kx+b，以及询问集合中全部直线在给定横坐标 \(x_{0}\)处的最小值，其中 x 取自整数区间[1,N]。</p>
+<p class="para">做法是对区间建立线段树，每个结点保存一条主导直线。把直线 g 插入以[l,r]为区间的结点时，设该结点当前直线为 f，令 m=\(\lfloor \mathrm{(l+r)/2}\rfloor \)：</p>
+<p class="list-item">1.若 g(m)&lt;f(m)，交换 g 与 f，使 f 在中点处更优；</p>
+<p class="list-item">2.此时 g 只可能在[l,m]或[m+1,r]的一侧优于 f，比较 g(l)&lt;f(l)决定递归左侧还是右侧；两侧都不优则丢弃 g。查询 \(x_{0}\)时，沿根到叶的路径取全部结点直线在 \(x_{0}\)处的最小值。定理 31.5 上述插入与查询返回的值等于全部已插入直线在 \(x_{0}\)处的最小值。证明只需证明任一被插入的直线 l 在任一点 \(x_{0}\)处都被查询路径上某条直线控制，即路径最小值不大于l(\(x_{0})\)。插入 l 时，若它在某结点被交换下来，则它与该结点直线的比较在中点 m 处不利，此后只可能在一侧占优，递归进入这一侧；被丢弃的一侧由该结点直线完全支配。沿递归路径归纳，l 在某层被保留或被支配侧覆盖，而查询路径必经该层结点。\(□\)复杂度：全局插入\(\Theta (\mathrm{log} N)\)，限定区间的插入\(\Theta (\mathrm{log}^{2}N)\)，查询\(\Theta (\mathrm{log} N)\)，空间\(\Theta \mathrm{(N)}\)。与凸壳相比，李超树不要求任何单调性，代价是多一个 log。实现时用整数判别式代替浮点：g(m)&lt;f(m)等价于(\(k_{g}-k_{f}\mathrm{)m+(}b_{g}-b_{f})<0\)。</p>
 <pre><code>void add(int p, int l, int r, Line g) {
     int m = (l + r) &gt;&gt; 1;
     if (g(m) &lt; t[p](m)) swap(g, t[p]);
@@ -200,120 +137,95 @@ for (int i = 1; i &lt;= n; ++i) {
     if (g(l) &lt; t[p](l)) add(p &lt;&lt; 1, l, m, g);
     else if (g(r) &lt; t[p](r)) add(p &lt;&lt; 1 | 1, m + 1, r, g);
 }</code></pre>
-<p class="commentary">讲解李超线段树维护1一堆直线，支持插入直线和查询某个x 的最大/最小值。它适合转移是“一堆一次函数取最值”的DP。插入时比较中点值，递归到占优的一侧；查询沿根到叶取最值。</p>
+<p class="commentary">讲解李超线段树维护1一堆直线，支持插入直线和查询某个 x 的最大/最小值。它适合转移是“一堆一次函数取最值”的 DP。插入时比较中点值，递归到占优的一侧；查询沿根到叶取最值。</p>
 <h3 class="section-title">31.6 凸函数的维护</h3>
-<p class="para">有一类转移不写成“取最小值”，而写成“在凸函数上叠加绝对值”。这类问题不需要枚举决策，只需维护函数的形状。设F 为凸的分段线性函数，斜率为整数，记L 为大根堆、R 为小根堆，满足max L≤min R且|L|=|R| 或|L|=|R|+1。F 的最小值点集为区间[max L,min R]。</p>
-<p class="para">加入|x-a| 时按a 的位置更新：</p>
-<p class="list-item">1. 若a&lt;max L，把max L 从L 移入R，把a 压入L，最小值增加max L-a；</p>
-<p class="list-item">2. 若a&gt;min R，把min R 从R 移入L，把a 压入R，最小值增加a-min R；</p>
-<p class="list-item">3. 否则a 落在最小值区间内，把a 压入任一保持大小关系的堆，最小值不变。</p>
-<p class="para">定理31.6 按上述规则更新后，F+|x-a| 的最小值等于原最小值加上第1、2 条给出的增量，最小值点集等于更新后两堆的[max L,min R]。</p>
-<p class="para">证明F 凸，故其次梯度单调不减。F+|x-a| 的次梯度在x&lt;a 时为F′-1，在x&gt;a 时为F′+1。若a 小于最小值点，则最小值点左移，左移的落点是F′ 由0 变负的转折点，即原max L；新的最小值等于原值加F在该点处的下降量max L-a。第2 条对称。若a 落在最小值区间内，sgn 项在区间内为零，最小值与最小值点集均不变，只需把a 并入以保持区间表示。□复杂度Θ(n log n)。</p>
-<p class="example">例31.3 给定a1,⋯,an，求不下降序列b1 ≤· · · ≤bn 使∑|ai-bi| 最小。</p>
-<p class="para">按i 递增处理，维护L。对每个ai：先把ai 压入L；若max L&gt;ai，则答案增加max L-ai，弹出max L 并把ai 再压入L。第一条保证bi ≥ai 时无代价；第二条处理“当前ai 低于已确定的最小值点”的情形，抬高前缀并把代价计入。整体复杂度Θ(n log n)。这一写法与式(31.3) 的斜率优化是同一件事的两种表述：</p>
-<p class="para">前者维护函数，后者维护点集。</p>
-<p class="commentary">讲解凸函数维护常用于斜率优化/凸包：插入点、查询切线、合并凸包。可以用单调栈、平衡树或李超树。关键是保持凸性，删除/插入时正确弹点。</p>
-<p class="para">李超，该线段树由其提出，用于维护一组一次函数在各横坐标上的最值。</p>
-<h3 class="section-title">31.7 区间动态规划的Knuth 优化</h3>
-<p class="para">区间DP 的一般形态是</p>
-<div class="formula-block">
-<p class="formula-line">fi,j = min</p>
-<p class="formula-line">i≤k&lt;j{fi,k + fk+1,j} + w(i, j)(31.6)</p>
-</div>
-<p class="para">朴素计算为Θ(n3)。当w 满足四边形不等式(31.2) 且关于区间包含单调时，决策点有更强的单调性。</p>
-<p class="para">定理31.7（Knuth）在上述条件下，记opt(i,j) 为使式(31.6) 取到最小的k，则</p>
-<div class="formula-block">
-<p class="formula-line">opt(i, j −1) ≤opt(i, j) ≤opt(i + 1, j),(31.7)</p>
-</div>
-<p class="para">且按区间长度递增计算时，总枚举量为Θ(n2)。</p>
-<p class="para">证明第一个不等式即定理31.1 在固定左端点、右端点递增时的形式；第二个不等式对偶，把区间反转即化为前者。计数：固定长度L，第i 个区间的枚举量为opt(i+1,i+L)-opt(i,i+L-1)+1，对i 求和后各项依次相消，剩下opt(n-L+2,n)-opt(1,L)+(n-L+1)≤n。共n 个长度，故总量为Θ(n2)。□实现时把式(31.7) 的两个端点作为枚举区间：</p>
+<p class="para">有一类转移不写成“取最小值”，而写成“在凸函数上叠加绝对值”。这类问题不需要枚举决策，只需维护函数的形状。设 F 为凸的分段线性函数，斜率为整数，记 L 为大根堆、R 为小根堆，满足 max L\(\le \mathrm{min}\mathrm{R}\)且|L|=|R|或|L|=|R|+1。F 的最小值点集为区间[max L,min R]。</p>
+<p class="para">加入|x-a|时按 a 的位置更新：</p>
+<p class="list-item">1.若 a&lt;max L，把 max L 从 L 移入 R，把 a 压入 L，最小值增加 max L-a；</p>
+<p class="list-item">2.若 a&gt;min R，把 min R 从 R 移入 L，把 a 压入 R，最小值增加 a-min R；</p>
+<p class="list-item">3.否则 a 落在最小值区间内，把 a 压入任一保持大小关系的堆，最小值不变。定理 31.6 按上述规则更新后，F+|x-a|的最小值等于原最小值加上第 1、2 条给出的增量，最小值点集等于更新后两堆的[max L,min R]。证明 F 凸，故其次梯度单调不减。F+|x-a|的次梯度在 x&lt;a 时为 F\(^{'}-1\)，在 x&gt;a 时为 F\(^{'}+1\)。若 a 小于最小值点，则最小值点左移，左移的落点是 F\('\)由 0 变负的转折点，即原 max L；新的最小值等于原值加 F在该点处的下降量 max L-a。第 2 条对称。若 a 落在最小值区间内，sgn 项在区间内为零，最小值与最小值点集均不变，只需把 a 并入以保持区间表示。\(□\)复杂度\(\Theta (n\mathrm{log} n)\)。例 31.3 给定 \(a_{1},\)⋯,\(a_{n}\)，求不下降序列 \(b_{1}\le \cdot  \cdot  \cdot  \le b_{n}\)使\(\sum \)|\(a_{i}-b_{i}\)|最小。</p>
+<p class="para">按 i 递增处理，维护 L。对每个 \(a_{i}\)：先把 \(a_{i}\)压入 L；若 max L&gt;\(a_{i}\)，则答案增加 max L-\(a_{i}\)，弹出 max L 并把 \(a_{i}\)再压入 L。第一条保证 \(b_{i}\ge a_{i}\)时无代价；第二条处理“当前 \(a_{i}\)低于已确定的最小值点”的情形，抬高前缀并把代价计入。整体复杂度\(\Theta (n\mathrm{log} n)\)。这一写法与式(31.3)的斜率优化是同一件事的两种表述：前者维护函数，后者维护点集。</p>
+<p class="commentary">讲解凸函数维护常用于斜率优化/凸包：插入点、查询切线、合并凸包。可以用单调栈、平衡树或李超树。关键是保持凸性，删除/插入时正确弹点。1李超，该线段树由其提出，用于维护一组一次函数在各横坐标上的最值。</p>
+<h3 class="section-title">31.7 区间动态规划的 Knuth 优化</h3>
+<p class="para">区间 DP 的一般形态是</p>
+<div class="formula-block">\[ f_{i,j}=\mathrm{min}_{i\le k<j}{f_{i,k} + f_{k+1,j}} + w(i, j)\tag{31.6} \]</div>
+<p class="para">朴素计算为\(\Theta (n^{3})\)。当 w 满足四边形不等式(31.2)且关于区间包含单调时，决策点有更强的单调性。</p>
+<p class="para">定理 31.7（Knuth）在上述条件下，记 opt(i,j)为使式(31.6)取到最小的 k，则</p>
+<div class="formula-block">\[ opt(i, j -1) \le opt(i, j) \le opt(i + 1, j),\tag{31.7} \]</div>
+<p class="para">且按区间长度递增计算时，总枚举量为\(\Theta (n^{2})\)。</p>
+<p class="para">证明第一个不等式即定理 31.1 在固定左端点、右端点递增时的形式；第二个不等式对偶，把区间反转即化为前者。计数：固定长度 L，第 i 个区间的枚举量为 opt(i+1,i+L)-opt(i,i+L-1)+1，对 i 求和后各项依次相消，剩下 opt(n-L+2,n)-opt(1,L)+(n-L+1)\(\le \mathrm{n}\)。共 n 个长度，故总量为\(\Theta (n^{2})\)。\(□\)</p>
+<p class="para">实现时把式(31.7)的两个端点作为枚举区间：</p>
 <pre><code>for (int len = 2; len &lt;= n; ++len)
   for (int i = 1, j = i + len - 1; j &lt;= n; ++i, ++j) {
     int lo = opt[i][j-1], hi = min(opt[i+1][j], j-1);
     for (int k = lo; k &lt;= hi; ++k) { /* 转移*/ }
   }</code></pre>
-<p class="para">初值取opt(i,i)=i。应用条件是w 满足四边形不等式且关于区间包含单调：石子合并的w 为区间和，四边形不等式恒成立（两边相等），而区间包含单调等价于所有at ≥0；最优二叉搜索树的w 为概率和，两者都成立。若at 允许为负，区间包含单调性失效，式(31.2) 的优化不成立（见习题）。</p>
-<p class="commentary">讲解Knuth 优化适用2于满足四边形不等式和区间包含单调的区间DP，把枚举范围缩到opt[i][j-1]..opt[i+1][j]，总O(n2)。石子合并（非负权）是典型；含负数时可能失效。</p>
-<h3 class="section-title">31.8 全单调矩阵与SMAWK 算法</h3>
-<p class="para">定义31.2 设A 为n×m 实矩阵。若对一切i&lt;i′、j&lt;j′ 都有</p>
-<div class="formula-block">
-<p class="formula-line">Ai,j + Ai′,j′ ≤Ai,j′ + Ai′,j,(31.8)</p>
-</div>
-<p class="para">则称A 为全单调矩阵（Monge 阵3）。</p>
-<p class="para">引理31.1 全单调矩阵每行的最左最小元所在列关于行单调不减。</p>
-<p class="para">证明设i&lt;i′，j 与j′ 分别为第i、i′ 行的最左最小元所在列，反设j′&lt;j。因j 是第i 行最左最小元，故Ai,j &lt; Ai,j′。在式(31.8) 中取列j′&lt;j，得</p>
-<div class="formula-block">
-<p class="formula-line">Ai,j′ + Ai′,j ≤Ai,j + Ai′,j′,</p>
-</div>
-<p class="para">移项得Ai′,j −Ai′,j′ ≤Ai,j −Ai,j′ &lt; 0，即第i′ 行中j 严格优于j′，与j′ 是该行最小元矛盾。□定理31.8（SMAWK）全单调矩阵全部行的最小元可在Θ(n+m) 时间内求出。</p>
-<p class="para">证明（算法）先做列削减：逐列处理并维护候选行栈，若新列在栈顶行处的值优于栈次行，则栈顶行不可能再是最左最小元，弹出；处理完所有列后剩余的列数不超过行数。再对偶数行递归求最小元，相邻两个偶数行的结果把奇数行的最左最小元限制在对应的列区间内，逐行扫描该区间即可。对偶数行递归求最小元，得到的位置把奇数行的候选限制在相邻两个偶数行结果之间，逐行扫描即可。</p>
-<p class="para">Donald E. Knuth，美国计算机科学家，该区间DP 优化由其最优二叉搜索树工作导出。</p>
-<p class="para">Gaspard Monge，法国数学家，Monge 阵（全单调矩阵）以其姓氏命名。</p>
-<p class="para">复杂度：削减每步至少删除一列，删除总数不超过m；奇数行的扫描区间互不重叠，总长不超过剩余列数。故总代价Θ(n+m)。若削减阶段用二分定位交叉行，实现更简单，代价为Θ((n+m)log n)。</p>
-<p class="para">用途在于把决策单调性DP 的每层从Θ(n log n) 降到Θ(n)：若第i 行的代价Ai,j=fj+w(j,i) 关于(i,j)满足式(31.8)，则每层转移是一次全单调矩阵的行最小元问题，邮局问题（23.8 节）的Θ(mn) 算法即由此得到。</p>
-<p class="commentary">讲解SMAWK 用于在完全单调矩阵上找每行最小值，O(n+m)。它通过删行/删列递归缩小矩阵。实现复杂，竞赛中较少手写；了解“完全单调”的定义和适用场景即可。</p>
+<p class="para">初值取 opt(i,i)=i。应用条件是 w 满足四边形不等式且关于区间包含单调：石子合并的 w 为区间和，四边形不等式恒成立（两边相等），而区间包含单调等价于所有 \(a_{t}\ge 0\)；最优二叉搜索树的 w 为概率和，两者都成立。若 \(a_{t}\)允许为负，区间包含单调性失效，式(31.2)的优化不成立（见习题）。</p>
+<p class="commentary">讲解 Knuth 优化适用2于满足四边形不等式和区间包含单调的区间 DP，把枚举范围缩到 opt[i][j-1]..opt[i+1][j]，总 O(\(n^{2})\)。石子合并（非负权）是典型；含负数时可能失效。</p>
+<h3 class="section-title">31.8 全单调矩阵与 SMAWK 算法</h3>
+<p class="para">定义 31.2 设 A 为 n\(\times \mathrm{m}\)实矩阵。若对一切 i&lt;i\('\)、j&lt;j\('\)都有</p>
+<div class="formula-block">\[ A_{i,j}+ A_{i,j}''\le A_{i,j}'+ A_{i,j}',\tag{31.8} \]</div>
+<p class="para">则称 A 为全单调矩阵（Monge 阵3）。</p>
+<p class="para">引理 31.1 全单调矩阵每行的最左最小元所在列关于行单调不减。</p>
+<p class="para">证明设 i&lt;i\('\)，j 与 j\('\)分别为第 i、i\('\)行的最左最小元所在列，反设 j\(^{'}\mathrm{<j}\)。因 j 是第 i 行最左最小元，故\(A_{i,j}< A_{i,j}'\)。在式(31.8)中取列 j\(^{'}\mathrm{<j}\)，得</p>
+<div class="formula-block">\[ A_{i,j}'+ A_{i,j}'\le A_{i,j}+ A_{i,j}'', \]</div>
+<p class="para">移项得 \(A_{i,j}'-A_{i,j}''\le A_{i,j}-A_{i,j}'< 0\)，即第 i\('\)行中 j 严格优于 j\('\)，与 j\('\)是该行最小元矛盾。\(□\)</p>
+<p class="para">定理 31.8（SMAWK）全单调矩阵全部行的最小元可在\(\Theta \mathrm{(n+m)}\)时间内求出。</p>
+<p class="para">证明（算法）先做列削减：逐列处理并维护候选行栈，若新列在栈顶行处的值优于栈次行，则栈顶行不可能再是最左最小元，弹出；处理完所有列后剩余的列数不超过行数。再对偶数行递归求最小元，相邻两个偶数行的结果把奇数行的最左最小元限制在对应的列区间内，逐行扫描该区间即可。对偶数行递归求最小元，得到的位置把奇数行的候选限制在相邻两个偶数行结果之间，逐行扫描即可。2Donald E. Knuth，美国计算机科学家，该区间 DP 优化由其最优二叉搜索树工作导出。3Gaspard Monge，法国数学家，Monge 阵（全单调矩阵）以其姓氏命名。</p>
+<p class="para">复杂度：削减每步至少删除一列，删除总数不超过 m；奇数行的扫描区间互不重叠，总长不超过剩余列数。故总代价\(\Theta \mathrm{(n+m)}\)。若削减阶段用二分定位交叉行，实现更简单，代价为\(\Theta \mathrm{((n+m)log}\mathrm{n)}\)。</p>
+<p class="para">用途在于把决策单调性 DP 的每层从\(\Theta (n\mathrm{log} n)\)降到\(\Theta \mathrm{(n)}\)：若第 i 行的代价 \(A_{i,j}=f_{j}\mathrm{+w(j,i)}\)关于(i,j)满足式(31.8)，则每层转移是一次全单调矩阵的行最小元问题，邮局问题（23.8 节）的\(\Theta \mathrm{(mn)}\)算法即由此得到。</p>
+<p class="commentary">讲解 SMAWK 用于在完全单调矩阵上找每行最小值，O(n+m)。它通过删行/删列递归缩小矩阵。实现复杂，竞赛中较少手写；了解“完全单调”的定义和适用场景即可。</p>
 <h3 class="section-title">31.9 Garsia-Wachs 算法</h3>
-<p class="para">石子合并的代价为“两堆之和”，Knuth 优化给出Θ(n2)。当n 达105 时仍需更快的算法：Garsia-Wachs把它降到4Θ(n log n)。</p>
-<p class="para">算法维护一个权值序列。反复执行：找到满足ai−1 ≤ai+1 的最小下标i（下标从1 开始，两端补+∞），把ai−1 与ai 合并，和记为s，并把s 插入到左侧第一个权值不小于s 的元素之后；每一步把s 计入总代价。</p>
-<p class="para">定理31.9 Garsia-Wachs 算法给出的总代价等于石子合并的最优代价。</p>
-<p class="para">证明要点最优合并树可调整为满足“最深的最小权叶子与其兄弟相邻”的形态，该形态对应算法中的一次局部合并；把这次合并压缩成一个权为s 的新石子，问题规模减一，且最优值只增加s。对规模归纳即得。</p>
-<p class="para">算法与Hu-Tucker 算法5同构，后者用栈与平衡树维护“右侧第一个不小于s”的位置。□实现上用平衡树或树状数组维护序列，单次合并与插入为Θ(log n)，总代价Θ(n log n)。适用范围与Knuth 优化相同：代价必须是区间和且权非负。若权允许为负，局部条件ai−1 ≤ai+1 不再刻画最优性，算法失效。</p>
-<p class="commentary">讲解Garsia-Wachs 是石子合并的O(n log n) 算法：维护一个序列，每次找第一个满足a[i-1]≤a[i+1] 的位置，合并a[i-1],a[i]，再向前找插入点。它比Knuth 更快，但实现和证明都更难。</p>
+<p class="para">石子合并的代价为“两堆之和”，Knuth 优化给出\(\Theta (n^{2})\)。当 n 达 \(10^{5}\)时仍需更快的算法：Garsia-Wachs把它降到4\(\Theta (n\mathrm{log} n)\)。</p>
+<p class="para">算法维护一个权值序列。反复执行：找到满足 \(a_{i-1}\le a_{i+1}\)的最小下标 i（下标从 1 开始，两端补+\(\infty \)），把 \(a_{i-1}\)与 \(a_{i}\)合并，和记为 s，并把 s 插入到左侧第一个权值不小于 s 的元素之后；每一步把 s 计入总代价。</p>
+<p class="para">定理 31.9 Garsia-Wachs 算法给出的总代价等于石子合并的最优代价。</p>
+<p class="para">证明要点最优合并树可调整为满足“最深的最小权叶子与其兄弟相邻”的形态，该形态对应算法中的一次局部合并；把这次合并压缩成一个权为 s 的新石子，问题规模减一，且最优值只增加 s。对规模归纳即得。算法与 Hu-Tucker 算法5同构，后者用栈与平衡树维护“右侧第一个不小于 s”的位置。\(□\)</p>
+<p class="para">实现上用平衡树或树状数组维护序列，单次合并与插入为\(\Theta \mathrm{(log}\) n)，总代价\(\Theta (n\mathrm{log} n)\)。适用范围与Knuth 优化相同：代价必须是区间和且权非负。若权允许为负，局部条件 \(a_{i-1}\le a_{i+1}\)不再刻画最优性，算法失效。</p>
+<p class="commentary">讲解 Garsia-Wachs 是石子合并的 \(O(n\mathrm{log} n)\)算法：维护一个序列，每次找第一个满足 a[i-1]\(\le \)a[i+1]的位置，合并 a[i-1],a[i]，再向前找插入点。它比 Knuth 更快，但实现和证明都更难。</p>
 <h3 class="section-title">31.10 例题精解</h3>
-<p class="example">例31.4（玩具装箱，洛谷P3195）n≤5×104 件玩具排成一列，第i 件长度ci，把连续若干件装进一个容器，容器长度为各件长度加件间间隔之和，费用为“长度与L 之差的平方”，求总费用最小。令si 为前i件“长度加一”的累加（s0=0，si=si−1+ci+1），则把第j+1 到i 件装一段的费用为(si-sj-L-1)2，转移为</p>
-<div class="formula-block">
-<p class="formula-line">fi = min</p>
-<p class="formula-line">j&lt;i {fj + (si −sj −L −1)2}(31.9)</p>
-</div>
-<p class="para">其中xj=sj+L+1。右端是关于查询点2si 的一次函数族，直线族斜率-xj 随j 递减、查询点2si 随i 递增，两端都单调，用队列维护下凸壳即可Θ(n)。这是定理31.2 的完整落地：先展开、再识别直线族、最后验证两端单调。</p>
-<p class="example">例31.5（任务安排，洛谷P2365 与P5785）n 个任务依次执行，第i 个耗时Ti、费用系数Ci；可以分成若干批，每批开始前机器启动时间S，一批的费用为“启动时刻之后的总时间”乘“该批人数”。设sti 为时间前缀和、sci 为人数前缀和，直接转移需要知道启动时刻，把未来的启动费用提前算进当下（费用提前计算）：</p>
-<div class="formula-block">
-<p class="formula-line">fi = min</p>
-<p class="formula-line">j&lt;i {fj + sti(sci −scj) + S(scn −scj)}(31.10)</p>
-</div>
-<p class="para">展开后是斜率为-scj 的直线族。scj 随j 递增；查询斜率sti 在Ti ≥0 时递增（P2365，n≤5000，单调队列Θ(n)），在Ti 可负时不单调（P5785，n≤3×105），队首不能删，须在凸壳上二分，Θ(n log n)，也可按定理31.5 用李超线段树。同一模型因数据范围与符号条件不同而需要三种查询结构，是斜率优化的标准教学案例。</p>
-<p class="para">Adriano Garsia 与Michelle L. Wachs，1977 年提出，用于最优合并树构造。</p>
-<p class="para">T. C. Hu 与Alan C. Tucker，1971 年提出，用于构造最优字母二叉树。</p>
-<p class="example">例31.6（诗人小G，洛谷P1912）n≤3×105 个句子依次排版，一行的宽度为句长加空格，不协调度为| 宽-L|P（指数P≥1），求总不协调度最小，答案需要long double。宽度函数w(l,r)=|sr-sl-L|P 由绝对值的凸性满足四边形不等式，故最优决策单调（定理31.1）。用二分栈实现：队列中每个元素记录“决策值与其生效区间”，插入i 时若队尾决策对i 已不优则弹出，否则在队尾决策的生效区间上二分出失效点；查询取队首。总复杂度Θ(n log n)，并注意P 较大时|· |P 极易溢出，须用浮点或大整数。</p>
-<p class="example">例31.7（Sequence，CF13C）n≤5000 个整数，每次可以把某个数加一或减一，求把序列改成非降序列的最小总操作数。设fi 为前i 个数调整完时的代价函数关于“当前值”的斜率表示，它是凸折线。用大根堆实现斜率维护：依次处理ai，先压入ai；若堆顶大于ai，把代价增加“堆顶减ai”，弹出堆顶并再压入一个ai。这一操作的几何意义是：超过ai 的斜率段整体上移并截断，对应31.6 节的斜率追加与截断两步。</p>
-<p class="para">复杂度Θ(n log n)；本题n 小，Θ(n2) 的朴素DP 也能通过，但堆做法是理论的直接应用。</p>
-<p class="example">例31.8（石子合并（加强版），洛谷P5569）n≤4×104 堆石子相邻合并，代价为两堆之和。区间DP是Θ(n3)，Knuth 优化（定理31.7）是Θ(n2)，均不可行；用Garsia-Wachs（定理31.9）：自左向右找最小的i 使wi−1 ≤wi+1，把wi−1 与wi 合并成新块，再从新块向左扫描、把它插到第一个值不小于它的块之后。每次合并记入总代价。用链表（或留出空位的数组）实现插入与回退，均摊Θ(n log n)。P1880（n≤100）与本题同一题面，前者区间DP 足够，后者必须换算法，数据范围本身就是算法选择的依据。</p>
-<p class="example">例31.9（外星人，Aliens，IOI 2016，洛谷P5896）m×m 网格中有n 个兴趣点(ri, ci)（0≤ri, ci &lt; m）。</p>
-<p class="para">卫星可拍摄若干个正方形，每个正方形的一条对角线落在网格主对角线上；画面中重叠的方格只计一次。至多拍摄k 张，覆盖全部兴趣点，求被覆盖方格数的最小值。</p>
-<p class="para">化为一维区间覆盖把主对角线上的方格从左到右编号0 . . . m −1。对角线区间[a, b] 对应正方形面积为(b −a + 1)2；兴趣点(r, c) 能被该正方形覆盖，当且仅当[a, b] 包含[min(r, c), max(r, c)]。问题化为用至多k 个区间覆盖全部给定线段，代价为对应正方形面积的并。先删去被其他线段包含的线段，剩余线段按左端点递增排列后右端点也严格递增；一组照片将线段序列切成若干连续段，每段由一张照片覆盖。设dp[i] 为覆盖前i 条线段的最小代价，记新增代价为c(p,i)，则</p>
-<div class="formula-block">
-<p class="formula-line">dp[i] = min</p>
-<p class="formula-line">0≤p&lt;i{dp[p] + c(p, i) + λ},(31.11)</p>
-</div>
-<p class="para">其中λ 为下文引入的罚值。按区间端点展开后，c(p,i) 中与p 有关的部分为lp 的二次式，与i 有关的部分为ui−1 的二次式及交叉项2lpui−1；固定i 后，每个p 对应一条关于ui−1 的直线。维护下凸壳即可在O(n)内求出全部dp。</p>
-<p class="para">带权二分给每张照片额外加罚值λ，令新的DP 值为“覆盖面积加λ 乘照片数”，并在转移时同时记录最优方案的照片数；平局时取照片数较多者。随λ 增大，最优照片数单调不增。二分整数λ，找到使最优照片数不小于k 的最大λ；若λ = 0 时最优照片数已小于k，答案取无罚值时的DP 值，否则由该轮的DP 值减去λk 还原真实最小面积。每轮O(n)，总时间O(n log C)，C 为代价与罚值的数值范围。实现中须把代价与罚值都保持为整数，平局规则不统一会使还原结果产生偏差。</p>
-<p class="commentary">讲解优化DP 的例题要先写朴素式，再判断决策点单调/转移可分离/函数是凸的。不应直接套斜率优化；先确认条件，再用小数据对拍。</p>
+<p class="example">例 31.4（玩具装箱，洛谷 P3195）n\(\le 5\times 10^{4}\)件玩具排成一列，第 i 件长度 \(c_{i}\)，把连续若干件装进一个容器，容器长度为各件长度加件间间隔之和，费用为“长度与 L 之差的平方”，求总费用最小。令 \(s_{i}\)为前 i件“长度加一”的累加（\(s_{0}=0\)，\(s_{i}=s_{i-1}+c_{i}+1\)），则把第 j+1 到 i 件装一段的费用为(\(s_{i}-s_{j}\mathrm{-L-1)}^{2}\)，转移为</p>
+<div class="formula-block">\[ f_{i}=\mathrm{min}_{j<i}{f_{j}+ (s_{i} -s_{j}-L -1)^{2}}\tag{31.9} \]</div>
+<p class="para">其中 \(x_{j}=s_{j}\mathrm{+L+1}\)。右端是关于查询点 2\(s_{i}\)的一次函数族，直线族斜率-\(x_{j}\)随 j 递减、查询点 2\(s_{i}\)随 i 递增，两端都单调，用队列维护下凸壳即可\(\Theta \mathrm{(n)}\)。这是定理 31.2 的完整落地：先展开、再识别直线族、最后验证两端单调。</p>
+<p class="example">例 31.5（任务安排，洛谷 P2365 与 P5785）n 个任务依次执行，第 i 个耗时 \(T_{i}\)、费用系数 \(C_{i}\)；可以分成若干批，每批开始前机器启动时间 S，一批的费用为“启动时刻之后的总时间”乘“该批人数”。设 st\(i\)为时间前缀和、sc\(i\) 为人数前缀和，直接转移需要知道启动时刻，把未来的启动费用提前算进当下（费用提前计算）：</p>
+<div class="formula-block">\[ f_{i}=\mathrm{min}_{j<i}{f_{j}+ st_{i}(sc_{i} -sc_{j}) + S(sc_{n} -sc_{j})}\tag{31.10} \]</div>
+<p class="para">展开后是斜率为-sc\(j\) 的直线族。sc\(j\) 随 j 递增；查询斜率 st\(i\) 在 \(T_{i}\ge 0\) 时递增（P2365，n\(\le 5000\)，单调队列\(\Theta \mathrm{(n)}\)），在 \(T_{i}\)可负时不单调（P5785，n\(\le 3\times 10^{5}\)），队首不能删，须在凸壳上二分，\(\Theta (n\mathrm{log} n)\)，也可按定理 31.5 用李超线段树。同一模型因数据范围与符号条件不同而需要三种查询结构，是斜率优化的标准教学案例。4Adriano Garsia 与 Michelle L. Wachs，1977 年提出，用于最优合并树构造。5T. C. Hu 与 Alan C. Tucker，1971 年提出，用于构造最优字母二叉树。</p>
+<p class="example">例 31.6（诗人小 G，洛谷 P1912）n\(\le 3\times 10^{5}\)个句子依次排版，一行的宽度为句长加空格，不协调度为|宽-L\(|^{P}\)（指数 P\(\ge 1\)），求总不协调度最小，答案需要 long double。宽度函数 w(l,r)=|\(s_{r}-s_{l}\mathrm{-L}|^{P}\)由绝对值的凸性满足四边形不等式，故最优决策单调（定理 31.1）。用二分栈实现：队列中每个元素记录“决策值与其生效区间”，插入 i 时若队尾决策对 i 已不优则弹出，否则在队尾决策的生效区间上二分出失效点；查询取队首。总复杂度\(\Theta (n\mathrm{log} n)\)，并注意 P 较大时|\(\cdot |^{P}\)极易溢出，须用浮点或大整数。</p>
+<p class="example">例 31.7（Sequence，CF13C）n\(\le 5000\) 个整数，每次可以把某个数加一或减一，求把序列改成非降序列的最小总操作数。设 \(f_{i}\)为前 i 个数调整完时的代价函数关于“当前值”的斜率表示，它是凸折线。用大根堆实现斜率维护：依次处理 \(a_{i}\)，先压入 \(a_{i}\)；若堆顶大于 \(a_{i}\)，把代价增加“堆顶减 \(a_{i}\)”，弹出堆顶并再压入一个 \(a_{i}\)。这一操作的几何意义是：超过 \(a_{i}\)的斜率段整体上移并截断，对应 31.6 节的斜率追加与截断两步。复杂度\(\Theta (n\mathrm{log} n)\)；本题 n 小，\(\Theta (n^{2})\)的朴素 DP 也能通过，但堆做法是理论的直接应用。</p>
+<p class="example">例 31.8（石子合并（加强版），洛谷 P5569）n\(\le 4\times 10^{4}\)堆石子相邻合并，代价为两堆之和。区间 DP是\(\Theta (n^{3})\)，Knuth 优化（定理 31.7）是\(\Theta (n^{2})\)，均不可行；用 Garsia-Wachs（定理 31.9）：自左向右找最小的 i 使 \(w_{i-1}\le w_{i+1}\)，把 \(w_{i-1}\)与 \(w_{i}\)合并成新块，再从新块向左扫描、把它插到第一个值不小于它的块之后。每次合并记入总代价。用链表（或留出空位的数组）实现插入与回退，均摊\(\Theta (n\mathrm{log} n)\)。P1880（n\(\le 100\)）与本题同一题面，前者区间 DP 足够，后者必须换算法，数据范围本身就是算法选择的依据。</p>
+<p class="example">例 31.9（外星人，Aliens，IOI 2016，洛谷 P5896）m\(\times \mathrm{m}\) 网格中有 n 个兴趣点\((r_{i}, c_{i})\)（0\(\le r_{i}, c_{i}< m\)）。卫星可拍摄若干个正方形，每个正方形的一条对角线落在网格主对角线上；画面中重叠的方格只计一次。至多拍摄 k 张，覆盖全部兴趣点，求被覆盖方格数的最小值。</p>
+<p class="para">化为一维区间覆盖把主对角线上的方格从左到右编号 \(0 . . . m -1\)。对角线区间\([a, b]\)对应正方形面积为\((b -a + 1)^{2}\)；兴趣点\((r, c)\)能被该正方形覆盖，当且仅当\([a, b]\)包含\([\mathrm{min}(r, c),\mathrm{max}(r, c)]\)。问题化为用至多k 个区间覆盖全部给定线段，代价为对应正方形面积的并。先删去被其他线段包含的线段，剩余线段按左端点递增排列后右端点也严格递增；一组照片将线段序列切成若干连续段，每段由一张照片覆盖。设 dp[i]为覆盖前 i 条线段的最小代价，记新增代价为 c(p,i)，则</p>
+<div class="formula-block">\[ dp[i] =\mathrm{min}_{0\le p<i}{dp[p] + c(p, i) + \lambda },\tag{31.11} \]</div>
+<p class="para">其中\(\lambda \) 为下文引入的罚值。按区间端点展开后，c(p,i)中与 p 有关的部分为 \(l_{p}\)的二次式，与 i 有关的部分为 \(u_{i-1}\)的二次式及交叉项 \(2l_{p}u_{i-1}\)；固定 i 后，每个 p 对应一条关于 \(u_{i-1}\)的直线。维护下凸壳即可在 \(O(n)\)内求出全部 dp。</p>
+<p class="para">带权二分给每张照片额外加罚值\(\lambda \)，令新的 DP 值为“覆盖面积加\(\lambda \) 乘照片数”，并在转移时同时记录最优方案的照片数；平局时取照片数较多者。随\(\lambda \) 增大，最优照片数单调不增。二分整数\(\lambda \)，找到使最优照片数不小于 k 的最大\(\lambda \)；若\(\lambda  = 0\) 时最优照片数已小于 k，答案取无罚值时的 DP 值，否则由该轮的 DP 值减去\(\lambda k\) 还原真实最小面积。每轮 \(O(n)\)，总时间 \(O(n\mathrm{log} C)\)，C 为代价与罚值的数值范围。实现中须把代价与罚值都保持为整数，平局规则不统一会使还原结果产生偏差。</p>
+<p class="commentary">讲解优化 DP 的例题要先写朴素式，再判断决策点单调/转移可分离/函数是凸的。不应直接套斜率优化；先确认条件，再用小数据对拍。</p>
 <h3 class="section-title">31.11 常见错误与反例</h3>
-<p class="para">错误一：展开符号错。斜率优化的第一步是把平方项展开成一次函数；把-2sixj 误写成+2sixj 后，凸壳维护的仍是一个凸函数，程序未必异常终止，但会输出错误答案。检验方法：n=2、单组数据手算，与程序输出对照。</p>
-<p class="para">错误二：查询斜率不单调仍删队首。例31.5 的P5785 中Ti 可负，sti 时增时减；沿用Ti ≥0 的单调队列写法会弹出将来还会用到的决策。判定方法：检查“查询点”是否单调，不单调就改二分或李超树。</p>
+<p class="para">错误一：展开符号错。斜率优化的第一步是把平方项展开成一次函数；把-2\(s_{i}x_{j}\)误写成+2\(s_{i}x_{j}\)后，凸壳维护的仍是一个凸函数，程序未必异常终止，但会输出错误答案。检验方法：n=2、单组数据手算，与程序输出对照。</p>
+<p class="para">错误二：查询斜率不单调仍删队首。例 31.5 的 P5785 中 \(T_{i}\)可负，st\(i\) 时增时减；沿用 \(T_{i}\ge 0\) 的单调队列写法会弹出将来还会用到的决策。判定方法：检查“查询点”是否单调，不单调就改二分或李超树。</p>
 <p class="para">错误三：二分栈的分界点继承错。弹出队尾后，新队尾的生效右端必须改为“刚弹出的决策的失效位置减一”，不是保持原值。用一个决策单调、一个不单调的两组数据对拍可以暴露。</p>
-<p class="para">错误四：带权二分不检查凹凸性。若f(k) 不是凸的，cnt(λ) 对λ 会跳变，二分出的k 永远取不到。先在小数据上画出f(k) 或用三分验证凹凸，再上带权二分。</p>
-<p class="para">错误五：Garsia-Wachs 的插入位置写反。合并后要向左找第一个值不小于新块的块、插到它后面；条件写成“小于”或方向向右，都会得到接近正确但错误的答案。用n≤10 的暴力区间DP 对拍是最快的发现手段。</p>
+<p class="para">错误四：带权二分不检查凹凸性。若 f(k)不是凸的，cnt(\(\lambda )\)对\(\lambda \) 会跳变，二分出的 k 永远取不到。先在小数据上画出 f(k)或用三分验证凹凸，再上带权二分。</p>
+<p class="para">错误五：Garsia-Wachs 的插入位置写反。合并后要向左找第一个值不小于新块的块、插到它后面；条件写成“小于”或方向向右，都会得到接近正确但错误的答案。用 n\(\le 10\) 的暴力区间 DP 对拍是最快的发现手段。</p>
 <p class="commentary">讲解常见错误：斜率优化叉积符号错、决策单调性范围写反、WQS 二分凸性不成立、李超树插入方向错、Knuth 优化用于负权。反例：全相同、严格递增、含负数。</p>
 <h3 class="section-title">31.12 习题</h3>
-<p class="list-item">1. 洛谷P3195 玩具装箱：完成式(31.9) 的展开，并证明直线族斜率-xj 与查询点2si 各自的单调性来源。</p>
-<p class="list-item">2. 洛谷P2365 任务安排：写出朴素Θ(n2) 转移，再推导式(31.10) 中“费用提前计算”的道理，为什么未来的启动费可以提前计入当前决策。</p>
-<p class="list-item">3. 洛谷P5785 任务安排：说明Ti 可负时查询点不单调的具体表现，并分别用二分凸壳与李超线段树实现，比较常数。</p>
-<p class="list-item">4. 洛谷P1912 诗人小G：证明w(l,r)=|sr-sl-L|P 满足四边形不等式（提示：先证|· |P 的凸性，再用第31.1 节的交叉论证）。</p>
-<p class="list-item">5. 洛谷P5569 石子合并（加强版）：实现Garsia-Wachs，并用n≤10 的区间DP 对拍；说明为什么合并后的“向左回插”不会破坏算法不变量。</p>
-<p class="list-item">6. 证明w(j,i)=(i-j)2 满足式(31.2)，而w(j,i)=√(i-j) 不满足。</p>
-<p class="list-item">7. 在式(31.3) 中，若c&lt;0，斜率优化是否仍然正确。</p>
-<p class="list-item">8. 写出Si 不单调时的二分查询版本，并说明为什么不能删除凸壳上的点。</p>
-<p class="list-item">9. 证明分治优化的总枚举量为Θ(n log n)，并指出证明中“区间互不重叠”用在哪里。</p>
-<p class="list-item">10. 构造一个使带权二分失效的例子，说明cnt(λ) 如何跳过k。</p>
-<p class="commentary">讲解先练单调队列/斜率优化模板，再练分治优化、WQS、李超树，最后练Knuth/SMAWK。每道题都要写朴素版对拍。</p>
+<p class="list-item">1.洛谷 P3195 玩具装箱：完成式(31.9)的展开，并证明直线族斜率-\(x_{j}\)与查询点 2\(s_{i}\)各自的单调性来源。</p>
+<p class="list-item">2.洛谷 P2365 任务安排：写出朴素\(\Theta (n^{2})\)转移，再推导式(31.10)中“费用提前计算”的道理，为什么未来的启动费可以提前计入当前决策。</p>
+<p class="list-item">3.洛谷 P5785 任务安排：说明 \(T_{i}\)可负时查询点不单调的具体表现，并分别用二分凸壳与李超线段树实现，比较常数。</p>
+<p class="list-item">4.洛谷 P1912 诗人小 G：证明 w(l,r)=|\(s_{r}-s_{l}\mathrm{-L}|^{P}\)满足四边形不等式（提示：先证|\(\cdot |^{P}\)的凸性，再用第</p>
+<p class="list-item">31.1 节的交叉论证）。</p>
+<p class="list-item">5.洛谷 P5569 石子合并（加强版）：实现 Garsia-Wachs，并用 n\(\le 10\) 的区间 DP 对拍；说明为什么合并后的“向左回插”不会破坏算法不变量。</p>
+<p class="list-item">6.证明 w(j,i)=(i-j)\(2\) 满足式(31.2)，而 w(j,i)=\(\surd \mathrm{(i-j)}\)不满足。</p>
+<p class="list-item">7.在式(31.3)中，若 c&lt;0，斜率优化是否仍然正确。</p>
+<p class="list-item">8.写出 \(S_{i}\)不单调时的二分查询版本，并说明为什么不能删除凸壳上的点。</p>
+<p class="list-item">9.证明分治优化的总枚举量为\(\Theta (n\mathrm{log} n)\)，并指出证明中“区间互不重叠”用在哪里。</p>
+<p class="list-item">10.构造一个使带权二分失效的例子，说明 cnt(\(\lambda )\)如何跳过 k。</p>
+<p class="commentary">讲解先练单调队列/斜率优化模板，再练分治优化、WQS、李超树，最后练 Knuth/SMAWK。每道题都要写朴素版对拍。</p>
 <h4 class="subsection-title">补充题（简单、中等、困难乱序）</h4>
-<p class="para">以下6 题为OJ 题或编者自拟，难度为编者估计，顺序故意打乱；OJ 题只概述考点，细节以原题面为准。</p>
-<p class="list-item">1.（中等）洛谷P3628 [APIO2010] 特别行动队：把士兵分成若干队，队伍战斗力为二次函数，求最大总战斗力。写出斜率优化转移并说明凸壳维护方向。</p>
-<p class="list-item">2.（简单）自拟：决策单调性的含义是什么？证明w(j, i) = (i−j)2 满足四边形不等式，而w(j, i) = √i −j不满足。</p>
-<p class="list-item">3.（困难）自拟：若斜率优化中的常数c &lt; 0，单调性是否仍成立？构造反例或给出修正方案。</p>
-<p class="list-item">4.（简单）自拟：分治优化DP 的总枚举量为什么是Θ(n log n)？指出证明中“区间互不重叠”用在哪里。</p>
-<p class="list-item">5.（困难）自拟：WQS 带权二分中cnt(λ) 可能跳过k，构造一个例子并说明此时如何取答案。</p>
+<p class="para">以下 6 题为 OJ 题或编者自拟，难度为编者估计，顺序故意打乱；OJ 题只概述考点，细节以原题面为准。</p>
+<p class="list-item">1.（中等）洛谷 P3628 [APIO2010]特别行动队：把士兵分成若干队，队伍战斗力为二次函数，求最大总战斗力。写出斜率优化转移并说明凸壳维护方向。</p>
+<p class="list-item">2.（简单）自拟：决策单调性的含义是什么？证明 \(w(j, i) = (i-j)^{2}\)满足四边形不等式，而 \(w(j, i) =\surd i -j\)</p>
+<p class="para">不满足。</p>
+<p class="list-item">3.（困难）自拟：若斜率优化中的常数 \(c < 0\)，单调性是否仍成立？构造反例或给出修正方案。</p>
+<p class="list-item">4.（简单）自拟：分治优化 DP 的总枚举量为什么是\(\Theta (n\mathrm{log} n)\)？指出证明中“区间互不重叠”用在哪里。</p>
+<p class="list-item">5.（困难）自拟：WQS 带权二分中 \(cnt(\lambda )\)可能跳过 \(k\)，构造一个例子并说明此时如何取答案。</p>
 <p class="list-item">6.（中等）自拟：李超线段树维护直线最值：插入与查询的复杂度，以及如何处理定义域与端点。</p>
 </div>
   </div>

@@ -30,301 +30,208 @@
 <div class="post-body col-informatics">
 <p class="lead">本章导引筛法、积性函数与反演从线性筛、Dirichlet 卷积、莫比乌斯反演讲到杜教筛、Min_25、数论分块、Lucy_Hedgehog 与素数计数。先看能否预处理，再考虑亚线性筛。</p>
 <p class="para">数论计数题有一条固定的流水线：把所求量写成积性函数的和，用线性筛预处理小范围，用莫比乌斯反演或杜教筛处理大范围，最后用数论分块把求和压到根号。本章按这条流水线展开。</p>
-<p class="para">本章的公式较多，但结构清楚：47.1 节解决“怎样快速求积性函数”，47.2 节解决“怎样把求和变成卷积”，47.3 节解决“n 很大时怎样递推前缀和”，47.4 节给出更强的Min_25 筛，47.5 节给出求和的最后一块拼图。</p>
+<p class="para">本章的公式较多，但结构清楚：47.1 节解决“怎样快速求积性函数”，47.2 节解决“怎样把求和变成卷积”，47.3 节解决“n 很大时怎样递推前缀和”，47.4 节给出更强的 Min_25 筛，47.5 节给出求和的最后一块拼图。</p>
 <h3 class="section-title">47.1 线性筛与积性函数</h3>
-<p class="para">定义47.1 若gcd (a,b)=1 时总有f(ab)=f(a)f(b)，称f 为积性函数；若对任意a,b 都有f(ab)=f(a)f(b)，称f 为完全积性函数。</p>
-<p class="para">常见的积性函数有：欧拉函数ϕ(n)、莫比乌斯函数µ(n)、约数个数d(n)、约数和σ(n)、恒等函数id(n)=n、单位函数ϵ(n)=[n=1]、常函数1(n)=1。其中id 与1 是完全积性的，ϕ,µ,d,σ 不是。</p>
-<p class="para">线性筛的核心是“每个合数只被它的最小质因子筛一次”。在筛的过程中，可以顺便维护积性函数的值：</p>
-<p class="para">若i 与p 互素，用积性f(ip)=f(i)f(p)；若p|i，则用最小质因子的指数递推。</p>
+<p class="para">定义 47.1 若 gcd (a,b)=1 时总有 f(ab)=f(a)f(b)，称 f 为积性函数；若对任意 a,b 都有 f(ab)=f(a)f(b)，称 f 为完全积性函数。</p>
+<p class="para">常见的积性函数有：欧拉函数\(\phi \mathrm{(n)}\)、莫比乌斯函数\(\mu \mathrm{(n)}\)、约数个数 d(n)、约数和\(\sigma \mathrm{(n)}\)、恒等函数 id(n)=n、单位函数\(\epsilon \)(n)=[n=1]、常函数 1(n)=1。其中 id 与 1 是完全积性的，\(\phi ,\mu \mathrm{,d,}\sigma \) 不是。</p>
+<p class="para">线性筛的核心是“每个合数只被它的最小质因子筛一次”。在筛的过程中，可以顺便维护积性函数的值：若 i 与 p 互素，用积性 f(ip)=f(i)f(p)；若 p|i，则用最小质因子的指数递推。</p>
 <pre><code>int pr[N], cnt, phi[N], mu[N], d[N], exp[N];
 bool vis[N];
 void sieve(int n) {
     phi[1] = mu[1] = d[1] = 1;
     for (int i = 2; i &lt;= n; ++i) {
-       if (!vis[i]) {
-           pr[++cnt] = i; phi[i] = i - 1; mu[i] = -1;
-           d[i] = 2; exp[i] = 1;
-       }
-       for (int j = 1; j &lt;= cnt &amp;&amp; 1LL * i * pr[j] &lt;= n; ++j) {
-           int p = pr[j], x = i * p; vis[x] = true;
-           if (i % p == 0) {
-              phi[x] = phi[i] * p;
-              mu[x] = 0;
-              d[x] = d[i] / (exp[i] + 1) * (exp[i] + 2);
-              exp[x] = exp[i] + 1;
-              break;
-           } else {
-              phi[x] = phi[i] * (p - 1);
-              mu[x] = -mu[i];
-              d[x] = d[i] * 2;
-              exp[x] = 1;
-           }
-       }
+        if (!vis[i]) {
+            pr[++cnt] = i; phi[i] = i - 1; mu[i] = -1;
+            d[i] = 2; exp[i] = 1;
+        }
+        for (int j = 1; j &lt;= cnt &amp;&amp; 1LL * i * pr[j] &lt;= n; ++j) {
+            int p = pr[j], x = i * p; vis[x] = true;
+            if (i % p == 0) {
+                phi[x] = phi[i] * p;
+                mu[x] = 0;
+                d[x] = d[i] / (exp[i] + 1) * (exp[i] + 2);
+                exp[x] = exp[i] + 1;
+                break;
+            } else {
+                phi[x] = phi[i] * (p - 1);
+                mu[x] = -mu[i];
+                d[x] = d[i] * 2;
+                exp[x] = 1;
+            }
+        }
     }
 }</code></pre>
-<p class="para">代码中的exp[i] 是最小质因子在i 中的指数。p|i 时，d(ip) 把最小质因子的指数从e 加到e+1，约数个数从e+1 变为e+2，其余因子不变；p∤i 时，ip 多了一个新质因子，约数个数翻倍。</p>
-<p class="para">约数和σ 的递推需要额外维护“最小质因子幂次的和”，写法类似，但要多一个数组存1+p+· · · +pe。</p>
-<p class="para">若只需要ϕ 与µ，可以删掉d 与exp，代码更短。</p>
-<p class="para">线性筛的复杂度是O(n)，但常数比埃氏筛大。n≤107 时两者都能过；n≤108 时线性筛更稳。若只需要素数表，埃氏筛的bitset 版本往往更快。</p>
-<p class="para">表47.1 汇总了本章会用到的几种筛法。表中的复杂度都是“预处理”的代价；真正回答询问时，还要加上数论分块或每次查询的O(√n)。</p>
-<div class="table-block" role="group" aria-label="表47.1 常见筛法的复杂度">
-<p class="table-caption">表47.1 常见筛法的复杂度</p>
-<p class="table-row">方法时间复杂度空间适用场景</p>
-<p class="table-row">埃氏筛 O(n log log n)O(n)n≤108，只需素数表</p>
-<p class="table-row">线性筛 O(n)O(n)需顺带求积性函数</p>
-<p class="table-row">杜教筛 O(n2/3)O(n2/3)n≤1010，前缀和</p>
-<p class="table-row">Min_25 筛 O(n3/4/log n)O(√n)n≤1011，积性函数求</p>
-<p class="table-row">和</p>
-<p class="table-row">洲阁筛 O(n3/4/log n)O(√n)与Min_25 同类</p>
-</div>
-<p class="commentary">讲解线性筛每个合数只被最小质因子筛一次，O(n)。积性函数f(ab)=f(a)f(b)（互素），在筛的过程中递推。要处理i%p==0 时的幂次情况，不能直接用积性。</p>
+<p class="para">代码中的 exp[i]是最小质因子在 i 中的指数。p|i 时，d(ip)把最小质因子的指数从 e 加到 e+1，约数个数从 e+1 变为 e+2，其余因子不变；p\(∤\mathrm{i}\)时，ip 多了一个新质因子，约数个数翻倍。</p>
+<p class="para">约数和\(\sigma \) 的递推需要额外维护“最小质因子幂次的和”，写法类似，但要多一个数组存 1+p+\(\cdot  \cdot  \cdot  +p^{e}\)。若只需要\(\phi \) 与\(\mu \)，可以删掉 d 与 exp，代码更短。</p>
+<p class="para">线性筛的复杂度是 O(n)，但常数比埃氏筛大。n\(\le 10^{7}\)时两者都能过；n\(\le 10^{8}\)时线性筛更稳。若只需要素数表，埃氏筛的 bitset 版本往往更快。</p>
+<p class="table-caption">表 47.1 汇总了本章会用到的几种筛法。表中的复杂度都是“预处理”的代价；真正回答询问时，还要</p>
+<p class="table-caption">表 47.1 常见筛法的复杂度</p>
+<div class="table-block"><table class="post-table"><tr><th>方法</th><th>时间复杂度</th><th>空间</th><th>适用场景</th></tr><tr><td>埃氏筛</td><td>O(n log log n)</td><td>O(n)</td><td>n\(\le 10^{8}\)，只需素数表</td></tr><tr><td>线性筛</td><td>O(n)</td><td>O(n)</td><td>需顺带求积性函数</td></tr><tr><td>杜教筛</td><td>O(\(n^{2/3})\)</td><td>O(\(n^{2/3})\)<br>\(\surd \)</td><td>n\(\le 10^{10}\)，前缀和</td></tr><tr><td>Min_25 筛</td><td>O(\(n^{3/4}\mathrm{/log}\mathrm{n)}\)</td><td>O(\(\surd \mathrm{n)}\)</td><td>n\(\le 10^{11}\)，积性函数求和</td></tr><tr><td>洲阁筛</td><td>O(\(n^{3/4}\mathrm{/log}\mathrm{n)}\)</td><td>O(\(\surd \mathrm{n)}\)</td><td>与 Min_25 同类</td></tr></table></div>
+<p class="commentary">讲解线性筛每个合数只被最小质因子筛一次，O(n)。积性函数 f(ab)=f(a)f(b)（互素），在筛的过程中递推。要处理 i%p==0 时的幂次情况，不能直接用积性。</p>
 <h3 class="section-title">47.2 Dirichlet 卷积与莫比乌斯反演</h3>
-<p class="para">定义47.2 两个数论函数f,g 的Dirichlet 卷积定义1为</p>
-<div class="formula-block">
-<p class="formula-line">(f ∗g)(n) =</p>
-<p class="formula-line">∑</p>
-<p class="formula-line">d|n</p>
-<p class="formula-line">f(d) g(n/d)(47.1)</p>
-</div>
-<p class="para">卷积满足交换律、结合律，单位元是ϵ。最基本的恒等式是</p>
-<div class="formula-block">
-<p class="formula-line">µ ∗1 = ϵ,ϕ ∗1 = id,id ∗µ = ϕ.(47.2)</p>
-</div>
-<p class="para">由µ*1=ϵ 可以推出莫比乌斯反演：若</p>
-<div class="formula-block">
-<p class="formula-line">g(n) =</p>
-<p class="formula-line">∑</p>
-<p class="formula-line">d|n</p>
-<p class="formula-line">f(d),(47.3)</p>
-</div>
+<p class="para">定义 47.2 两个数论函数 f,g 的 Dirichlet 卷积定义1为</p>
+<div class="formula-block">\[ (f∗g)(n) =\sum _{d|n}f(d) g(n/d)\tag{47.1} \]</div>
+<p class="para">卷积满足交换律、结合律，单位元是\(\epsilon \)。最基本的恒等式是</p>
+<div class="formula-block">\[ \mu  ∗1 = \epsilon ,\phi  ∗1 = id,id ∗\mu  = \phi .\tag{47.2} \]</div>
+<p class="para">由\(\mu \)*1=\(\epsilon \) 可以推出莫比乌斯反演：若</p>
+<div class="formula-block">\[ g(n) =\sum _{d|n}f(d),\tag{47.3} \]</div>
 <p class="para">则</p>
-<div class="formula-block">
-<p class="formula-line">f(n) =</p>
-<p class="formula-line">∑</p>
-<p class="formula-line">d|n</p>
-<p class="formula-line">µ(d) g(n/d)(47.4)</p>
-</div>
-<p class="para">证明只需使用卷积结合律与基本恒等式。若g = f ∗1，则g ∗µ = f ∗(1 ∗µ) = f ∗ϵ = f,按约数展开即为式(47.4)；反向代入同样成立。因此莫比乌斯反演可视为µ ∗1 = ϵ 在约数求和上的直接应用。</p>
+<div class="formula-block">\[ f(n) =\sum _{d|n}\mu (d) g(n/d)\tag{47.4} \]</div>
+<p class="para">证明只需使用卷积结合律与基本恒等式。若 \(g= f∗1\)，则</p>
+<div class="formula-block">\[ g ∗\mu  = f∗(1 ∗\mu ) = f∗\epsilon  = f, \]</div>
+<p class="para">按约数展开即为式(47.4)；反向代入同样成立。因此莫比乌斯反演可视为\(\mu  ∗1=\epsilon \) 在约数求和上的直接应用。</p>
 <p class="para">反演的威力在于“把互素条件变成求和”。例如</p>
-<div class="formula-block">
-<p class="formula-line">n∑</p>
-<p class="formula-line">i=1</p>
-<p class="formula-line">m∑</p>
-<p class="formula-line">j=1</p>
-<p class="formula-line">[gcd(i, j) = 1] =</p>
-<p class="formula-line">min(n,m)∑</p>
-<p class="formula-line">d=1</p>
-<p class="formula-line">µ(d)</p>
-<p class="formula-line">⌊n</p>
-<p class="formula-line">d</p>
-<p class="formula-line">⌋⌊m</p>
-<p class="formula-line">d</p>
-<p class="formula-line">⌋</p>
-<p class="formula-line">.(47.5)</p>
-</div>
-<p class="para">右边只依赖µ 的前缀和与两个下取整，预处理µ 后可以数论分块，单组询问O(√n)，与第42 章Problem b 的推导一致，也是大多数莫比乌斯题的起点。</p>
-<p class="para">Peter Gustav Lejeune Dirichlet，德国数学家，狄利克雷卷积以其姓氏命名。</p>
-<p class="para">另一个常用恒等式是d=1*1、σ=id*1。遇到“约数个数之和”“约数和之和”，先写成卷积，再交换求和顺序，往往能把O(n log n) 降到O(√n)。</p>
-<p class="para">反演的常见错误是“把µ 的下标写错”：µ(d) 对应的是g(n/d)，不是g(d)；若把两个方向弄反，答案在n̸=m 时偏移。另一个错误是忘记µ(1)=1，导致所有项少一个常数。</p>
-<p class="commentary">讲解(f ∗g)(n) =(∑d|n f(d)g(n/d)。莫比乌斯函数满足µ ∗1 = ϵ，反演f=g*1⇔g=f*µ。推导时把gcd条件变成枚举约数，再用前缀和分块。</p>
+<div class="formula-block">\[ \sum _{i=1}^{n}\sum _{j=1}^{m}[\mathrm{gcd}(i, j) = 1] =^{\mathrm{min}}\sum _{d=1}^{(n,m)}\mu (d)\frac{\lfloor n}{d}\rfloor \lfloor \frac{m\rfloor }{d}.\tag{47.5} \]</div>
+<p class="para">右边只依赖\(\mu \) 的前缀和与两个下取整，预处理\(\mu \) 后可以数论分块，单组询问 O(\(\surd \mathrm{n)}\)，与第 42 章 Problem b 的推导一致，也是大多数莫比乌斯题的起点。1Peter Gustav Lejeune Dirichlet，德国数学家，狄利克雷卷积以其姓氏命名。</p>
+<p class="para">另一个常用恒等式是 d=1*1、\(\sigma \)=id*1。遇到“约数个数之和”“约数和之和”，先写成卷积，再交换求和顺序，往往能把 \(O(n\mathrm{log} n)\)降到 O(\(\surd \mathrm{n)}\)。</p>
+<p class="para">反演的常见错误是“把\(\mu \) 的下标写错”：\(\mu \mathrm{(d)}\)对应的是 g(n/d)，不是 g(d)；若把两个方向弄反，答案在 n\(≠\)m 时偏移。另一个错误是忘记\(\mu (1)=1\)，导致所有项少一个常数。</p>
+<p class="commentary">讲解\((f∗g)(n) =(\sum \)</p>
+<p class="para">\(_{d|n}f(d)g(n/d)\)。莫比乌斯函数满足\(\mu  ∗1 = \epsilon \)，反演 f=g*1\(\Leftrightarrow \)g=f*\(\mu \)。推导时把 gcd条件变成枚举约数，再用前缀和分块。</p>
 <h3 class="section-title">47.3 杜教筛</h3>
-<p class="para">当n 达到1010 时，线性筛无法预处理到n。杜教筛利用卷积恒等式，把Sf(n) =(∑n i=1 f(i) 递归到Sf(⌊n/d⌋)，而不同的⌊n/d⌋只有O(√n) 种。</p>
-<p class="para">设h=f*g，则</p>
-<div class="formula-block">
-<p class="formula-line">n∑</p>
-<p class="formula-line">i=1</p>
-<p class="formula-line">h(i) =</p>
-<p class="formula-line">n∑</p>
-<p class="formula-line">d=1</p>
-<p class="formula-line">g(d) Sf</p>
-<p class="formula-line">(⌊n</p>
-<p class="formula-line">d</p>
-<p class="formula-line">⌋)</p>
-<p class="formula-line">.(47.6)</p>
-</div>
+<p class="para">当 n 达到 \(10^{10}\)时，线性筛无法预处理到 n。杜教筛利用卷积恒等式，把 \(S_{f}(n)=(\sum ^{n}\)</p>
+<p class="para">\(_{i=1}f(i)\)递归到\(S_{f}(\lfloor n/d\rfloor )\)，而不同的\(\lfloor n/d\rfloor \) 只有 O(\(\surd n)\)种。</p>
+<p class="para">设 h=f*g，则</p>
+<div class="formula-block">\[ \sum _{i=1}^{n}h(i) =\sum _{d=1}^{n}g(d) S_{f}(\lfloor \frac{n}{d}\rfloor ).\tag{47.6} \]</div>
 <p class="para">移项得</p>
-<div class="formula-block">
-<p class="formula-line">Sf(n) =</p>
-<p class="formula-line">n∑</p>
-<p class="formula-line">i=1</p>
-<p class="formula-line">h(i) −</p>
-<p class="formula-line">n∑</p>
-<p class="formula-line">d=2</p>
-<p class="formula-line">g(d) Sf</p>
-<p class="formula-line">(⌊n</p>
-<p class="formula-line">d</p>
-<p class="formula-line">⌋)</p>
-<p class="formula-line">.(47.7)</p>
-</div>
-<p class="para">右边第二项按⌊n/d⌋分块，每块内g(d) 的和用前缀和G 计算。若f=ϕ，取g=1,h=id，则Sϕ(n) =</p>
-<div class="formula-block">
-<p class="formula-line">n(n + 1)/2 −∑n</p>
-</div>
-<p class="para">d=2 Sϕ(⌊n/d⌋)；若f=µ，取g=1,h=ϵ，则Sµ(n) = 1 −∑n d=2 Sµ(⌊n/d⌋)。</p>
+<div class="formula-block">\[ S_{f}(n) =\sum _{i=1}^{n}h(i) -\sum _{d=2}^{n}g(d) S_{f}(\lfloor \frac{n}{d}\rfloor ).\tag{47.7} \]</div>
+<p class="para">右边第二项按\(\lfloor n/d\rfloor \) 分块，每块内 g(d)的和用前缀和 G 计算。若 f=\(\phi \)，取 g=1,h=id，则 \(S_{\phi}(n)=\)\(n(n + 1)/2 -\sum _{d=2}^{n}S_{\phi}(\lfloor n/d\rfloor )\)；若 f=\(\mu \)，取 g=1,h=\(\epsilon \)，则 \(S_{\mu}(n) = 1 -\sum ^{n}\)</p>
+<div class="formula-block">\[ _{d=2}S_{\mu}(\lfloor n/d\rfloor )。 \]</div>
 <pre><code>unordered_map&lt;long long, long long&gt; mp;
 long long S(long long n) {
+                                             // pre 预处理到N = n^(2/3)
     if (n &lt;= N) return pre[n];
-                                        // pre 预处理到N = n^(2/3)
     if (mp.count(n)) return mp[n];
+                                             // Σ h(i)，闭式或前缀和
     long long ans = sum_h(n);
-                                        // Σ h(i)，闭式或前缀和
     for (long long l = 2, r; l &lt;= n; l = r + 1) {
-       r = n / (n / l);
-       ans -= (sum_g(r) - sum_g(l - 1)) * S(n / l);
+        r = n / (n / l);
+        ans -= (sum_g(r) - sum_g(l - 1)) * S(n / l);
     }
     return mp[n] = ans;
 }</code></pre>
-<p class="para">预处理阈值取N=n2/3，总复杂度为O(n2/3)。若n 同时有多组询问，记忆化会共享子问题，实际更快。</p>
-<p class="para">哈希表用unordered_map 即可，但要注意清空与扩容；竞赛里可以手写哈希表避免被卡。</p>
-<p class="para">复杂度可按递归参数估计。大于预处理阈值的状态都形如⌊n/d⌋，数量为O(n/N)；每个状态内部再按商值分块，枚举量为O(</p>
-<div class="formula-block">
-<p class="formula-line">√</p>
-</div>
-<p class="para">n/x)。取N = n2/3 时，预处理与递归分块的总代价均为O(n2/3)。若g 或h = f ∗g的前缀和不能在常数或低阶时间内求出，这一复杂度结论不成立。</p>
-<p class="para">杜教筛的关键是“找g”。g 要满足两个条件：g 的前缀和容易算，h=f*g 的前缀和也容易算。常见组合是g=1、g=id；若找不到这样的g，杜教筛不适用，考虑Min_25 筛或直接分块。</p>
-<p class="commentary">讲解杜教筛求积性函数前缀和：选g 使f∗g 的前缀和好算，则S(n) =(∑n</p>
-<div class="formula-block">
-<p class="formula-line">i=1(f∗g)(i)−∑n</p>
-</div>
-<p class="para">i=2 g(i)S(⌊n/i⌋)。</p>
-<p class="para">用哈希记忆化加数论分块，复杂度O(n2/3)。</p>
+<p class="para">预处理阈值取 N=\(n^{2/3}\)，总复杂度为 O(\(n^{2/3})\)。若 n 同时有多组询问，记忆化会共享子问题，实际更快。哈希表用 unordered_map 即可，但要注意清空与扩容；竞赛里可以手写哈希表避免被卡。</p>
+<p class="para">复杂度可按递归参数估计。大于预处理阈值的状态都形如\(\lfloor n/d\rfloor \)，数量为 \(O(n/N)\)；每个状态内部再按</p>
+<div class="formula-block">\[ \surd  \]</div>
+<p class="para">\(n/x)\)。取 \(N= n^{2/3}\)时，预处理与递归分块的总代价均为 \(O(n^{2/3})\)。若 \(g\) 或 \(h = f ∗g\)商值分块，枚举量为 \(O(\)的前缀和不能在常数或低阶时间内求出，这一复杂度结论不成立。</p>
+<p class="para">杜教筛的关键是“找 g”。g 要满足两个条件：g 的前缀和容易算，h=f*g 的前缀和也容易算。常见组合是 g=1、g=id；若找不到这样的 g，杜教筛不适用，考虑 Min_25 筛或直接分块。</p>
+<p class="commentary">讲解杜教筛求积性函数前缀和：选 \(g\) 使 \(f∗g\) 的前缀和好算，则 \(S(n) =(\sum _{i=1}^{n}(f∗g)(i)-\sum ^{n}\)</p>
+<div class="formula-block">\[ _{i=2}g(i)S(\lfloor n/i\rfloor )。 \]</div>
+<p class="para">用哈希记忆化加数论分块，复杂度 \(O(n^{2/3})\)。</p>
 <p class="para">积性函数前缀和的几种求法见国家集训队论文《积性函数求和的几种方法》[90]。</p>
 <h3 class="section-title">47.4 Min_25 筛与洲阁筛（课外）</h3>
-<p class="para">Min_25 筛处理“积性函数前缀和”，要求f(p) 是关于p 的多项式，且f(pk) 能快速计算。它把求和分成“质数部分”和“合数部分”：先用g(n,j) 筛出质数的贡献，再递归枚举最小质因子，计算合数的贡献。设</p>
-<div class="formula-block">
-<p class="formula-line">g(n, j) =(∑</p>
-</div>
-<p class="para">2≤i≤n i 为质数或lpf(i)&gt;pj f(i)，其中lpf(i) 是i 的最小质因子。初值g(n, 0) =(∑n i=2 f(i)，转移时减去最小质因子为pj 的合数。由于f(p) 是多项式，g 可以按pk 的幂次分别维护。</p>
-<p class="para">递归部分S(n,j) 枚举最小质因子pk&gt;pj 及其指数e，把f(pe) 与S(n/pe,k) 相乘累加。总复杂度约为O(n3/4/log n)，n≤1011 时可行。</p>
-<p class="para">洲阁筛是另一条路线，复杂度O(n3/4/log n)，实现比Min_25 更短，但适用范围略窄。两者都属于课外内容，NOI 大纲不要求；若比赛出现n≤1010 的积性函数求和，先判断能否用杜教筛，不能再用Min_25。</p>
-<p class="para">学习Min_25 筛的建议是：先手推f=ϕ 与f=µ 的g 数组，再写递归；不应直接记忆模板。模板里的下标与pj 的边界极易错，手推一遍能省掉大量调试。</p>
-<p class="commentary">讲解Min_25 筛求积性函数前缀和，要求f(p) 是多项式、f(pk) 可算。先筛质数处的和，再递推合数贡献。洲阁筛是另一种亚线性筛。实现复杂，先掌握模板。</p>
-<h3 class="section-title">47.5 数论分块与floor_sum</h3>
-<p class="para">数论分块利用“⌊n/i⌋只有O(√n) 种取值”这一事实。对左端点l，右端点为r = ⌊n/⌊n/l⌋⌋，区间[l,r]内下取整值相同，可以整块计算。</p>
+<p class="para">Min_25 筛处理“积性函数前缀和”，要求 f(p)是关于 p 的多项式，且 f(\(p^{k})\)能快速计算。它把求和分成“质数部分”和“合数部分”：先用 g(n,j)筛出质数的贡献，再递归枚举最小质因子，计算合数的贡献。设</p>
+<div class="formula-block">\[ g(n, j) =(\sum  \]</div>
+<p class="para">\(f(i)\)，其中 \(lpf(i)\)是 \(i\) 的最小质因子。初值 \(g(n, 0) =(\sum ^{n}\)</p>
+<p class="para">\(_{i=2}f(i)\)，转移时减去最</p>
+<div class="formula-block">\[ 2\le i\le n \]</div>
+<p class="para">\(i为质数或lpf(i)>p_{j}\)小质因子为 \(p_{j}\)的合数。由于 f(p)是多项式，g 可以按 \(p^{k}\)的幂次分别维护。</p>
+<p class="para">递归部分 S(n,j)枚举最小质因子 \(p_{k}>p_{j}\)及其指数 e，把 f(\(p^{e})\)与 S(n/\(p^{e}\mathrm{,k)}\)相乘累加。总复杂度约为O(\(n^{3/4}\mathrm{/log}\mathrm{n)}\)，n\(\le 10^{11}\)时可行。</p>
+<p class="para">洲阁筛是另一条路线，复杂度 O(\(n^{3/4}\)/log n)，实现比 Min_25 更短，但适用范围略窄。两者都属于课外内容，NOI 大纲不要求；若比赛出现 n\(\le 10^{10}\)的积性函数求和，先判断能否用杜教筛，不能再用 Min_25。</p>
+<p class="para">学习 Min_25 筛的建议是：先手推 f=\(\phi \) 与 f=\(\mu \) 的 g 数组，再写递归；不应直接记忆模板。模板里的下标与 \(p_{j}\)的边界极易错，手推一遍能省掉大量调试。</p>
+<p class="commentary">讲解 Min_25 筛求积性函数前缀和，要求 f(p)是多项式、f(\(p^{k})\)可算。先筛质数处的和，再递推合数贡献。洲阁筛是另一种亚线性筛。实现复杂，先掌握模板。</p>
+<h3 class="section-title">47.5 数论分块与 floor_sum</h3>
+<p class="para">数论分块利用“\(\lfloor n/i\rfloor \) 只有 O(\(\surd n)\)种取值”这一事实。对左端点 l，右端点为 \(r= \lfloor n/\lfloor n/l\rfloor \rfloor \)，区间[l,r]内下取整值相同，可以整块计算。</p>
 <p class="para">更一般地，求和</p>
-<div class="formula-block">
-<p class="formula-line">floor_sum(n, m, a, b) =</p>
-<p class="formula-line">n−1∑</p>
-<p class="formula-line">i=0</p>
-<p class="formula-line">⌊ai + b</p>
-<p class="formula-line">m⌋(47.8)</p>
-</div>
-<p class="para">可以用类欧几里得算法在O(log m) 内求出。核心是把“y 方向”的求和翻转成“x 方向”，每次让a,m互换，规模按欧几里得算法下降。</p>
+<div class="formula-block">\[ floor_sum(n, m, a, b) =^{n}\sum _{i=0}^{-1}\lfloor \frac{ai + b}{m}\rfloor \tag{47.8} \]</div>
+<p class="para">可以用类欧几里得算法在 \(O(\mathrm{log} m)\)内求出。核心是把“y 方向”的求和翻转成“x 方向”，每次让 a,m互换，规模按欧几里得算法下降。</p>
 <pre><code>long long floor_sum(long long n, long long m, long long a, long long b) {
     long long ans = 0;
     while (true) {
-       if (a &gt;= m) { ans += (n - 1) * n * (a / m) / 2; a %= m; }
-       if (b &gt;= m) { ans += n * (b / m); b %= m; }
-       long long y = a * n + b;
-       if (y &lt; m) break;
-       n = y / m; b = y % m; swap(m, a);
+        if (a &gt;= m) { ans += (n - 1) * n * (a / m) / 2; a %= m; }
+        if (b &gt;= m) { ans += n * (b / m); b %= m; }
+        long long y = a * n + b;
+        if (y &lt; m) break;
+        n = y / m; b = y % m; swap(m, a);
     }
     return ans;
 }</code></pre>
-<p class="para">这段代码来自AtCoder Library，处理了a,b≥m 的平移与y≥m 的翻转。调用前要保证n,m&gt;0，a,b≥0；若a 或b 为负，先把它平移到非负，否则循环不终止。</p>
-<p class="para">数论分块与floor_sum 常一起出现：外层枚举⌊n/d⌋的块，内层用floor_sum 计算块内和。写的时候先确定块边界，再确定每块贡献的闭式，最后套floor_sum；三步分开，错误率会低很多。</p>
-<p class="commentary">讲解数论分块利用⌊n/i⌋只有O(√n) 种取值，把求和降为O(√n)。floor_sum 求Σ ⌊(a i+b)/m⌋，用类欧几里得递归，复杂度O(log n)。</p>
+<p class="para">这段代码来自 AtCoder Library，处理了 a,b\(\ge \mathrm{m}\)的平移与 y\(\ge \mathrm{m}\)的翻转。调用前要保证 n,m&gt;0，a,b\(\ge 0\)；若 a 或 b 为负，先把它平移到非负，否则循环不终止。</p>
+<p class="para">数论分块与 floor_sum 常一起出现：外层枚举\(\lfloor n/d\rfloor \) 的块，内层用 floor_sum 计算块内和。写的时候先确定块边界，再确定每块贡献的闭式，最后套 floor_sum；三步分开，错误率会低很多。</p>
+<p class="commentary">讲解数论分块利用\(\lfloor n/i\rfloor \) 只有 O(\(\surd \mathrm{n)}\)种取值，把求和降为 O(\(\surd \mathrm{n)}\)。floor_sum 求\(\Sigma \lfloor \mathrm{(a}\mathrm{i+b)/m}\rfloor \)，用类欧几里得递归，复杂度 \(O(\mathrm{log} n)\)。</p>
 <h3 class="section-title">47.6 Min_25 筛的模板拆解</h3>
-<p class="para">第47.4 节给了Min_25 筛的框架，这一节把模板拆成可写的步骤，以f = ϕ 为例。目标：求</p>
-<div class="formula-block">
-<p class="formula-line">S(n) =</p>
-<p class="formula-line">n∑</p>
-<p class="formula-line">i=1</p>
-<p class="formula-line">ϕ(i).</p>
-</div>
-<p class="para">ϕ 是积性函数，满足ϕ(p) = p −1、ϕ(pe) = pe−1(p −1)，恰好符合Min_25 筛的“f(p) 是多项式、f(pe) 可快速算”两个条件。</p>
-<p class="para">第一步，把⌊n/i⌋的所有取值离散化。这样的值只有O(√n) 个：i≤√n 时直接记，i&gt;√n 时用n/i 记。</p>
-<p class="para">用id(x) 把x 映射到下标；gk 先初始化为“把2..wk 全当成素数”的ϕ 和，即∑wk i=2(i −1) = wk(wk −1)/2。</p>
-<p class="para">第二步，用≤√n 的素数筛掉合数。对每个素数pj，对所有wk ≥p2 j 的k，执行gk-=g[id(wk/pj)]-sp[j-1]，其中sp[j]=∑</p>
-<div class="formula-block">
-<p class="formula-line">i≤j ϕ(pi) =∑</p>
-</div>
-<p class="para">i≤j(pi −1)。筛完后gk 就是≤wk 的素数ϕ 和。</p>
-<pre><code>ll S(ll x, int y) {
-                   // 最小质因子&gt; p(y) 的phi 和
+<p class="para">第 47.4 节给了 Min_25 筛的框架，这一节把模板拆成可写的步骤，以 \(f= \phi \) 为例。目标：求</p>
+<div class="formula-block">\[ S(n) =\sum _{i=1}^{n}\phi (i). \]</div>
+<p class="para">\(\phi \) 是积性函数，满足\(\phi (p) = p -1\)、\(\phi (p^{e}) = p^{e-1}(p -1)\)，恰好符合 Min_25 筛的“\(f(p)\)是多项式、\(f(p^{e})\)可快速算”两个条件。</p>
+<p class="para">第一步，把\(\lfloor n/i\rfloor \) 的所有取值离散化。这样的值只有 O(\(\surd n)\)个：i\(\le \surd n\) 时直接记，i&gt;\(\surd n\) 时用 n/i 记。用 id(x)把 x 映射到下标；\(g_{k}\)先初始化为“把 2..\(w_{k}\)全当成素数”的\(\phi \) 和，即\(\sum _{w_{k}}\)</p>
+<div class="formula-block">\[ _{i=2}(i -1) = w_{k}(w_{k} -1)/2。 \]</div>
+<p class="para">第二步，用\(\le \surd n\) 的素数筛掉合数。对每个素数 \(p_{j}\)，对所有 \(w_{k}\ge p^{2}\)</p>
+<p class="para">\(j\) 的 k，执行 \(g_{k}\)-=g[id(\(w_{k}/p_{j}\))]-sp[j-1]，其中 sp[j]=\(\sum _{i\le j}\phi (p_{i}) =\sum \)</p>
+<p class="para">\(_{i\le j}(p_{i} -1)\)。筛完后 \(g_{k}\)就是\(\le w_{k}\)的素数\(\phi \) 和。</p>
+<pre><code>ll S(ll x, int y) { // 最小质因子 &gt; p(y) 的 phi 和
     if (x &lt;= 1 || pr[y] &gt;= x) return 0;
     int k = id(x);
     ll ans = (g[k] - sp[y]) % MOD;
     for (int i = y + 1;
-        i &lt;= cnt &amp;&amp; 1LL * pr[i] * pr[i] &lt;= x; ++i) {
-       ll pe = pr[i];
-       for (int e = 1; pe * pr[i] &lt;= x; ++e, pe *= pr[i]) {
-           ans += (pe / pr[i]) * (pr[i] - 1) % MOD
-                 * S(x / pe, i) % MOD;
-           ans += pe * (pr[i] - 1) % MOD;
-       }
+         i &lt;= cnt &amp;&amp; 1LL * pr[i] * pr[i] &lt;= x; ++i) {
+        ll pe = pr[i];
+        for (int e = 1; pe * pr[i] &lt;= x; ++e, pe *= pr[i]) {
+            ans += (pe / pr[i]) * (pr[i] - 1) % MOD
+                   * S(x / pe, i) % MOD;
+            ans += pe * (pr[i] - 1) % MOD;
+        }
     }
     return (ans % MOD + MOD) % MOD;
 }
 // 答案：S(n, 0) + 1（phi(1)=1）</code></pre>
-<p class="para">递归的含义：先取“素数部分”gk-sp[y]；再枚举最小质因子pi&gt;p(y) 与指数e，把f(pe i) 与“剩余部分最小质因子&gt;pi”的S 相乘，最后补上f(pe+1 i) 这一项（它没有剩余因子）。这样每个合数按最小质因子唯一分解，不重不漏。</p>
-<p class="para">例n=10：ϕ(1..10)=1,1,2,2,4,2,6,4,6,4，和为32。Min_25 只需筛到</p>
-<div class="formula-block">
-<p class="formula-line">√</p>
-</div>
-<p class="list-item">10 的素数2,3；递归枚举最小质因子，很快得到32。</p>
-<p class="para">复杂度O(n3/4/log n)，n≤1011 时约几百万次运算。易错点：id 映射在wk/p 处可能取到0；筛g 时循环上界用wk ≥p2；sp 的下标从0 开始；递归里pr[y]&gt;=x 的边界；所有乘法先转long long。</p>
-<p class="commentary">讲解模板分三部分：线性筛预处理小质数、g 数组递推质数贡献、S 函数递归合数。注意g 的下标是n/i的离散化值，数组大小2√n。</p>
-<h3 class="section-title">47.7 素数计数π(n)：Lucy_Hedgehog 筛</h3>
-<p class="para">求π(n)（≤n 的素数个数），n≤1011。线性筛只能到107，Min_25 可以但偏重；Lucy_Hedgehog 筛只用O(√n) 空间和O(n3/4/log n) 时间，代码不到三十行。</p>
-<p class="para">核心是一个容斥DP：令g(v,j) 为“2..v 中，未被前j 个素数筛掉的数的个数”。初值g(v,0)=v-1（把所有数当成候选）；对每个素数pj ≤√n，若g(pj,j-1)&gt;g(pj-1,j-1)（说明pj 本身没被筛掉），则对所有v≥pj2：</p>
-<p class="para">g(v,j)=g(v,j-1)-[g(v/pj,j-1)-g(pj-1,j-1)]。</p>
-<p class="para">筛完后g(n) 就是π(n)。</p>
-<p class="para">实现时只存v=⌊n/i⌋的O(√n) 个值，用id 映射；pj 只枚举到√n。第二维j 被滚动掉，代码里只剩一维g。</p>
+<p class="para">递归的含义：先取“素数部分”\(g_{k}\)-sp[y]；再枚举最小质因子 \(p_{i}\mathrm{>p(y)}\)与指数 e，把 f(\(p_{i}^{e})\)与“剩余部分最小质因子&gt;\(p_{i}\)”的 S 相乘，最后补上 f(\(p^{e+1})\)这一项（它没有剩余因子）。这样每个合数按最小质因子唯</p>
+<div class="formula-block">\[ i \]</div>
+<p class="para">一分解，不重不漏。</p>
+<div class="formula-block">\[ \surd  \]</div>
+<p class="example">例 n=10：\(\phi \)(1..10)=1,1,2,2,4,2,6,4,6,4，和为 32。Min_25 只需筛到 \(10\) 的素数 2,3；递归枚举最小质因子，很快得到 32。</p>
+<p class="para">复杂度 O(\(n^{3/4}\mathrm{/log}\) n)，n\(\le 10^{11}\)时约几百万次运算。易错点：id 映射在 \(w_{k}\mathrm{/p}\)处可能取到 0；筛 g 时循环上界用 \(w_{k}\ge p^{2}\)；sp 的下标从 0 开始；递归里 pr[y]&gt;=x 的边界；所有乘法先转 long long。</p>
+<p class="commentary">讲解模板分三部分：线性筛预处理小质数、g 数组递推质数贡献、S 函数递归合数。注意 g 的下标是 n/i的离散化值，数组大小 2\(\surd \mathrm{n}\)。</p>
+<h3 class="section-title">47.7 素数计数\(\pi \mathrm{(n)}\)：Lucy_Hedgehog 筛</h3>
+<p class="para">求\(\pi \mathrm{(n)}\)（\(\le \mathrm{n}\)的素数个数），n\(\le 10^{11}\)。线性筛只能到 \(10^{7}\)，Min_25 可以但偏重；Lucy_Hedgehog 筛只用 O(\(\surd \mathrm{n)}\)空间和 O(\(n^{3/4}\mathrm{/log}\mathrm{n)}\)时间，代码不到三十行。</p>
+<p class="para">核心是一个容斥 DP：令 g(v,j)为“2..v 中，未被前 j 个素数筛掉的数的个数”。初值 g(v,0)=v-1（把所有数当成候选）；对每个素数 \(p_{j}\le \surd \mathrm{n}\)，若 g(\(p_{j}\mathrm{,j-1)>g(}p_{j}\mathrm{-1,j-1)}\)（说明 \(p_{j}\)本身没被筛掉），则对所有 v\(\ge p_{j}^{2}\)：</p>
+<div class="formula-block">\[ \mathrm{g(v,j)=g(v,j-1)-[g(v/}p_{j}\mathrm{,j-1)-g(}p_{j}\mathrm{-1,j-1)]}。 \]</div>
+<p class="para">筛完后 g(n)就是\(\pi \mathrm{(n)}\)。</p>
+<p class="para">实现时只存 v=\(\lfloor \mathrm{n/i}\rfloor \) 的 O(\(\surd \mathrm{n)}\)个值，用 id 映射；\(p_{j}\)只枚举到\(\surd \mathrm{n}\)。第二维 j 被滚动掉，代码里只剩一维 g。</p>
 <pre><code>long long n, sq, tot, w[N], g[N];
 int id1[N], id2[N];
 int id(long long x) { return x &lt;= sq ? id1[x] : id2[n / x]; }
 int main() {
     cin &gt;&gt; n; sq = sqrt(n);
     for (long long l = 1, r; l &lt;= n; l = r + 1) {
-       r = n / (n / l); w[++tot] = n / l;
-       g[tot] = w[tot] - 1;
-       if (w[tot] &lt;= sq) id1[w[tot]] = tot;
-       else id2[n / w[tot]] = tot;
-    }</code></pre>
-<pre><code>    for (int i = 1; i &lt;= cnt &amp;&amp; 1LL * pr[i] * pr[i] &lt;= n; ++i)
-       for (int j = 1; j &lt;= tot &amp;&amp; w[j] &gt;= 1LL * pr[i] * pr[i]; ++j)
-           g[j] -= g[id(w[j] / pr[i])] - (i - 1);
+        r = n / (n / l); w[++tot] = n / l;
+        g[tot] = w[tot] - 1;
+        if (w[tot] &lt;= sq) id1[w[tot]] = tot;
+        else id2[n / w[tot]] = tot;
+    }
+    for (int i = 1; i &lt;= cnt &amp;&amp; 1LL * pr[i] * pr[i] &lt;= n; ++i)
+        for (int j = 1; j &lt;= tot &amp;&amp; w[j] &gt;= 1LL * pr[i] * pr[i]; ++j)
+            g[j] -= g[id(w[j] / pr[i])] - (i - 1);
     cout &lt;&lt; g[id(n)] &lt;&lt; '\n';
 }</code></pre>
-<p class="para">正确性：g(v,j) 的递推即“埃氏筛”的计数版本，减去的是“最小质因子恰为pj”的数；当pj2&gt;v 时，这些数已经不存在，所以循环到pj2 ≤v。复杂度O(n3/4/log n)，空间O(√n)。</p>
-<p class="para">例n=10：初值g(10)=9,g(5)=4,g(3)=2,g(2)=1；筛p=2 后g(10)=5,g(5)=3；筛p=3 后g(10)=4，所以π(10)=4。</p>
-<p class="para">易错点：id 的第二个分支用n/w，不是w；g 的初值是v-1，不是v；素数表只筛到√n；pr[i]*pr[i] 用long long；n=1 时答案0。这个筛也能求“素数和”“素数平方和”，只需把初值换成对应的和。</p>
-<p class="commentary">讲解Lucy_Hedgehog 用“埃氏筛的DP”求π(n)：初始化g(v)=v-1，按质数p 递推g(v)-=g(v/p)-g(p-1)。</p>
-<p class="para">v 只取n/i 的O(√n) 个值，复杂度O(n3/4/log n)。</p>
+<p class="para">正确性：g(v,j)的递推即“埃氏筛”的计数版本，减去的是“最小质因子恰为 \(p_{j}\)”的数；当 \(p_{j}^{2}\mathrm{>v}\)时，这些数已经不存在，所以循环到 \(p_{j}^{2}\le \mathrm{v}\)。复杂度 O(\(n^{3/4}\mathrm{/log}\mathrm{n)}\)，空间 O(\(\surd \mathrm{n)}\)。</p>
+<p class="example">例 n=10：初值 g(10)=9,g(5)=4,g(3)=2,g(2)=1；筛 p=2 后 g(10)=5,g(5)=3；筛 p=3 后 g(10)=4，所以\(\pi (10)=4\)。</p>
+<p class="para">易错点：id 的第二个分支用 n/w，不是 w；g 的初值是 v-1，不是 v；素数表只筛到\(\surd n\)；pr[i]*pr[i]用long long；n=1 时答案 0。这个筛也能求“素数和”“素数平方和”，只需把初值换成对应的和。</p>
+<p class="commentary">讲解 Lucy_Hedgehog 用“埃氏筛的 DP”求\(\pi \mathrm{(n)}\)：初始化 g(v)=v-1，按质数 p 递推 g(v)-=g(v/p)-g(p-1)。v 只取 n/i 的 O(\(\surd n)\)个值，复杂度 O(\(n^{3/4}\mathrm{/log}\mathrm{n)}\)。</p>
 <h3 class="section-title">47.8 例题精解</h3>
-<p class="example">例47.1（线性筛求φ 与µ）对n = 10，线性筛得到φ(1..10) = 1, 1, 2, 2, 4, 2, 6, 4, 6, 4，µ(1..10) =1, −1, −1, 0, −1, 1, −1, 0, 0, 1。筛法在枚举i 时，对每个未标记的i 记录µ(i) = −1，对每个素数p ≤lp[i] 更新i · p：若p | i，则µ(ip) = 0；否则µ(ip) = −µ(i)。每个合数只被其最小素因子筛一次，故总复杂度O(n)。</p>
-<p class="para">暴力对每个数试除的复杂度为O(n√n)，n = 107 时不可接受。</p>
-<p class="example">例47.2（数论分块求和）计算∑4 i=0⌊(3i + 1)/5⌋。逐项：i = 0, 1, 2, 3, 4 时分别为0, 0, 1, 2, 2，和为5。</p>
-<p class="para">用数论分块：i = 0, 1 时值为0；i = 2 时值为1；i = 3, 4 时值为2。块边界由⌊(3i + 1)/5⌋的取值变化确定；一般地，∑n−1 i=0 ⌊(ai + b)/m⌋可按商相同的区间合并，复杂度O(√n)（当a, m 同阶时）。实现时用floor_sum(n,m,a,b)，注意a, b 可能为负，应先取模调整。</p>
-<p class="list-item">1. 用线性筛求n = 30 的φ 与µ，并与暴力试除结果对照。</p>
-<p class="list-item">2. 用数论分块计算∑9 i=0⌊(2i + 3)/7⌋，写出每个块的左右边界。</p>
+<p class="example">例 47.1（线性筛求\(\varphi \) 与\(\mu \)）对 \(n=10\)，线性筛得到\(\varphi (1..10)=1, 1, 2, 2, 4, 2, 6, 4, 6, 4\)，\(\mu (1..10)=\)\(1, -1, -1, 0, -1, 1, -1, 0, 0, 1\)。筛法在枚举 \(i\) 时，对每个未标记的 \(i\) 记录\(\mu (i) = -1\)，对每个素数 \(p \le lp[i]\)更新 \(i \cdot  p\)：若 \(p | i\)，则\(\mu (ip) = 0\)；否则\(\mu (ip) = -\mu (i)\)。每个合数只被其最小素因子筛一次，故总复杂度 \(O(n)\)。暴力对每个数试除的复杂度为 \(O(n\surd n)\)，\(n = 10^{7}\)时不可接受。</p>
+<p class="example">例 47.2（数论分块求和）计算\(\sum _{4}\)</p>
+<p class="para">\(_{i=0}\lfloor (3i + 1)/5\rfloor \)。逐项：\(i= 0, 1, 2, 3, 4\) 时分别为 \(0, 0, 1, 2, 2\)，和为 5。用数论分块：\(i=0, 1\) 时值为 0；\(i=2\) 时值为 1；\(i=3, 4\) 时值为 2。块边界由\(\lfloor (3i + 1)/5\rfloor \) 的取值变化确定；一般地，\(\sum _{i=0}^{n-1}\lfloor (ai + b)/m\rfloor \) 可按商相同的区间合并，复杂度 \(O(\surd n)\)（当 \(a, m\) 同阶时）。实现时用floor_sum(n,m,a,b)，注意 \(a, b\) 可能为负，应先取模调整。</p>
+<p class="list-item">1.用线性筛求 \(n = 30\) 的\(\varphi \) 与\(\mu \)，并与暴力试除结果对照。</p>
+<p class="list-item">2.用数论分块计算\(\sum _{9}\) \(_{i=0}\lfloor (2i + 3)/7\rfloor \)，写出每个块的左右边界。</p>
 <h3 class="section-title">47.9 习题</h3>
-<p class="list-item">1. 用线性筛求ϕ(1..106) 与µ(1..106)，并验证∑d|n ϕ(d) = n。</p>
-<p class="list-item">2. 证明µ ∗1 = ϵ，并由此推出莫比乌斯反演公式。</p>
-<p class="list-item">3. 用莫比乌斯反演求∑n i=1</p>
-<div class="formula-block">
-<p class="formula-line">∑m</p>
-</div>
-<p class="para">j=1[gcd(i, j) = k]，写成数论分块形式。</p>
-<p class="list-item">4. 用杜教筛求Sϕ(1010)，说明预处理阈值为什么取n2/3。</p>
-<p class="list-item">5. 说明Min_25 筛对f(p) 的多项式要求，举一个不满足该要求、因而不能直接用的积性函数。</p>
-<p class="list-item">6. 用floor_sum 计算∑99 i=0⌊(3i + 5)/7⌋，写出每一步的n, m, a, b。</p>
-<p class="list-item">7. 证明数论分块的块数是O(√n)，并给出块边界的计算公式。</p>
-<p class="list-item">8. 比较杜教筛、Min_25 筛与洲阁筛的适用条件与复杂度。</p>
-<p class="commentary">讲解先练线性筛、莫比乌斯反演、杜教筛，再练Min_25/Lucy。每道题先推式子。</p>
+<p class="list-item">1.用线性筛求\(\phi (1..10^{6})\)与\(\mu (1..10^{6})\)，并验证\(\sum \)</p>
+<div class="formula-block">\[ _{d|n}\phi (d) = n。 \]</div>
+<p class="list-item">2.证明\(\mu  ∗1 = \epsilon \)，并由此推出莫比乌斯反演公式。</p>
+<p class="list-item">3.用莫比乌斯反演求\(\sum _{n}\sum _{m}\) \(_{j=1}[\mathrm{gcd}(i, j) = k]\)，写成数论分块形式。</p>
+<div class="formula-block">\[ i=1 \]</div>
+<p class="list-item">4.用杜教筛求 \(S_{\phi}(10^{10})\)，说明预处理阈值为什么取 \(n^{2/3}\)。</p>
+<p class="list-item">5.说明 Min_25 筛对 \(f(p)\)的多项式要求，举一个不满足该要求、因而不能直接用的积性函数。</p>
+<p class="list-item">6.用 floor_sum 计算\(\sum _{99}\) \(_{i=0}\lfloor (3i + 5)/7\rfloor \)，写出每一步的 \(n, m, a, b\)。</p>
+<p class="list-item">7.证明数论分块的块数是 \(O(\surd n)\)，并给出块边界的计算公式。</p>
+<p class="list-item">8.比较杜教筛、Min_25 筛与洲阁筛的适用条件与复杂度。</p>
+<p class="commentary">讲解先练线性筛、莫比乌斯反演、杜教筛，再练 Min_25/Lucy。每道题先推式子。</p>
 <h4 class="subsection-title">补充题（简单、中等、困难乱序）</h4>
-<p class="para">以下6 题为OJ 题或编者自拟，难度为编者估计，顺序故意打乱；OJ 题只概述考点，细节以原题面为准。</p>
-<p class="list-item">1.（中等）洛谷P3383 【模板】线性筛素数：求第k 小素数。写出线性筛中“每个合数只被最小素因子筛一次”的循环条件。</p>
-<p class="list-item">2.（简单）洛谷P4213 【模板】杜教筛：求∑</p>
-<div class="formula-block">
-<p class="formula-line">i≤n φ(i) 与∑</p>
-</div>
-<p class="para">i≤n µ(i)。写出杜教筛递推与预处理阈值。</p>
-<p class="list-item">3.（困难）自拟：Min_25 筛对f(p) 的多项式要求；举一个不满足该要求、不能直接用的积性函数。</p>
-<p class="list-item">4.（简单）自拟：Dirichlet 卷积与莫比乌斯反演：证明∑d|n µ(d) = [n = 1]，并推导欧拉函数反演式。</p>
-<p class="list-item">5.（困难）自拟：证明数论分块的块数为O(√n)，写出块边界公式并处理n 很大时的除法。</p>
-<p class="list-item">6.（中等）自拟：用floor_sum 计算∑99 i=0⌊(3i + 5)/7⌋，写出每一步的参数。</p>
+<p class="para">以下 6 题为 OJ 题或编者自拟，难度为编者估计，顺序故意打乱；OJ 题只概述考点，细节以原题面为准。</p>
+<p class="list-item">1.（中等）洛谷 P3383 【模板】线性筛素数：求第 \(k\) 小素数。写出线性筛中“每个合数只被最小素因子筛一次”的循环条件。</p>
+<p class="list-item">2.（简单）洛谷 P4213 【模板】杜教筛：求\(\sum _{i\le n}\varphi (i)\)与\(\sum \)\(_{i\le n}\mu (i)\)。写出杜教筛递推与预处理阈值。</p>
+<p class="list-item">3.（困难）自拟：Min_25 筛对 \(f(p)\)的多项式要求；举一个不满足该要求、不能直接用的积性函数。</p>
+<p class="list-item">4.（简单）自拟：Dirichlet 卷积与莫比乌斯反演：证明\(\sum \)\(_{d|n}\mu (d) = [n = 1]\)，并推导欧拉函数反演式。</p>
+<p class="list-item">5.（困难）自拟：证明数论分块的块数为 \(O(\surd n)\)，写出块边界公式并处理 \(n\) 很大时的除法。</p>
+<p class="list-item">6.（中等）自拟：用 floor_sum 计算\(\sum _{99}\) \(_{i=0}\lfloor (3i + 5)/7\rfloor \)，写出每一步的参数。</p>
 </div>
   </div>
   </div>
